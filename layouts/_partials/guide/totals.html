@@ -1,0 +1,16 @@
+{{- /* Returns the route totals of a guide: walk meters from map.json, km as the meters written with a decimal comma,
+walk minutes as the sum of the walk leg minutes the route list shows, so the totals add up on the page, and transit
+minutes. */ -}}
+{{- $last := sub (len .Params.stops) 1 -}}
+{{- $meters := 0 -}}
+{{- $walk := 0 -}}
+{{- $transit := 0 -}}
+{{- range $i, $_ := .Params.stops -}}
+  {{- if lt $i $last -}}
+    {{- $leg := partial "guide/leg.html" (dict "page" $ "i" $i) -}}
+    {{- $meters = add $meters $leg.meters -}}
+    {{- if eq $leg.mode "walk" }}{{ $walk = add $walk $leg.minutes }}{{ else if ne $leg.mode "none" }}{{ $transit = add $transit $leg.minutes }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- $km := replace (printf "%.1f" (div (float $meters) 1000)) "." "," -}}
+{{- return (dict "meters" $meters "km" $km "walk" $walk "transit" $transit) -}}

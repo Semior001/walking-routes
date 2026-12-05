@@ -62,6 +62,10 @@ tasks:
     desc: Download missing guide images (needs the network)
     cmd: node scripts/fetch-images.mjs
 
+  map:
+    desc: Write map.json for every guide from OSM routing and Overpass (needs the network)
+    cmd: node scripts/fetch-map.mjs
+
   review-pdf:
     desc: Write PNGs of selected PDF pages and web screenshots to .review/
     cmd: node scripts/render-pdf-pages.mjs

@@ -1,6 +1,6 @@
 # Illustrated historical walks
 
-A static site and PDF pipeline for illustrated historical walking guides. Guides are written in Russian. The site is built with Hugo, and each guide also gets a PDF rendered by Chromium through Playwright. The first guide is a walk through Budapest.
+A static site and PDF pipeline for illustrated historical walking guides. Guides are written in Russian. The site is built with Hugo, and each guide also gets a PDF rendered by Chromium through Playwright. The guides so far are walks through Budapest.
 
 ## Requirements
 
@@ -27,6 +27,7 @@ task setup
 | `task check` | Validates the PDFs, checks links in `public/`, runs unit and browser tests. Needs `task build` first. |
 | `task review-pdf` | Writes PNGs of selected PDF pages and web screenshots to `.review/`. Needs `task build` first. |
 | `task images` | Downloads missing guide images. Needs the network. |
+| `task map` | Writes `map.json` for every guide with stop coordinates. Needs the network. |
 | `task publish` | Builds for the pages URL, runs `task check`, then copies `public/` to the repository root. |
 | `task clean` | Removes `public/`, `resources/_gen/`, `test-results/` and `.review/`. The published copy in the root stays. |
 
@@ -50,6 +51,7 @@ content/guides/<dir>/
   factcheck.md    fact-check notes, never published
   images.yaml     image manifest, never published
   images/         original images; only resized copies are published
+  map.json        route map from `task map`, optional, never published
 ```
 
 `hugo new content` does not create `images/`. Create it when you add the first image.
@@ -57,6 +59,7 @@ content/guides/<dir>/
 Fill in `description`, `city` and `country` before you run `hugo server -D`. The build rejects empty required fields, also in drafts. Remove `draft: true` from `index.md` when the guide is ready.
 
 - **Front matter.** `title`, `description`, `city`, `country` and `stops` are required. Each stop `id` must match a level-2 heading id in the body (`## Западный вокзал {#nyugati}`). `pdf.format` is `A4` or `A5`; the default is `A5` from `hugo.toml`.
+- **`next`.** A stop's `next` says how to reach the next stop: walk (the default), `none`, or transit with its minutes.
 - **`images.yaml`.** One entry per file in `images/`, with source, license, attribution, caption and alt text.
 - **`factcheck.md`.** One `## <id>` section per stop and per timeline section. Each checked claim has a status: `confirmed`, `corrected`, `legend`, `disputed` or `unverified`, with a source.
 - **Components.** Images are plain Markdown images. Shortcodes: `aside`, `gallery`, `timeline`, `sources`, `pagebreak`.
@@ -69,14 +72,16 @@ The build validates every guide and fails with the file and the problem, for exa
 - `factcheck.md` is missing;
 - an image is missing, not listed in `images.yaml`, not used in the text, has an unknown `section`, or has a license that is not allowed;
 - a stop has no image and is not in `image_exempt` (only when the guide has images), or `image_exempt` names an unknown stop;
-- an `aside` type is unknown, or a `compare` gallery does not have exactly 2 images.
+- an `aside` type is unknown, or a `compare` gallery does not have exactly 2 images;
+- a stop's `next` is invalid: on the last stop, empty, an unknown mode, transit without `minutes`, or `minutes` or `line` where the mode forbids them (see docs/components.md);
+- `map.json` is stale, or `route.distance_km` is set together with `map.json`.
 
 ## Images
 
 Use only images that are free to republish in print and online:
 
 - Allowed licenses: Public domain, CC0, CC BY, CC BY-SA, with an optional version (`CC BY-SA 3.0`, `CC BY 2.5`) and port (`CC BY-SA 3.0 DE`). The build rejects any other value.
-- Prefer authentic archive photographs and period artworks. Fortepan and Wikimedia Commons are the main sources for the Budapest guide.
+- Prefer authentic archive photographs and period artworks. Fortepan and Wikimedia Commons are the main sources for the Budapest guides.
 - Record the archive page in `source_url` and the credit line the archive asks for in `attribution`. Use an empty `creator` or `date` when it is not known. Never guess.
 - A caption describes only what the image shows. Do not claim that an old photo shows a place as it is today.
 - When no suitable licensed image exists for a stop, add the stop id to `image_exempt`.
@@ -84,6 +89,29 @@ Use only images that are free to republish in print and online:
 Every figure shows its attribution and license under the caption. The PDF also ends with an "Иллюстрации" list of all images.
 
 Images are committed to the repository. `task images` downloads every `images.yaml` entry whose file is missing, from its `download_url`. It checks that the file is a JPEG or PNG and caps the long side at 2000 px. Existing files are skipped. The build itself never uses the network.
+
+## Route maps
+
+`task map` runs `scripts/fetch-map.mjs`. For every guide whose stops all have `coords`, it writes `content/guides/<dir>/map.json`:
+
+- the walking path and meters of each walk leg, from an OSM foot router;
+- a light basemap (river, streets, parks) from Overpass;
+- the stop coordinates and leg modes, projected into a fixed SVG viewBox.
+
+A guide with fewer than 2 stops or a stop without `coords` is skipped. If such a guide already has `map.json`, the run fails, because that file can no longer be rebuilt. The run also fails on a router or Overpass error, including an Overpass timeout reported with HTTP 200.
+
+`map.json` is committed, like the images, and never published. Hugo draws the map as an inline SVG and computes walk times and the total distance from it. A guide without `map.json` builds without a map.
+
+Run `task map` after a change to the stops, their `coords` or a `next` mode. The build compares `map.json` with the front matter and fails with `map.json is stale ... run task map` on any difference. A guide with `map.json` must not set `route.distance_km`.
+
+Endpoints are set with environment variables:
+
+| Variable | Default |
+| --- | --- |
+| `MAP_ROUTER_URL` | `https://routing.openstreetmap.de/routed-foot`, an OSRM-compatible foot router |
+| `MAP_OVERPASS_URL` | `https://overpass-api.de/api/interpreter` |
+
+The basemap layers are limited to 150 KB per guide; the script fails above it.
 
 ## PDF generation
 
@@ -96,13 +124,14 @@ Images are committed to the repository. `task images` downloads every `images.ya
 
 `task check` then runs `scripts/validate-pdfs.mjs`. It checks page size, header and footer, outline, internal links and embedded fonts.
 
-The PDF has a cover without header or footer, a clickable table of contents, the guide title in the header and `N / M` in the footer. Each stop starts on a new page.
+The PDF has a cover without header or footer, a clickable table of contents, the guide title in the header and `N / M` in the footer. After the table of contents comes the route page: the map (when the guide has `map.json`) and the route list with the time of each leg and the walk and transit totals. Each stop starts on a new page.
 
 Limits:
 
 - The table of contents has no page numbers. Chromium does not support `target-counter()`, so entries are links only.
 - The site and PDF text are Russian only: `hugo.toml` sets `locale = "ru"` and `i18n/` has only `ru.yaml`.
 - Supported page formats are A4 and A5.
+- `task review-pdf` does not render the route page or the web map; check them by hand after a map or route change.
 
 ## Deployment
 

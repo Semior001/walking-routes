@@ -55,6 +55,16 @@ test('route list links every stop to its heading', async ({ page }) => {
   }
 });
 
+test('route map is visible after the route list', async ({ page }) => {
+  await page.goto('guides/alpha/');
+  const map = page.locator('.route .route-map');
+  await expect(map).toBeVisible();
+  const list = await page.locator('.route-list').boundingBox();
+  const box = await map.boundingBox();
+  expect(box.y).toBeGreaterThanOrEqual(list.y + list.height);
+  expect(box.width).toBeGreaterThan(0);
+});
+
 test('download link points to the guide PDF under the base path', async ({ page }) => {
   await page.goto('guides/alpha/');
   const link = page.locator('a.download-link');
@@ -65,11 +75,11 @@ test('download link points to the guide PDF under the base path', async ({ page 
 
 test('cover facts and homepage cards come from front matter', async ({ page }) => {
   await page.goto('guides/alpha/');
-  await expect(page.locator('.cover-facts li')).toHaveText(['2,5 км', '1-2 часа', '2 остановки']);
+  await expect(page.locator('.cover-facts li')).toHaveText(['1,2 км', '1-2 часа', '2 остановки']);
   await page.goto('');
   const cards = page.locator('.card');
   await expect(cards).toHaveCount(2);
-  await expect(cards.first().locator('.card-facts li')).toHaveText(['Альфа', '2,5 км', '1-2 часа']);
+  await expect(cards.first().locator('.card-facts li')).toHaveText(['Альфа', '1,2 км', '1-2 часа']);
   await expect(cards.nth(1).locator('img')).toHaveCount(1);
   await expect(cards.first().locator('img')).toHaveCount(0);
 });

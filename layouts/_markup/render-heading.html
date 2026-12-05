@@ -7,4 +7,10 @@
 {{- with $stop.subtitle }}
 <p class="stop-subtitle">{{ . }}</p>
 {{- end -}}
+{{- /* the leg from the previous stop; a none leg means this stop is told from the same spot */ -}}
+{{- if gt ($stop.n | default 0) 1 -}}
+  {{- with (partial "guide/leg.html" (dict "page" .Page "i" (sub $stop.n 2))).text }}
+<p class="stop-leg">{{ T "legFromPrevious" (dict "leg" .) }}</p>
+  {{- end -}}
+{{- end -}}
 {{- /**/ -}}

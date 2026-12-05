@@ -1,9 +1,25 @@
-{{- /* Route overview: every stop with its local name and dates, linked to its heading. */ -}}
+{{- /* Route overview: every stop with its local name and dates, linked to its heading, and the leg to the next stop.
+Totals need the walk meters, so they show only when the guide has map.json. */ -}}
 {{- $p := . -}}
+{{- $last := sub (len $p.Params.stops) 1 -}}
 <ol class="route-list">
-{{- range $p.Params.stops }}
-  {{- $h := index $p.Fragments.HeadingsMap .id }}
-  <li><a href="#{{ .id }}">{{ $h.Title }}</a>
-    {{- with (partial "guide/stop.html" (dict "page" $p "id" .id)).subtitle }} <span class="route-local">{{ . }}</span>{{ end }}</li>
+{{- range $i, $s := $p.Params.stops }}
+  {{- $h := index $p.Fragments.HeadingsMap $s.id }}
+  <li><a href="#{{ $s.id }}">{{ $h.Title }}</a>
+    {{- with (partial "guide/stop.html" (dict "page" $p "id" $s.id)).subtitle }} <span class="route-local">{{ . }}</span>{{ end }}
+    {{- if lt $i $last }}
+      {{- $leg := partial "guide/leg.html" (dict "page" $p "i" $i) }}
+      {{- /* the arrow is drawn: the font subsets have no U+2192, and print allows only the bundled fonts */}}
+      {{- with $leg.text }} <span class="route-leg"><svg class="route-arrow" viewBox="0 0 14 10" aria-hidden="true"><path d="M1 5h11M8 1l4 4-4 4"/></svg>{{ . }}</span>{{ end }}
+    {{- end }}</li>
 {{- end }}
 </ol>
+{{- if $p.Resources.Get "map.json" }}
+  {{- $t := partial "guide/totals.html" $p }}
+  {{- $totals := slice }}
+  {{- if or $t.meters $t.walk }}{{ $totals = $totals | append (T "routeWalkTotal" (dict "km" $t.km "minutes" $t.walk)) }}{{ end }}
+  {{- if $t.transit }}{{ $totals = $totals | append (T "routeTransitTotal" (dict "n" $t.transit)) }}{{ end }}
+  {{- with $totals }}
+<p class="route-totals">{{ delimit . "; " }}</p>
+  {{- end }}
+{{- end }}

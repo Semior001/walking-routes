@@ -1,5 +1,5 @@
 ---
-title: "Будапешт — историческая прогулка"
+title: "Будапешт: Замковый холм"
 subtitle: "От Нюгати до Рыбацкого бастиона"
 description: "Русскоязычный карманный путеводитель для неспешной прогулки."
 city: Будапешт
@@ -18,6 +18,7 @@ stops:
     name_local: "Széchenyi lánchíd"
     dates: "1839–1849"
     coords: [47.4990, 19.0436]
+    next: { mode: bus, line: "16", minutes: 10 }
   - id: disz-ter
     name_local: "Dísz tér"
     dates: "1848–1849 / 1893"
@@ -34,6 +35,7 @@ stops:
     name_local: "Budavári Palota"
     dates: "XIII–XV века"
     coords: [47.4960, 19.0398]
+    next: { mode: none }
   - id: palace-empires
     name_local: "Budavári Palota"
     dates: "1526 — наши дни"
@@ -62,6 +64,7 @@ stops:
     name_local: "Mátyás-templom"
     dates: "XIII век / 1867 / 1916"
     coords: [47.5020, 19.0342]
+    next: { mode: none }
   - id: sisi
     name_local: "Erzsébet királyné"
     dates: "1837–1898 / 1867"
@@ -78,6 +81,7 @@ stops:
     name_local: "Batthyány tér"
     dates: "1740–1760-е / 1848–1849"
     coords: [47.5063, 19.0384]
+    next: { mode: none }
   - id: parliament
     name_local: "Országház"
     dates: "1885–1904"

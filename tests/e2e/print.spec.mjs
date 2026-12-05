@@ -1,4 +1,4 @@
-import { test, expect, expectImagesLoaded, expectPageRule, expectTargets, pageRules } from './fixtures.mjs';
+import { test, expect, expectImagesLoaded, expectMapFits, expectPageRule, expectRouteAfterTOC, expectTargets, pageBox, pageRules } from './fixtures.mjs';
 
 const guides = [
   { slug: 'alpha', title: 'Альфа - тестовая прогулка', format: 'A5', credits: 2 },
@@ -65,6 +65,33 @@ test('cover page rule comes after the title header rule', async ({ page }) => {
   const order = (await pageRules(page)).map((r) => (r.selector === ':first' ? 'first' : r.css.includes('Альфа') ? 'title' : 'other'));
   expect(order.indexOf('title')).toBeGreaterThanOrEqual(0);
   expect(order.lastIndexOf('first')).toBeGreaterThan(order.indexOf('title'));
+});
+
+test.describe('route page', () => {
+  // alpha is A5
+  const box = pageBox('A5');
+
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: Math.floor(box.width), height: Math.floor(box.height) });
+    await page.goto('guides/alpha/print.html');
+  });
+
+  test('follows the TOC and starts on its own page', async ({ page }) => {
+    await expectRouteAfterTOC(page);
+    await expect(page.locator('.guide-body h2').first()).toHaveCSS('break-before', 'page');
+  });
+
+  test('map fits within the page box and is not split', async ({ page }) => {
+    const map = page.locator('.print-route .route-map');
+    await expect(map).toHaveCount(1);
+    await expectMapFits(map, box);
+  });
+
+  test('map has the route, the markers and the attribution', async ({ page }) => {
+    await expect(page.locator('.route-map .map-walk')).toHaveCount(1);
+    await expect(page.locator('.route-map .map-marker')).toHaveText(['1', '2']);
+    await expect(page.locator('.map-attribution')).toHaveText('© участники OpenStreetMap');
+  });
 });
 
 test.describe('layout regressions found in the visual review', () => {

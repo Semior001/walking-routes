@@ -35,7 +35,7 @@ body { orphans: 2; widows: 2; }
 
 p { margin: 0 0 0.7em; }
 
-h1, h2, h3, h4, .stop-subtitle { break-after: avoid; }
+h1, h2, h3, h4, .stop-subtitle, .stop-leg { break-after: avoid; }
 /* Chromium drops the space at a line wrap from the PDF outline title unless that space is painted at the line end */
 h1, h2, h3, h4 { white-space: break-spaces; }
 h2, h3 { break-inside: avoid; }
@@ -60,6 +60,11 @@ h2, h3 { break-inside: avoid; }
 .toc-list li { margin: 0.35em 0; }
 .toc-list a { color: var(--ink); text-decoration: none; }
 .toc-extra { margin-top: 0.8em; font-style: italic; }
+
+/* route page: map and segment list after the TOC, which ends its page; the map is not split */
+.print-route .route-title { margin-top: 0; }
+.route-map { break-inside: avoid; }
+.route-list li { break-inside: avoid; }
 
 /* figures, asides and timeline items stay whole; the width cap from --ar keeps an image below the page height */
 .figure, .aside, .timeline li { break-inside: avoid; }

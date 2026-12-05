@@ -13,3 +13,15 @@ stops:
   other: "{{ .Count }} остановки"
 km: км
 imageCredits: Иллюстрации
+legWalk: пешком
+legWalkMinutes: "{{ .n }} мин пешком"
+legMinutes: "{{ .n }} мин"
+legFromPrevious: "от предыдущей точки: {{ .leg }}"
+routeWalkTotal: "Пешком: {{ .km }} км, {{ .minutes }} мин"
+routeTransitTotal: "на транспорте: {{ .n }} мин"
+mode_tram: трамвай
+mode_metro: метро
+mode_bus: автобус
+mode_funicular: фуникулёр
+mapLabel: Карта маршрута
+mapAttribution: © участники OpenStreetMap

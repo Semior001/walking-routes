@@ -12,7 +12,14 @@ Images lists every file in `images.yaml` for the section. Fortepan metadata (don
 
 No narrative paragraph needed a factual correction, so there are no `corrected` blocks yet. An independent review pass re-checked the disputed and unverified claims, the front matter dates and the coordinates; it found no factual error in `index.md` and upgraded several claims with newly opened sources. Two legend paragraphs (Chain Bridge lions, Szép Ilonka) are wrapped in `aside type="legend"`; the other legends and disputed points already carry an inline qualifier in the manuscript text.
 
-Stop coordinates in the front matter come from OpenStreetMap objects (Nominatim and Overpass), rounded to 4 decimals. `route.distance_km` and `route.duration` are omitted: the manuscript gives neither, and the route mixes walking with a ride across the river.
+Stop coordinates in the front matter come from OpenStreetMap objects (Nominatim and Overpass), rounded to 4 decimals. `route.distance_km` and `route.duration` are omitted: the manuscript gives neither. The distance is computed from `map.json`.
+
+Segments between stops (front matter `next`), checked on 5 December 2026. Walk meters and paths come from `map.json` (`task map`, FOSSGIS foot router on OSM data); walk minutes use the flat pace of 4.5 km/h, no stop has a walk override.
+
+- `chain-bridge` -> `disz-ter` - bus 16, 10 min. The text says to look at the lions and portals "при проезде в Буду", so the bridge is crossed by bus; bus 16 crosses the Chain Bridge and stops at Dísz tér. In the published BKK timetable Dísz tér -> Széchenyi István tér (the Pest end of the bridge) takes 10 minutes (Saturday 5 December 2026: 18:48 -> 18:58) - [Transit: BKK bus 16](https://transitapp.com/en/region/budapest/bkk/bus-16). Only the downhill direction is listed there; the uphill trip is taken as the same. Waiting time is not included.
+- `palace-medieval` -> `palace-empires`, `matthias-church` -> `sisi` - `none`: the next stop is told at the same building.
+- `batthyany-ter` -> `parliament` - `none`: the Parliament is told from Batthyány tér across the river.
+- The Buda Castle Funicular was considered for the climb and not used: its upper station is at Szent György tér, past Sándor Palace and the Turul, so the stops would be walked out of order - [BKV: Buda Castle Funicular](https://www.bkv.hu/en/content/buda_castle_funicular).
 
 ## nyugati
 

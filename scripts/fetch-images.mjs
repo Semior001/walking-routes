@@ -11,7 +11,7 @@ import { parse } from 'yaml';
 
 const dir = process.argv[2] ?? join('content', 'guides');
 // archives ask automated clients to identify themselves; this names the tool, not a person
-const userAgent = 'guide-image-fetch/1.0 (static site build; image archive downloads)';
+const userAgent = 'guide-fetch/1.0 (static site build; image archive and OpenStreetMap downloads)';
 const throttle = 500;
 
 if (spawnSync('magick', ['-version']).error) {

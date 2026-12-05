@@ -1,0 +1,36 @@
+{{- /* Route map: an inline SVG from map.json with the basemap layers, the walk paths, a dashed line per transit leg
+and the numbered markers. Stops after a none leg share the previous marker, so map.json lists merged markers with a
+from-to range. A guide without map.json has no map. */ -}}
+{{- with .Resources.Get "map.json" }}
+{{- $m := transform.Unmarshal . }}
+<figure class="route-map">
+<svg class="route-map-svg" viewBox="{{ delimit $m.viewBox " " }}" role="img" aria-label="{{ T "mapLabel" }}">
+{{- range $layer := slice "park" "river" "street" "major" }}
+  {{- with index $m.layers $layer }}
+<path class="map-{{ $layer }}" d="{{ . }}"/>
+  {{- end }}
+{{- end }}
+{{- range $m.walk }}
+  {{- with .path }}
+<path class="map-walk" d="{{ . }}"/>
+  {{- end }}
+{{- end }}
+{{- range $i, $s := $m.stops }}
+  {{- if not (in (slice "walk" "none") $s.mode) }}
+    {{- with index $m.stops (add $i 1) }}
+<line class="map-transit" x1="{{ $s.x }}" y1="{{ $s.y }}" x2="{{ .x }}" y2="{{ .y }}"/>
+    {{- end }}
+  {{- end }}
+{{- end }}
+{{- range $m.markers }}
+  {{- $label := cond (eq .from .to) (printf "%d" (int .from)) (printf "%d-%d" (int .from) (int .to)) }}
+  {{- /* a pill as wide as its label, a circle for one digit: 12 is the glyph width at the 20-unit font size of
+  .map-marker text in common.css, 14 the padding */}}
+  {{- $h := 34 }}
+  {{- $w := math.Max $h (add 14 (mul 12 (len $label))) }}
+<g class="map-marker"><rect x="{{ sub .x (div $w 2) }}" y="{{ sub .y (div $h 2) }}" width="{{ $w }}" height="{{ $h }}" rx="{{ div $h 2 }}"/><text x="{{ .x }}" y="{{ .y }}">{{ $label }}</text></g>
+{{- end }}
+</svg>
+<figcaption class="map-attribution"><a href="https://www.openstreetmap.org/copyright" rel="noopener">{{ T "mapAttribution" }}</a></figcaption>
+</figure>
+{{- end }}

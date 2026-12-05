@@ -12,6 +12,7 @@
     "@playwright/test": "1.65.2",
     "parse5": "8.1.1",
     "pdfjs-dist": "6.5.438",
+    "simplify-js": "1.2.4",
     "yaml": "2.9.1"
   }
 }

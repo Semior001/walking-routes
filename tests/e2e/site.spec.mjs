@@ -1,6 +1,6 @@
 // Web and print checks for the real site in public/, driven by its build manifest so every guide is covered.
 import { readFileSync } from 'node:fs';
-import { test, expect, expectFitsAndReadable, expectFontsLoaded, expectImagesLoaded, expectPageRule, expectTargets, iphone } from './fixtures.mjs';
+import { test, expect, expectFitsAndReadable, expectFontsLoaded, expectImagesLoaded, expectMapFits, expectPageRule, expectRouteAfterTOC, expectTargets, iphone, pageBox } from './fixtures.mjs';
 
 const manifest = JSON.parse(readFileSync(new URL('../../public/build-manifest.json', import.meta.url), 'utf8'));
 
@@ -99,6 +99,16 @@ for (const g of manifest.guides) {
       expect(new Set(breaks)).toEqual(new Set(['page']));
       await expect(page.locator('article > :last-child')).toHaveClass('credits');
       expect(await page.locator('.credits-list li').count()).toBeGreaterThan(0);
+    });
+
+    test('the route page follows the TOC, and the title and map fit the page box', async ({ page }) => {
+      const box = pageBox(g.format);
+      await page.setViewportSize({ width: Math.floor(box.width), height: Math.floor(box.height) });
+      await expectRouteAfterTOC(page);
+      const map = page.locator('.print-route .route-map');
+      // a guide without map.json has the route list alone
+      if (await map.count() === 0) return;
+      await expectMapFits(map, box);
     });
 
     test('credit numbers fit in the list indent, which print clips', async ({ page }) => {

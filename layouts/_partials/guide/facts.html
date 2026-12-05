@@ -1,9 +1,14 @@
-{{- /* Route facts from front matter as list items: distance with a decimal comma, then duration. */ -}}
-{{- with .Params.route }}
-  {{- with .distance_km }}
+{{- /* Route facts as list items: distance with a decimal comma, then duration. The distance is the sum of the
+walk legs in map.json when the guide has one, else route.distance_km from front matter. */ -}}
+{{- $route := .Params.route | default dict -}}
+{{- $km := $route.distance_km -}}
+{{- if .Resources.Get "map.json" -}}
+  {{- $t := partial "guide/totals.html" . -}}
+  {{- $km = cond (gt $t.meters 0) $t.km "" -}}
+{{- end -}}
+{{- with $km }}
 <li>{{ replace (printf "%v" .) "." "," }} {{ T "km" }}</li>
-  {{- end }}
-  {{- with .duration }}
+{{- end }}
+{{- with $route.duration }}
 <li>{{ . }}</li>
-  {{- end }}
 {{- end -}}

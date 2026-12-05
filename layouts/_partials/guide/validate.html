@@ -18,6 +18,65 @@
   {{- end -}}
   {{- $stopIDs = $stopIDs | append .id -}}
 {{- end -}}
+{{- $last := sub (len $p.Params.stops) 1 -}}
+{{- range $i, $s := $p.Params.stops -}}
+  {{- /* isset, not with: an empty or false next must fail too, not pass as an implicit walk */ -}}
+  {{- if isset $s "next" -}}
+    {{- $next := $s.next -}}
+    {{- if eq $i $last -}}
+      {{- errorf "guide %s: stop %q: next on the last stop" $src $s.id -}}
+    {{- else if not (reflect.IsMap $next) -}}
+      {{- errorf "guide %s: stop %q: next must be a map with mode" $src $s.id -}}
+    {{- else -}}
+      {{- $mode := $next.mode | default "" -}}
+      {{- $minutes := isset $next "minutes" -}}
+      {{- $line := isset $next "line" -}}
+      {{- /* each transit mode needs a mode_<name> key in i18n */ -}}
+      {{- $modes := slice "tram" "metro" "bus" "funicular" -}}
+      {{- $transit := in $modes $mode -}}
+      {{- if not (or $transit (in (slice "walk" "none") $mode)) -}}
+        {{- errorf "guide %s: stop %q: next.mode %q is unknown, want walk, none, %s" $src $s.id $mode (delimit $modes ", ") -}}
+      {{- else if and (eq $mode "none") (or $minutes $line) -}}
+        {{- errorf "guide %s: stop %q: next.minutes and next.line are not allowed with mode none" $src $s.id -}}
+      {{- else if and (eq $mode "walk") $line -}}
+        {{- errorf "guide %s: stop %q: next.line is not allowed with mode walk" $src $s.id -}}
+      {{- else if and $transit (not $minutes) -}}
+        {{- errorf "guide %s: stop %q: next.minutes is required with mode %s" $src $s.id $mode -}}
+      {{- else if $minutes -}}
+        {{- $m := index $next "minutes" -}}
+        {{- if or (not (in (slice "int" "int64" "uint64") (printf "%T" $m))) (le $m 0) -}}
+          {{- errorf "guide %s: stop %q: next.minutes %v is not a positive integer" $src $s.id $m -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- with $p.Resources.Get "map.json" -}}
+  {{- with $p.Params.route -}}
+    {{- if isset . "distance_km" -}}
+      {{- errorf "guide %s: route.distance_km is not allowed with map.json, the distance is computed from it" $src -}}
+    {{- end -}}
+  {{- end -}}
+  {{- /* the same mode rule as fetch-map.mjs: no next is walk, on the last stop too */ -}}
+  {{- $want := slice -}}
+  {{- range $p.Params.stops -}}
+    {{- $c := .coords | default slice -}}
+    {{- $want = $want | append (printf "%v %v %v" .id (apply $c "float" ".") ((.next | default dict).mode | default "walk")) -}}
+  {{- end -}}
+  {{- $got := slice -}}
+  {{- range (transform.Unmarshal .).stops -}}
+    {{- $c := .coords | default slice -}}
+    {{- $got = $got | append (printf "%v %v %v" .id (apply $c "float" ".") .mode) -}}
+  {{- end -}}
+  {{- if ne (len $want) (len $got) -}}
+    {{- errorf "guide %s: map.json is stale: it has %d stops, the guide %d, run task map" $src (len $got) (len $want) -}}
+  {{- end -}}
+  {{- range $i, $w := $want -}}
+    {{- if and (lt $i (len $got)) (ne $w (index $got $i)) -}}
+      {{- errorf "guide %s: map.json is stale at stop %d (%s, map.json has %s), run task map" $src (add $i 1) $w (index $got $i) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
 {{- $exempt := $p.Params.image_exempt | default slice -}}
 {{- range $exempt -}}
   {{- if not (in $stopIDs .) -}}

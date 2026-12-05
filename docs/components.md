@@ -8,6 +8,7 @@ content/guides/<dir>/
   factcheck.md    fact-check notes, never published
   images.yaml     image manifest, never published
   images/*.jpg    original photos; only resized copies are published
+  map.json        route map from task map, optional, never published
 ```
 
 ## Front matter
@@ -20,7 +21,7 @@ city: Будапешт
 country: Венгрия
 cover: images/cover.jpg          # optional; must be listed in images.yaml
 route:                           # optional; from research, never invented
-  distance_km: 4.5
+  distance_km: 4.5               # not allowed with map.json, which gives the computed distance
   duration: "3-4 часа"
 pdf:
   format: A5                     # optional; A4 or A5, default from hugo.toml params.pdf.format
@@ -28,11 +29,32 @@ stops:
   - id: nyugati                  # = heading id in the body
     name_local: "Nyugati pályaudvar"
     dates: "1846 / 1877"
-    coords: [47.5106, 19.0565]   # optional
+    coords: [47.5106, 19.0565]   # optional; needed on every stop for task map and the route map
+    next: { mode: tram, line: "2", minutes: 10 }  # optional; how to reach the next stop
 image_exempt: [mcdonalds]        # optional; stops without a suitable licensed image
 ```
 
 Required: `title`, `description`, `city`, `country`, `stops`. The build fails when a required field is missing, a stop id has no heading or is listed twice, or `image_exempt` names an unknown stop.
+
+### Segment to the next stop
+
+`next` on a stop says how to reach the next stop. Without it the segment is a walk.
+
+```yaml
+next: { mode: none }                       # the next stop is told from the same spot
+next: { mode: walk, minutes: 15 }          # walk; minutes override the pace estimate, e.g. uphill
+next: { mode: tram, line: "2", minutes: 10 }
+```
+
+- `mode`: `walk`, `none`, `tram`, `metro`, `bus` or `funicular`.
+- `minutes`: a positive integer. Required for transit, optional for `walk`, not allowed for `none`.
+- `line`: optional, transit only.
+
+The build fails on `next` on the last stop, a `next` that is empty or not a map, an unknown or missing `mode`, transit without `minutes`, `minutes` that is not a positive integer, and `minutes` or `line` where the mode does not allow them. Transit minutes and walk overrides come from research; note the source in `factcheck.md`.
+
+Without `minutes`, a walk leg takes `meters / 75` minutes (4.5 km/h) from `map.json`, rounded up, at least 1. A walk of 0 meters between stops at the same spot shows no time. The walk total in the route list is the sum of the walk leg minutes, so the numbers on the page add up. Without `map.json` and without `minutes`, a walk leg shows `пешком` with no time, and the route list shows no totals.
+
+After a change to `coords` or `next`, rerun `task map`, or the build fails on a stale `map.json`. See "Route maps" in the README.
 
 ## Stop headings
 
@@ -47,6 +69,12 @@ The heading gets the stop number from the `stops` order. The `name_local` and `d
 ```html
 <h2 id="nyugati"><span class="stop-number">1.</span> Западный вокзал</h2>
 <p class="stop-subtitle">Nyugati pályaudvar · 1846 / 1877</p>
+```
+
+From stop 2 on, a line after the subtitle gives the leg from the previous stop, except after `mode: none`:
+
+```html
+<p class="stop-leg">от предыдущей точки: 12 мин пешком</p>
 ```
 
 Other headings keep their ids and get no number.
@@ -164,7 +192,7 @@ An editorial note at the top, then one `## <id>` section per stop and per timeli
 - `images/nyugati-construction.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=230624), 1875-1877, CC BY-SA 3.0
 ```
 
-Status is one of `confirmed`, `corrected`, `legend`, `disputed`, `unverified`. Every claim except an `unverified` one links a source. Source links records whether each manuscript source resolves and supports the text. Image candidates records each archive link with its outcome: used, not used or dropped, and why. The Budapest content test reads the claim lines, the candidate links and the `corrected` blocks. A corrected paragraph keeps the original manuscript text in a fenced `corrected` block:
+Status is one of `confirmed`, `corrected`, `legend`, `disputed`, `unverified`. Every claim except an `unverified` one links a source. Source links records whether each manuscript source resolves and supports the text. Image candidates records each archive link with its outcome: used, not used or dropped, and why. The Castle Hill content test reads the claim lines, the candidate links and the `corrected` blocks. A corrected paragraph keeps the original manuscript text in a fenced `corrected` block:
 
 ````markdown
 ```corrected

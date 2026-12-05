@@ -2,8 +2,8 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { parse } from 'yaml';
 import { root } from '../lib/hugo.mjs';
+import { guideBundle, sharedGuideChecks } from '../lib/guide-content.mjs';
 
 const read = (...p) => readFileSync(join(root, ...p), 'utf8');
 const norm = (s) => s.replace(/\s+/g, ' ').trim();
@@ -11,7 +11,7 @@ const norm = (s) => s.replace(/\s+/g, ' ').trim();
 // splits the manuscript into the parts the guide bundle keeps: front matter values, stop and
 // timeline sections with their narrative paragraphs, observe notes, source links and image candidates
 function manuscript() {
-  const blocks = read('docs', 'budapest_guide_source.md').trim().split(/\n\s*\n/);
+  const blocks = read('docs', 'castle-hill_guide_source.md').trim().split(/\n\s*\n/);
   const ms = { sections: [] };
   let cur = null;
   const links = (b) => b.split('\n').slice(1).map((l) => l.replace(/^- /, ''));
@@ -37,30 +37,21 @@ function manuscript() {
 // a corrected paragraph is quoted verbatim in a fenced corrected block of factcheck.md
 const correctedBlocks = (md) => [...md.matchAll(/^```corrected\n([\s\S]*?)\n```$/gm)].map(([, p]) => norm(p));
 
-function bundle() {
-  const src = read('content', 'guides', 'budapest', 'index.md');
-  const [, fm, body] = src.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
-  const headings = [...body.matchAll(/^## (.+?) \{#([a-z0-9-]+)\}$/gm)].map(([, title, id]) => ({ title, id }));
-  return { fm: parse(fm), body, headings };
-}
-
-describe('budapest guide', () => {
+describe('castle-hill guide', () => {
   const ms = manuscript();
-  const { fm, body, headings } = bundle();
-  const factcheck = read('content', 'guides', 'budapest', 'factcheck.md');
-  const sections = factcheck.split(/^## /m).slice(1).map((s) => {
-    const [id, ...rest] = s.split('\n');
-    return { id, text: rest.join('\n') };
-  });
+  const g = guideBundle('castle-hill');
+  const { fm, body, headings, factcheck, sections } = g;
   const corrected = correctedBlocks(factcheck);
+
+  sharedGuideChecks(g);
 
   test('manuscript has 19 stops and 2 timeline sections', () => {
     assert.equal(ms.sections.filter((s) => s.stop).length, 19);
     assert.deepEqual(ms.sections.filter((s) => !s.stop).map((s) => s.title), ['От племён до королевства', 'От империи до наших дней']);
   });
 
-  test('front matter comes from the manuscript', () => {
-    assert.equal(fm.title, ms.title);
+  test('front matter has the guide title and the manuscript values', () => {
+    assert.equal(fm.title, 'Будапешт: Замковый холм');
     assert.equal(`${fm.subtitle}. ${fm.description}`, ms.intro);
     assert.equal(fm.city, 'Будапешт');
     assert.equal(fm.country, 'Венгрия');
@@ -72,13 +63,14 @@ describe('budapest guide', () => {
     });
   });
 
-  test('cover is set and every manifest image is embedded in the text', () => {
-    const images = parse(read('content', 'guides', 'budapest', 'images.yaml'));
-    assert.ok(fm.cover, 'cover is set');
-    assert.ok(images.some((e) => e.file === fm.cover), `cover ${fm.cover} is listed in images.yaml`);
-    for (const e of images) {
-      assert.ok(body.includes(`![](${e.file})`), `${e.file} is embedded in index.md`);
-    }
+  test('legs keep the researched data: bus 16 up the hill and three stops told from the same spot', () => {
+    const legs = Object.fromEntries(fm.stops.filter((s) => s.next).map((s) => [s.id, s.next]));
+    assert.deepEqual(legs, {
+      'chain-bridge': { mode: 'bus', line: '16', minutes: 10 },
+      'palace-medieval': { mode: 'none' },
+      'matthias-church': { mode: 'none' },
+      'batthyany-ter': { mode: 'none' },
+    });
   });
 
   test('all sections are present in manuscript order', () => {
@@ -123,27 +115,12 @@ describe('budapest guide', () => {
     assert.ok(factcheck.includes(`> ${ms.note}`), 'editorial note in factcheck.md');
   });
 
-  test('factcheck.md has a section per stop and timeline with its image candidates', () => {
-    assert.deepEqual(sections.map((s) => s.id), headings.map((h) => h.id));
+  test('factcheck.md keeps the manuscript image candidates', () => {
     ms.sections.forEach((s, i) => {
       for (const c of s.candidates) {
         assert.ok(sections[i].text.includes(c), `candidate ${c} in factcheck ${sections[i].id}`);
       }
     });
-  });
-
-  test('every factcheck section has at least one classified claim', () => {
-    for (const s of sections) {
-      assert.match(s.text, /^- \*\*(confirmed|corrected|legend|disputed|unverified)\*\* \S/m, `claim in factcheck ${s.id}`);
-    }
-  });
-
-  test('every claim except an unverified one cites a source URL', () => {
-    for (const s of sections) {
-      for (const [line, status] of s.text.matchAll(/^- \*\*(confirmed|corrected|legend|disputed|unverified)\*\* .*$/gm)) {
-        if (status !== 'unverified') assert.match(line, /https?:\/\//, `source in factcheck ${s.id}: ${line.slice(0, 80)}`);
-      }
-    }
   });
 
   test('corrected blocks are read from factcheck.md', () => {
@@ -162,15 +139,6 @@ describe('budapest guide', () => {
     const text = norm(body);
     for (const start of ['Легенда рассказывает, что скульптор', 'Легенда: прекрасная Илонка']) {
       assert.ok(text.includes(`{{< aside type="legend" >}} ${start}`), start);
-    }
-  });
-
-  test('stop coordinates are lat, lon pairs inside Budapest', () => {
-    for (const s of fm.stops) {
-      if (s.coords === undefined) continue;
-      assert.equal(s.coords.length, 2, `coords of ${s.id}`);
-      const [lat, lon] = s.coords;
-      assert.ok(lat > 47.35 && lat < 47.62 && lon > 18.92 && lon < 19.34, `coords of ${s.id} outside Budapest: ${s.coords}`);
     }
   });
 });
