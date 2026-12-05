@@ -18,6 +18,35 @@
   {{- end -}}
   {{- $stopIDs = $stopIDs | append .id -}}
 {{- end -}}
+{{- $last := sub (len $p.Params.stops) 1 -}}
+{{- range $i, $s := $p.Params.stops -}}
+  {{- with $next := $s.next -}}
+    {{- if eq $i $last -}}
+      {{- errorf "guide %s: stop %q: next on the last stop" $src $s.id -}}
+    {{- else if not (reflect.IsMap $next) -}}
+      {{- errorf "guide %s: stop %q: next must be a map with mode" $src $s.id -}}
+    {{- else -}}
+      {{- $mode := $next.mode | default "" -}}
+      {{- $minutes := isset $next "minutes" -}}
+      {{- $line := isset $next "line" -}}
+      {{- $transit := in (slice "tram" "metro" "bus" "funicular") $mode -}}
+      {{- if not (or $transit (in (slice "walk" "none") $mode)) -}}
+        {{- errorf "guide %s: stop %q: next.mode %q is unknown, want walk, none, tram, metro, bus or funicular" $src $s.id $mode -}}
+      {{- else if and (eq $mode "none") (or $minutes $line) -}}
+        {{- errorf "guide %s: stop %q: next.minutes and next.line are not allowed with mode none" $src $s.id -}}
+      {{- else if and (eq $mode "walk") $line -}}
+        {{- errorf "guide %s: stop %q: next.line is not allowed with mode walk" $src $s.id -}}
+      {{- else if and $transit (not $minutes) -}}
+        {{- errorf "guide %s: stop %q: next.minutes is required with mode %s" $src $s.id $mode -}}
+      {{- else if $minutes -}}
+        {{- $m := index $next "minutes" -}}
+        {{- if or (not (in (slice "int" "int64" "uint64") (printf "%T" $m))) (le $m 0) -}}
+          {{- errorf "guide %s: stop %q: next.minutes %v is not a positive integer" $src $s.id $m -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
 {{- $exempt := $p.Params.image_exempt | default slice -}}
 {{- range $exempt -}}
   {{- if not (in $stopIDs .) -}}

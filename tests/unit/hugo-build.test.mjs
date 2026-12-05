@@ -105,16 +105,65 @@ describe('broken guides fail the build', () => {
   }
 });
 
-// buildVariant copies a one-stop guide with one image and applies change to its bundle dir
-const buildVariant = (t, change) => {
+// buildVariant copies the base fixture (by default a one-stop guide with one image) and applies change
+// to its bundle dir g
+const buildVariant = (t, change, base = 'broken-bad-license') => {
   const dir = mkdtempSync(join(tmpdir(), 'hugo-variant-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  cpSync(join(fixtures, 'broken-bad-license'), dir, { recursive: true });
+  cpSync(join(fixtures, base), dir, { recursive: true });
   change(join(dir, 'content', 'guides', 'g'));
   const res = build(dir);
   t.after(() => rmSync(res.dest, { recursive: true, force: true }));
   return res;
 };
+
+test('legs fixture builds', (t) => {
+  const res = build('legs');
+  t.after(() => rmSync(res.dest, { recursive: true, force: true }));
+  assert.equal(res.status, 0, res.stderr);
+});
+
+describe('invalid next fails the build', () => {
+  // each case replaces one line of the legs guide front matter
+  const cases = [
+    ['next on the last stop', '    coords: [47.5070, 19.0460]', '    coords: [47.5070, 19.0460]\n    next: { mode: walk }',
+      /stop "s6": next on the last stop/],
+    ['next is not a map', '    next: { mode: none }', '    next: none',
+      /stop "s3": next must be a map with mode/],
+    ['unknown mode', '    next: { mode: walk, minutes: 15 }', '    next: { mode: taxi, minutes: 15 }',
+      /stop "s2": next\.mode "taxi" is unknown/],
+    ['missing mode', '    next: { mode: walk, minutes: 15 }', '    next: { minutes: 15 }',
+      /stop "s2": next\.mode "" is unknown/],
+    ['transit without minutes', '    next: { mode: tram, line: "2", minutes: 10 }', '    next: { mode: tram, line: "2" }',
+      /stop "s4": next\.minutes is required with mode tram/],
+    ['zero minutes', '    next: { mode: tram, line: "2", minutes: 10 }', '    next: { mode: tram, line: "2", minutes: 0 }',
+      /stop "s4": next\.minutes 0 is not a positive integer/],
+    ['negative minutes', '    next: { mode: walk, minutes: 15 }', '    next: { mode: walk, minutes: -5 }',
+      /stop "s2": next\.minutes -5 is not a positive integer/],
+    ['fractional minutes', '    next: { mode: walk, minutes: 15 }', '    next: { mode: walk, minutes: 1.5 }',
+      /stop "s2": next\.minutes 1\.5 is not a positive integer/],
+    ['string minutes', '    next: { mode: walk, minutes: 15 }', '    next: { mode: walk, minutes: "15" }',
+      /stop "s2": next\.minutes 15 is not a positive integer/],
+    ['minutes with none', '    next: { mode: none }', '    next: { mode: none, minutes: 2 }',
+      /stop "s3": next\.minutes and next\.line are not allowed with mode none/],
+    ['line with none', '    next: { mode: none }', '    next: { mode: none, line: "2" }',
+      /stop "s3": next\.minutes and next\.line are not allowed with mode none/],
+    ['line with walk', '    next: { mode: walk, minutes: 15 }', '    next: { mode: walk, line: "2" }',
+      /stop "s2": next\.line is not allowed with mode walk/],
+  ];
+  for (const [name, from, to, message] of cases) {
+    test(name, (t) => {
+      const res = buildVariant(t, (g) => {
+        const path = join(g, 'index.md');
+        const src = readFileSync(path, 'utf8');
+        assert.ok(src.includes(from), `fixture has ${from}`);
+        writeFileSync(path, src.replace(from, to));
+      }, 'legs');
+      assert.notEqual(res.status, 0, 'build must fail');
+      assert.match(res.stderr, message);
+    });
+  }
+});
 
 describe('image license allowlist', () => {
   const cases = [

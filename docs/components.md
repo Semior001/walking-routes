@@ -29,10 +29,27 @@ stops:
     name_local: "Nyugati pályaudvar"
     dates: "1846 / 1877"
     coords: [47.5106, 19.0565]   # optional
+    next: { mode: tram, line: "2", minutes: 10 }  # optional; how to reach the next stop
 image_exempt: [mcdonalds]        # optional; stops without a suitable licensed image
 ```
 
 Required: `title`, `description`, `city`, `country`, `stops`. The build fails when a required field is missing, a stop id has no heading or is listed twice, or `image_exempt` names an unknown stop.
+
+### Segment to the next stop
+
+`next` on a stop says how to reach the next stop. Without it the segment is a walk.
+
+```yaml
+next: { mode: none }                       # the next stop is told from the same spot
+next: { mode: walk, minutes: 15 }          # walk; minutes override the pace estimate, e.g. uphill
+next: { mode: tram, line: "2", minutes: 10 }
+```
+
+- `mode`: `walk`, `none`, `tram`, `metro`, `bus` or `funicular`.
+- `minutes`: a positive integer. Required for transit, optional for `walk`, not allowed for `none`.
+- `line`: optional, transit only.
+
+The build fails on `next` on the last stop, an unknown or missing `mode`, transit without `minutes`, `minutes` that is not a positive integer, and `minutes` or `line` where the mode does not allow them. Transit minutes and walk overrides come from research; note the source in `factcheck.md`.
 
 ## Stop headings
 
