@@ -3,11 +3,10 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
-import { serve } from './lib/serve.mjs';
+import { localHosts, serve } from './lib/serve.mjs';
 
 const dir = process.argv[2] ?? 'public';
 const manifest = JSON.parse(await readFile(join(dir, 'build-manifest.json'), 'utf8'));
-const local = new Set(['127.0.0.1', 'localhost']);
 
 const server = await serve(dir, { basePath: manifest.basePath });
 const origin = new URL(server.url).origin;
@@ -39,7 +38,7 @@ async function render(guide) {
     if (!external.has(r.url())) problems.push(`failed request: ${r.url()} (${r.failure()?.errorText})`);
   });
   page.on('response', (r) => r.status() >= 400 && problems.push(`failed request: ${r.status()} ${r.url()}`));
-  await page.route((url) => !local.has(url.hostname), (route) => {
+  await page.route((url) => !localHosts.has(url.hostname), (route) => {
     const url = route.request().url();
     external.add(url);
     problems.push(`external request: ${url}`);

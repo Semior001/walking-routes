@@ -17,6 +17,8 @@ const types = {
   '.pdf': 'application/pdf',
 };
 const host = '127.0.0.1';
+// localHosts are the hostnames that reach this server; a request to any other host leaves the machine
+export const localHosts = new Set([host, 'localhost']);
 
 // serve starts the server and resolves to { url, close }; url is the site root including basePath.
 export function serve(root, { basePath = '/', port = 0 } = {}) {

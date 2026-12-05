@@ -1,8 +1,4 @@
-import { devices } from '@playwright/test';
-import { test, expect } from './fixtures.mjs';
-
-// The iPhone descriptor defaults to WebKit; only its viewport and touch settings are used, in Chromium.
-const { defaultBrowserType: _, ...iphone } = devices['iPhone 13'];
+import { test, expect, expectFitsAndReadable, expectFontsLoaded, expectImagesLoaded, iphone } from './fixtures.mjs';
 
 const pages = ['', 'guides/alpha/', 'guides/beta/'];
 
@@ -12,14 +8,7 @@ test.describe('iPhone 13', () => {
   for (const path of pages) {
     test(`/${path} has no horizontal overflow and readable text`, async ({ page }) => {
       await page.goto(path);
-      await page.evaluate(() => document.fonts.ready);
-      const { scrollWidth, width } = await page.evaluate(() => ({
-        scrollWidth: document.documentElement.scrollWidth,
-        width: window.innerWidth,
-      }));
-      expect(scrollWidth).toBeLessThanOrEqual(width);
-      const size = await page.locator('.guide-body p, .card-subtitle').first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
-      expect(size).toBeGreaterThanOrEqual(16);
+      await expectFitsAndReadable(page, '.guide-body p, .card-subtitle');
     });
   }
 });
@@ -87,13 +76,7 @@ test('cover facts and homepage cards come from front matter', async ({ page }) =
 
 test('both font families are loaded', async ({ page }) => {
   await page.goto('guides/alpha/');
-  const families = await page.evaluate(async () => {
-    await document.fonts.ready;
-    // the minifier lowercases font-family names
-    return [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, '').toLowerCase());
-  });
-  expect(families).toContain('literata');
-  expect(families).toContain('playfair display');
+  await expectFontsLoaded(page);
 });
 
 test('skip link becomes visible on focus', async ({ page }) => {
@@ -107,10 +90,6 @@ test('skip link becomes visible on focus', async ({ page }) => {
 for (const path of pages) {
   test(`all images on /${path} load`, async ({ page }) => {
     await page.goto(path);
-    const imgs = await page.locator('img').all();
-    for (const img of imgs) {
-      await img.scrollIntoViewIfNeeded();
-      await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth > 0)).toBe(true);
-    }
+    await expectImagesLoaded(page);
   });
 }

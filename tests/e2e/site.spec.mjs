@@ -1,40 +1,21 @@
 // Web and print checks for the real site in public/, driven by its build manifest so every guide is covered.
 import { readFileSync } from 'node:fs';
-import { devices } from '@playwright/test';
-import { test, expect } from './fixtures.mjs';
+import { test, expect, expectFitsAndReadable, expectFontsLoaded, expectImagesLoaded, expectPageRule, expectTargets, iphone } from './fixtures.mjs';
 
 const manifest = JSON.parse(readFileSync(new URL('../../public/build-manifest.json', import.meta.url), 'utf8'));
-const { defaultBrowserType: _, ...iphone } = devices['iPhone 13'];
 
 // relative strips the base path, so page.goto resolves the URL against the project baseURL
 const relative = (url) => url.slice(manifest.basePath.length);
 
-// expectTargets checks that every fragment link matched by selector has exactly one target on the page
-const expectTargets = async (page, selector) => {
-  const hrefs = await page.locator(selector).evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-  expect(hrefs.length).toBeGreaterThan(0);
-  for (const href of hrefs) {
-    expect(href).toMatch(/^#./);
-    await expect(page.locator(`[id="${decodeURIComponent(href.slice(1))}"]`)).toHaveCount(1);
-  }
-};
-
-const expectImagesLoaded = async (page) => {
-  for (const img of await page.locator('img').all()) {
-    await img.scrollIntoViewIfNeeded();
-    await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth > 0)).toBe(true);
-  }
-};
-
 test('homepage links every guide', async ({ page }) => {
   await page.goto('');
   const hrefs = await page.locator('.card a').evaluateAll((as) => as.map((a) => new URL(a.href).pathname));
-  for (const g of manifest.guides) expect(hrefs).toContain(`${manifest.basePath}guides/${g.slug}/`);
+  for (const g of manifest.guides) expect(hrefs).toContain(g.url);
   await expectImagesLoaded(page);
 });
 
 for (const g of manifest.guides) {
-  const web = `guides/${g.slug}/`;
+  const web = relative(g.url);
 
   test.describe(`${g.slug} web`, () => {
     test.describe('iPhone 13', () => {
@@ -42,14 +23,7 @@ for (const g of manifest.guides) {
 
       test('no horizontal overflow and readable text', async ({ page }) => {
         await page.goto(web);
-        await page.evaluate(() => document.fonts.ready);
-        const { scrollWidth, width } = await page.evaluate(() => ({
-          scrollWidth: document.documentElement.scrollWidth,
-          width: window.innerWidth,
-        }));
-        expect(scrollWidth).toBeLessThanOrEqual(width);
-        const size = await page.locator('.guide-body p').first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
-        expect(size).toBeGreaterThanOrEqual(16);
+        await expectFitsAndReadable(page, '.guide-body p');
       });
     });
 
@@ -90,13 +64,7 @@ for (const g of manifest.guides) {
 
     test('both font families are loaded', async ({ page }) => {
       await page.goto(web);
-      const families = await page.evaluate(async () => {
-        await document.fonts.ready;
-        // the minifier lowercases font-family names
-        return [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, '').toLowerCase());
-      });
-      expect(families).toContain('literata');
-      expect(families).toContain('playfair display');
+      await expectFontsLoaded(page);
     });
   });
 
@@ -122,13 +90,7 @@ for (const g of manifest.guides) {
     });
 
     test(`page rule has size ${g.format} and the title header`, async ({ page }) => {
-      const rules = await page.evaluate(() => [...document.styleSheets]
-        .flatMap((s) => [...s.cssRules])
-        .filter((r) => r instanceof CSSPageRule && r.selectorText === '')
-        .map((r) => ({ size: r.style.getPropertyValue('size'), css: r.cssText })));
-      // Chromium serializes page size keywords in lowercase
-      expect(rules.map((r) => r.size)).toContain(g.format.toLowerCase());
-      expect(rules.some((r) => r.css.includes(`"${g.title}"`))).toBe(true);
+      await expectPageRule(page, g.format, g.title);
     });
 
     test('each h2 starts a new page and the credits come last', async ({ page }) => {

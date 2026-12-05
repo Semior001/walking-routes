@@ -2,18 +2,18 @@
 @page {
   margin: 16mm 14mm 18mm;
   /* the html background paints only the page area, so the paper color is set on the page box to fill the margins */
-  background: #fbf7ee;
+  background-color: var(--paper);
   @top-center {
-    font-family: "Literata", Georgia, serif;
+    font-family: var(--font-body);
     font-size: 8pt;
     font-style: italic;
-    color: #6e6259;
+    color: var(--muted);
   }
   @bottom-center {
     content: counter(page) " / " counter(pages);
-    font-family: "Literata", Georgia, serif;
+    font-family: var(--font-body);
     font-size: 8pt;
-    color: #6e6259;
+    color: var(--muted);
   }
 }
 

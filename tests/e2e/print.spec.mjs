@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures.mjs';
+import { test, expect, expectImagesLoaded, expectPageRule, expectTargets, pageRules } from './fixtures.mjs';
 
 const guides = [
   { slug: 'alpha', title: 'Альфа - тестовая прогулка', format: 'A5', credits: 2 },
@@ -34,28 +34,15 @@ for (const g of guides) {
       const imgs = page.locator('img');
       expect(await imgs.count()).toBeGreaterThan(0);
       await expect(page.locator('img[loading]')).toHaveCount(0);
-      for (const img of await imgs.all()) {
-        await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth > 0)).toBe(true);
-      }
+      await expectImagesLoaded(page);
     });
 
     test('TOC links resolve to ids in the page', async ({ page }) => {
-      const hrefs = await page.locator('.print-toc a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-      expect(hrefs.length).toBeGreaterThan(0);
-      for (const href of hrefs) {
-        expect(href).toMatch(/^#/);
-        await expect(page.locator(href)).toHaveCount(1);
-      }
+      await expectTargets(page, '.print-toc a');
     });
 
     test(`page rule has size ${g.format} and the title header`, async ({ page }) => {
-      const rules = await page.evaluate(() => [...document.styleSheets]
-        .flatMap((s) => [...s.cssRules])
-        .filter((r) => r instanceof CSSPageRule && r.selectorText === '')
-        .map((r) => ({ size: r.style.getPropertyValue('size'), css: r.cssText })));
-      // Chromium serializes page size keywords in lowercase
-      expect(rules.map((r) => r.size)).toContain(g.format.toLowerCase());
-      expect(rules.some((r) => r.css.includes(`"${g.title}"`))).toBe(true);
+      await expectPageRule(page, g.format, g.title);
     });
 
     test('each stop starts on a new page', async ({ page }) => {
@@ -75,10 +62,7 @@ for (const g of guides) {
 test('cover page rule comes after the title header rule', async ({ page }) => {
   // Chromium resolves margin boxes by source order, so @page :first must follow the inline title rule to hide it on the cover
   await page.goto('guides/alpha/print.html');
-  const order = await page.evaluate(() => [...document.styleSheets]
-    .flatMap((s) => [...s.cssRules])
-    .filter((r) => r instanceof CSSPageRule)
-    .map((r) => (r.selectorText === ':first' ? 'first' : r.cssText.includes('Альфа') ? 'title' : 'other')));
+  const order = (await pageRules(page)).map((r) => (r.selector === ':first' ? 'first' : r.css.includes('Альфа') ? 'title' : 'other'));
   expect(order.indexOf('title')).toBeGreaterThanOrEqual(0);
   expect(order.lastIndexOf('first')).toBeGreaterThan(order.indexOf('title'));
 });
@@ -89,12 +73,17 @@ test.describe('layout regressions found in the visual review', () => {
   });
 
   test('page box carries the paper color, so the margins are not white', async ({ page }) => {
-    const backgrounds = await page.evaluate(() => [...document.styleSheets]
-      .flatMap((s) => [...s.cssRules])
-      .filter((r) => r instanceof CSSPageRule && r.selectorText === '')
-      .map((r) => r.style.getPropertyValue('background-color'))
-      .filter(Boolean));
-    expect(backgrounds).toContain('rgb(251, 247, 238)');
+    const backgrounds = (await pageRules(page)).filter((r) => r.selector === '').map((r) => r.background).filter(Boolean);
+    // the page box resolves var() against the root element, so a probe in the document gives the painted color
+    const colors = await page.evaluate((values) => values.map((v) => {
+      const probe = document.createElement('div');
+      probe.style.backgroundColor = v;
+      document.body.append(probe);
+      const color = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return color;
+    }), backgrounds);
+    expect(colors).toContain('rgb(251, 247, 238)');
   });
 
   test('timeline dots stay inside the content box, which print clips', async ({ page }) => {
@@ -131,6 +120,6 @@ test.describe('layout regressions found in the visual review', () => {
 
 test('footer shows page N / M', async ({ page }) => {
   await page.goto('guides/alpha/print.html');
-  const css = await page.evaluate(() => [...document.styleSheets].flatMap((s) => [...s.cssRules]).filter((r) => r instanceof CSSPageRule).map((r) => r.cssText).join('\n'));
+  const css = (await pageRules(page)).map((r) => r.css).join('\n');
   expect(css).toContain('counter(page) " / " counter(pages)');
 });
