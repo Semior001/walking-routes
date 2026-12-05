@@ -32,7 +32,7 @@ stops:
 image_exempt: [mcdonalds]        # optional; stops without a suitable licensed image
 ```
 
-Required: `title`, `description`, `city`, `country`, `stops`. The build fails when a required field is missing or a stop id has no heading.
+Required: `title`, `description`, `city`, `country`, `stops`. The build fails when a required field is missing, a stop id has no heading or is listed twice, or `image_exempt` names an unknown stop.
 
 ## Stop headings
 
@@ -77,7 +77,7 @@ A side note. `type` is one of `observe`, `context`, `legend`, `practical`. Use `
 
 ## gallery
 
-Two or more images in a grid. With `class="compare"` it is a before/after pair and needs exactly 2 images, or the build fails.
+Two or more images in one row; on a phone narrower than 30em they stack. In a row, images keep their aspect ratio and are scaled to the same height, so a portrait next to a landscape gets a narrow column. With `class="compare"` it is a before/after pair and needs exactly 2 images, or the build fails.
 
 ```markdown
 {{< gallery class="compare" >}}
@@ -110,7 +110,7 @@ The source list of a stop. In print each external link is followed by its short 
 
 ## pagebreak
 
-Forces a page break in the PDF. Renders nothing on the web.
+Forces a page break in the PDF. Renders nothing on the web. Every level-2 heading in the body already starts a new page, so use it only inside a section.
 
 ```markdown
 {{< pagebreak >}}
@@ -135,20 +135,36 @@ One entry per file under `images/`. Unlisted files fail the build.
   alt: "..."                     # Russian
 ```
 
-Required: `file`, `section`, `archive`, `source_url`, `license`, `attribution`, `caption`, `alt`. Allowed licenses: Public domain, CC0, CC BY, CC BY-SA, with an optional version. When a guide has images, every stop needs at least one image or an `image_exempt` entry.
+Required: `file`, `section`, `archive`, `source_url`, `license`, `attribution`, `caption`, `alt`. `section` must be a heading id, and every entry except the cover must be used in the text. Allowed licenses: Public domain, CC0, CC BY, CC BY-SA, with an optional version (1.0 to 4.0, 2.5) and port (`CC BY-SA 3.0 DE`). When a guide has images, every stop needs at least one image or an `image_exempt` entry.
 
 ## factcheck.md
 
-One `## <id>` section per stop and per timeline section. Claims are a list with a status:
+An editorial note at the top, then one `## <id>` section per stop and per timeline section:
 
 ```markdown
 ## nyugati
 
+Западный вокзал
+
+### Claims
+
 - **confirmed** Вокзал открыт в 1877 году - [source](https://...)
 - **legend** Эйфель лично руководил стройкой - [source](https://...)
+
+### Source links
+
+- MÁV - resolves; supports the dates in the text.
+
+### Image candidates
+
+- [Строительство вокзала](https://fortepan.hu/en/photos/?id=230624) - used as `images/nyugati-construction.jpg`.
+
+### Images
+
+- `images/nyugati-construction.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=230624), 1875-1877, CC BY-SA 3.0
 ```
 
-Status is one of `confirmed`, `corrected`, `legend`, `disputed`, `unverified`. A corrected paragraph keeps the original manuscript text in a fenced `corrected` block:
+Status is one of `confirmed`, `corrected`, `legend`, `disputed`, `unverified`. Every claim except an `unverified` one links a source. Source links records whether each manuscript source resolves and supports the text. Image candidates records each archive link with its outcome: used, not used or dropped, and why. The Budapest content test reads the claim lines, the candidate links and the `corrected` blocks. A corrected paragraph keeps the original manuscript text in a fenced `corrected` block:
 
 ````markdown
 ```corrected
