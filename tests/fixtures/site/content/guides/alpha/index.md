@@ -68,4 +68,5 @@ image_exempt: [second]
 {{< sources >}}
 - [Энциклопедия](https://www.example.org/wiki/Alpha/)
 - [Архив](https://archive.example.com/item?id=1&lang=ru)
+- [Каталог](https://catalog.example.com/search/items?collection=1234&page=2&lang=ru)
 {{< /sources >}}

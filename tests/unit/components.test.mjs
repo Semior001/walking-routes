@@ -98,6 +98,8 @@ describe('components in the fixture site', () => {
     assert.doesNotMatch(web, /source-url/);
     assert.match(print, /<a href="https:\/\/www\.example\.org\/wiki\/Alpha\/" rel="noopener">Энциклопедия<\/a> <span class="source-url">example\.org\/wiki\/Alpha<\/span>/);
     assert.match(print, /Архив<\/a> <span class="source-url">archive\.example\.com\/item\?id=1&amp;lang=ru<\/span>/);
+    // the cut at 50 characters falls on the & and keeps the entity whole
+    assert.match(print, /Каталог<\/a> <span class="source-url">catalog\.example\.com\/search\/items\?collection=1234&amp;p…<\/span>/);
   });
 
   test('pagebreak renders only in print', () => {
