@@ -53,6 +53,20 @@ for (const g of manifest.guides) {
       });
     });
 
+    test.describe('desktop', () => {
+      test.use({ viewport: { width: 1280, height: 900 } });
+
+      test('a figure fits the viewport with its caption', async ({ page }) => {
+        await page.goto(web);
+        const bottoms = await page.locator('.guide-body .figure').evaluateAll((fs) => fs.map((f) => {
+          const img = f.querySelector('img').getBoundingClientRect();
+          return f.querySelector('figcaption').getBoundingClientRect().bottom - img.top;
+        }));
+        expect(bottoms.length).toBeGreaterThan(0);
+        for (const b of bottoms) expect(b).toBeLessThanOrEqual(900);
+      });
+    });
+
     test('all images load', async ({ page }) => {
       await page.goto(web);
       await expectImagesLoaded(page);

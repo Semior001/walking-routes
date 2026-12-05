@@ -110,6 +110,18 @@ test.describe('layout regressions found in the visual review', () => {
     await expect(page.locator('.sources').first()).toHaveCSS('break-inside', 'avoid');
   });
 
+  test('gallery images share one height', async ({ page }) => {
+    const heights = await page.locator('.gallery').evaluateAll((gs) => gs.map((g) => [...g.querySelectorAll('img')].map((i) => i.getBoundingClientRect().height)));
+    expect(heights.length).toBeGreaterThan(0);
+    for (const h of heights) expect(Math.max(...h) - Math.min(...h)).toBeLessThanOrEqual(1);
+  });
+
+  test('a caption is as wide as its image', async ({ page }) => {
+    const widths = await page.locator('.figure').evaluateAll((fs) => fs.map((f) => [f.querySelector('img').getBoundingClientRect().width, f.querySelector('figcaption').getBoundingClientRect().width]));
+    expect(widths.length).toBeGreaterThan(0);
+    for (const [img, caption] of widths) expect(Math.abs(img - caption)).toBeLessThanOrEqual(1);
+  });
+
   test('orphans + widows fit a 4-line paragraph', async ({ page }) => {
     // Chromium drops both rules for a paragraph shorter than orphans + widows and leaves a single widow line
     const { orphans, widows } = await page.locator('.guide-body p').first().evaluate((p) => getComputedStyle(p));

@@ -50,8 +50,8 @@ img { max-width: 100%; height: auto; }
   font-style: italic;
 }
 
-/* figures */
-.figure { margin: 1.5em 0; }
+/* figures are centered, so one capped by height keeps its caption under the image */
+.figure { margin: 1.5em auto; }
 .figure img { display: block; width: 100%; background: var(--rule); }
 .figure figcaption {
   margin-top: 0.5em;
@@ -96,9 +96,9 @@ img { max-width: 100%; height: auto; }
 }
 .timeline strong { color: var(--accent); }
 
-/* galleries */
-.gallery { display: grid; gap: 1em; margin: 1.5em 0; }
-.gallery .figure { margin: 0; }
+/* galleries: in a row, widths follow the aspect ratios, so the images share one height */
+.gallery { display: grid; justify-items: center; gap: 1em; margin: 1.5em 0; }
+.gallery .figure { flex: var(--ar, 1) 1 0; min-width: 0; margin: 0; }
 
 /* sources */
 .sources { font-size: 0.9em; }

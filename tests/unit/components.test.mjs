@@ -43,6 +43,13 @@ describe('components in the fixture site', () => {
     assert.match(all.find((i) => i.includes('Красный прямоугольник')), / width="8" height="6"/);
   });
 
+  test('figures carry the image aspect ratio for CSS sizing', () => {
+    for (const html of [web, print]) {
+      assert.match(html, /<figure class="figure" style="--ar: 2\.0000">\s*<img [^>]*alt="Синий прямоугольник"/);
+      assert.match(html, /<figure class="figure" style="--ar: 1\.3333">\s*<img [^>]*alt="Красный прямоугольник"/);
+    }
+  });
+
   test('figures carry caption and linked attribution from images.yaml', () => {
     for (const html of [web, print]) {
       assert.match(html, /<figcaption>Тестовая площадь <span class="credit"><a href="https:\/\/fortepan\.hu\/en\/photos\/\?id=1" rel="noopener">Fortepan \/ Test<\/a>, <span class="license">CC BY-SA 3\.0<\/span><\/span><\/figcaption>/);
@@ -75,8 +82,8 @@ describe('components in the fixture site', () => {
 
   test('gallery and compare wrap rendered figures', () => {
     for (const html of [web, print]) {
-      assert.match(html, /<div class="gallery">\s*<figure class="figure">[\s\S]*?<\/figure><figure class="figure">[\s\S]*?<\/figure>\s*<\/div>/);
-      assert.match(html, /<div class="gallery gallery-compare">\s*<figure class="figure">/);
+      assert.match(html, /<div class="gallery">\s*<figure class="figure"[^>]*>[\s\S]*?<\/figure><figure class="figure"[^>]*>[\s\S]*?<\/figure>\s*<\/div>/);
+      assert.match(html, /<div class="gallery gallery-compare">\s*<figure class="figure"/);
     }
   });
 

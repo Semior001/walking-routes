@@ -36,6 +36,13 @@ test.describe('desktop', () => {
     expect(width / em).toBeLessThanOrEqual(36);
     expect(width / em).toBeGreaterThan(25);
   });
+
+  test('gallery images share one height', async ({ page }) => {
+    await page.goto('guides/alpha/');
+    const heights = await page.locator('.gallery').evaluateAll((gs) => gs.map((g) => [...g.querySelectorAll('img')].map((i) => i.getBoundingClientRect().height)));
+    expect(heights.length).toBeGreaterThan(0);
+    for (const h of heights) expect(Math.max(...h) - Math.min(...h)).toBeLessThanOrEqual(1);
+  });
 });
 
 test('TOC links scroll to their targets', async ({ page }) => {
