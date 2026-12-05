@@ -6,6 +6,7 @@
   {{- $guides = $guides | append (dict
     "slug" $slug
     "title" .Title
+    "url" .RelPermalink
     "printURL" (.OutputFormats.Get "print").RelPermalink
     "pdfPath" (printf "%s%s.pdf" $dir $slug)
     "format" (partial "guide/pdf-format.html" .)

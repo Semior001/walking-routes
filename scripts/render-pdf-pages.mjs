@@ -10,6 +10,7 @@ import { serve } from './lib/serve.mjs';
 const dir = process.argv[2] ?? 'public';
 const out = process.argv[3] ?? '.review';
 const manifest = JSON.parse(await readFile(join(dir, 'build-manifest.json'), 'utf8'));
+// the iPhone descriptor defaults to WebKit; only its viewport and touch settings are used, in Chromium
 const { defaultBrowserType: _, ...iphone } = devices['iPhone 13'];
 // reduced motion turns off smooth scrolling, so a screenshot right after scrollTo shows the target
 const viewports = {
@@ -135,7 +136,7 @@ async function renderPdf(guide, pages) {
 
 async function screenshotWeb(guide, name, opts) {
   const page = await browser.newPage(opts);
-  await page.goto(site + manifest.basePath + `guides/${guide.slug}/`, { waitUntil: 'load' });
+  await page.goto(site + guide.url, { waitUntil: 'load' });
   await settle(page);
   const shot = (label) => page.screenshot({ path: join(out, 'web', `${guide.slug}-${name}-${label}.png`) });
   await page.evaluate(() => window.scrollTo(0, 0));

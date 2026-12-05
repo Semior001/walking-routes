@@ -5,6 +5,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { build, fixtures, root } from '../lib/hugo.mjs';
+import { attrs, elements } from '../lib/html.mjs';
 
 function files(dir, prefix = '') {
   return readdirSync(join(dir, prefix), { withFileTypes: true }).flatMap((e) =>
@@ -34,15 +35,15 @@ describe('fixture site', () => {
     assert.deepEqual(manifest, {
       basePath: '/',
       guides: [
-        { slug: 'alpha', title: 'Альфа - тестовая прогулка', printURL: '/guides/alpha/print.html', pdfPath: 'guides/alpha/alpha.pdf', format: 'A5' },
-        { slug: 'beta', title: 'Бета - тестовая прогулка', printURL: '/guides/beta/print.html', pdfPath: 'guides/beta/beta.pdf', format: 'A4' },
+        { slug: 'alpha', title: 'Альфа - тестовая прогулка', url: '/guides/alpha/', printURL: '/guides/alpha/print.html', pdfPath: 'guides/alpha/alpha.pdf', format: 'A5' },
+        { slug: 'beta', title: 'Бета - тестовая прогулка', url: '/guides/beta/', printURL: '/guides/beta/print.html', pdfPath: 'guides/beta/beta.pdf', format: 'A4' },
       ],
     });
   });
 
   test('web page links to the guide PDF', () => {
     const html = readFileSync(join(site.dest, 'guides', 'alpha', 'index.html'), 'utf8');
-    assert.match(html, /href="\/guides\/alpha\/alpha\.pdf"/);
+    assert.ok(elements(html, 'a').some((a) => attrs(a).href === '/guides/alpha/alpha.pdf'));
   });
 
   test('factcheck, image manifest and full-size originals are not published', () => {
@@ -64,12 +65,13 @@ test('build under a subpath prefixes all URLs', (t) => {
 
   const manifest = JSON.parse(readFileSync(join(site.dest, 'build-manifest.json'), 'utf8'));
   assert.equal(manifest.basePath, '/sub/');
+  assert.equal(manifest.guides[0].url, '/sub/guides/alpha/');
   assert.equal(manifest.guides[0].printURL, '/sub/guides/alpha/print.html');
   assert.equal(manifest.guides[0].pdfPath, 'guides/alpha/alpha.pdf');
 
   const html = readFileSync(join(site.dest, 'guides', 'alpha', 'index.html'), 'utf8');
-  assert.match(html, /href="\/sub\/guides\/alpha\/alpha\.pdf"/);
-  assert.match(html, /src="\/sub\/guides\/alpha\/images\/alpha_[^"]+\.jpg"/);
+  assert.ok(elements(html, 'a').some((a) => attrs(a).href === '/sub/guides/alpha/alpha.pdf'));
+  assert.ok(elements(html, 'img').some((img) => /^\/sub\/guides\/alpha\/images\/alpha_[^/]+\.jpg$/.test(attrs(img).src)));
 });
 
 describe('broken guides fail the build', () => {
@@ -103,8 +105,8 @@ describe('broken guides fail the build', () => {
   }
 });
 
-// variant copies a one-stop guide with one image and applies change to its bundle dir
-const variant = (t, change) => {
+// buildVariant copies a one-stop guide with one image and applies change to its bundle dir
+const buildVariant = (t, change) => {
   const dir = mkdtempSync(join(tmpdir(), 'hugo-variant-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   cpSync(join(fixtures, 'broken-bad-license'), dir, { recursive: true });
@@ -132,7 +134,7 @@ describe('image license allowlist', () => {
   ];
   for (const [license, ok] of cases) {
     test(`${license}: ${ok ? 'allowed' : 'rejected'}`, (t) => {
-      const res = variant(t, (g) => {
+      const res = buildVariant(t, (g) => {
         const path = join(g, 'images.yaml');
         writeFileSync(path, readFileSync(path, 'utf8').replace('All rights reserved', license));
       });
@@ -144,7 +146,7 @@ describe('image license allowlist', () => {
 });
 
 test('a guide without images builds without image_exempt', (t) => {
-  const res = variant(t, (g) => {
+  const res = buildVariant(t, (g) => {
     rmSync(join(g, 'images.yaml'));
     rmSync(join(g, 'images'), { recursive: true });
     const path = join(g, 'index.md');
