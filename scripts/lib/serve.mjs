@@ -3,26 +3,23 @@
 import { createServer } from 'node:http';
 import { createReadStream, statSync } from 'node:fs';
 import { extname, join, resolve, sep } from 'node:path';
+import { pipeline } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  '.mjs': 'text/javascript; charset=utf-8',
   '.json': 'application/json',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.png': 'image/png',
-  '.webp': 'image/webp',
-  '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
   '.pdf': 'application/pdf',
-  '.txt': 'text/plain; charset=utf-8',
 };
+const host = '127.0.0.1';
 
 // serve starts the server and resolves to { url, close }; url is the site root including basePath.
-export function serve(root, { basePath = '/', port = 0, host = '127.0.0.1' } = {}) {
+export function serve(root, { basePath = '/', port = 0 } = {}) {
   const dir = resolve(root);
   const server = createServer((req, res) => {
     const notFound = () => {
@@ -31,7 +28,14 @@ export function serve(root, { basePath = '/', port = 0, host = '127.0.0.1' } = {
     };
     const { pathname } = new URL(req.url, 'http://localhost');
     if (!pathname.startsWith(basePath)) return notFound();
-    let file = join(dir, decodeURIComponent(pathname.slice(basePath.length)));
+    let file;
+    try {
+      file = join(dir, decodeURIComponent(pathname.slice(basePath.length)));
+    } catch {
+      // malformed percent-encoding must not crash the server for every later request
+      res.writeHead(400, { 'content-type': 'text/plain; charset=utf-8' });
+      return res.end('bad request');
+    }
     if (file !== dir && !file.startsWith(dir + sep)) return notFound();
     let st;
     try {
@@ -48,7 +52,8 @@ export function serve(root, { basePath = '/', port = 0, host = '127.0.0.1' } = {
       'content-length': st.size,
     });
     if (req.method === 'HEAD') return res.end();
-    createReadStream(file).pipe(res);
+    // a file that fails to read after the stat ends this response instead of crashing the server
+    pipeline(createReadStream(file), res, () => {});
   });
   return new Promise((ok, fail) => {
     server.once('error', fail);
