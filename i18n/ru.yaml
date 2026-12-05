@@ -13,3 +13,4 @@ stops:
   many: "{{ .Count }} остановок"
   other: "{{ .Count }} остановки"
 km: км
+imageCredits: Иллюстрации

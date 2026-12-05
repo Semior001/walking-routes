@@ -1,14 +1,33 @@
+{{- /* Print layout for the PDF: cover, TOC, body and image credits, no site navigation. */ -}}
+{{- $format := site.Params.pdf.format -}}
+{{- with .Params.pdf }}{{ with .format }}{{ $format = . }}{{ end }}{{ end -}}
 <!doctype html>
 <html lang="{{ site.Language.Locale }}">
 <head>
-<meta charset="utf-8">
-<title>{{ .Title }}</title>
+{{- /* Chromium has no string-set, so the page size and the running title are emitted per guide. It comes before print.css: Chromium resolves margin boxes by source order, and @page :first there must win. */}}
+<style>@page { size: {{ $format }}; @top-center { content: "{{ .Title }}"; } }</style>
+{{ partial "head.html" (dict "page" . "css" "css/print.css") }}
 </head>
 <body>
-<article>
-<h1>{{ .Title }}</h1>
-{{ with .Params.subtitle }}<p>{{ . }}</p>{{ end }}
+<article class="guide">
+{{ partial "guide/cover.html" (dict "page" . "web" false) }}
+<section class="print-toc" aria-labelledby="toc-title">
+<h2 class="toc-title" id="toc-title">{{ T "toc" }}</h2>
+{{ partial "guide/toc.html" . }}
+</section>
+<div class="guide-body">
 {{ .Content }}
+</div>
+{{- with partialCached "guide/images.html" . .RelPermalink }}
+<section class="credits" aria-labelledby="credits">
+<h2 id="credits">{{ T "imageCredits" }}</h2>
+<ol class="credits-list">
+{{- range . }}
+<li>{{ .caption }}. <a href="{{ .source_url }}" rel="noopener">{{ .attribution }}</a>, {{ .license }}</li>
+{{- end }}
+</ol>
+</section>
+{{- end }}
 </article>
 </body>
 </html>

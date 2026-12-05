@@ -1,0 +1,74 @@
+/* Print layout for the PDF. Page size and the running title come from an inline @page rule in page.print.html. */
+@page {
+  margin: 16mm 14mm 18mm;
+  @top-center {
+    font-family: "Literata", Georgia, serif;
+    font-size: 8pt;
+    font-style: italic;
+    color: #6e6259;
+  }
+  @bottom-center {
+    content: counter(page) " / " counter(pages);
+    font-family: "Literata", Georgia, serif;
+    font-size: 8pt;
+    color: #6e6259;
+  }
+}
+
+/* the cover page has no header or footer */
+@page :first {
+  @top-center { content: none; }
+  @bottom-center { content: none; }
+}
+
+html {
+  font-size: 10.5pt;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+body { orphans: 3; widows: 3; }
+
+p { margin: 0 0 0.7em; }
+
+h1, h2, h3, h4, .stop-subtitle { break-after: avoid; }
+h2, h3 { break-inside: avoid; }
+
+/* each stop and each timeline section starts on a new page */
+.guide-body h2 { margin-top: 0; break-before: page; }
+
+/* cover: a page of its own */
+.cover { break-after: page; padding-top: 10mm; text-align: center; }
+.cover .figure { margin: 0 0 8mm; }
+.cover .figure img { max-height: 55vh; }
+.cover-place { margin: 0 0 0.5em; color: var(--accent); font-size: 0.85em; letter-spacing: 0.08em; text-transform: uppercase; }
+.cover-title { font-size: 2.4em; }
+.cover-subtitle { margin: 0 0 1em; font-size: 1.2em; color: var(--muted); font-style: italic; }
+.cover-facts { list-style: none; margin: 0; padding: 0; color: var(--muted); }
+.cover-facts li { display: inline; }
+.cover-facts li + li::before { content: " · "; }
+
+/* table of contents: clickable, no page numbers */
+.print-toc { break-after: page; }
+.toc-title { margin-top: 0; }
+.toc-list { list-style: none; margin: 0; padding: 0; }
+.toc-list li { margin: 0.35em 0; }
+.toc-list a { color: var(--ink); text-decoration: none; }
+.toc-extra { margin-top: 0.8em; font-style: italic; }
+
+/* figures, asides and timeline items stay whole; an image never grows past the page */
+.figure, .aside, .timeline li { break-inside: avoid; }
+.figure img { width: auto; max-width: 100%; max-height: 60vh; margin: 0 auto; }
+.gallery { grid-template-columns: 1fr 1fr; }
+.gallery .figure img { max-height: 40vh; }
+
+/* links stay clickable but print as text color */
+.guide-body a, .credits a { color: var(--accent); }
+.sources a { word-break: break-word; }
+.source-url { word-break: break-all; }
+
+/* image credits */
+.credits { break-before: page; font-size: 0.85em; }
+.credits h2 { margin-top: 0; }
+.credits-list { padding-left: 1.4em; }
+.credits-list li { margin: 0.3em 0; break-inside: avoid; }
