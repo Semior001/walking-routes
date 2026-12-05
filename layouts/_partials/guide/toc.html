@@ -4,9 +4,7 @@
 {{- range $p.Fragments.Headings }}
   {{- range .Headings }}
     {{- if eq .Level 2 }}
-      {{- $id := .ID }}
-      {{- $n := 0 }}
-      {{- range $i, $s := $p.Params.stops }}{{ if eq $s.id $id }}{{ $n = add $i 1 }}{{ end }}{{ end }}
+      {{- $n := (partial "guide/stop.html" (dict "page" $p "id" .ID)).n }}
   <li{{ if not $n }} class="toc-extra"{{ end }}><a href="#{{ .ID }}">{{ with $n }}<span class="stop-number">{{ . }}.</span> {{ end }}{{ .Title }}</a></li>
     {{- end }}
   {{- end }}

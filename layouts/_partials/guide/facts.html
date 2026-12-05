@@ -1,0 +1,9 @@
+{{- /* Route facts from front matter as list items: distance with a decimal comma, then duration. */ -}}
+{{- with .Params.route }}
+  {{- with .distance_km }}
+<li>{{ replace (printf "%v" .) "." "," }} {{ T "km" }}</li>
+  {{- end }}
+  {{- with .duration }}
+<li>{{ . }}</li>
+  {{- end }}
+{{- end -}}

@@ -1,6 +1,6 @@
 {{- /* Renders an images.yaml entry as a figure. images are resized copies, largest last; web adds srcset and lazy loading. sizes matches the web column: 34em at 18px = 612px. --ar (width / height) lets CSS size the figure before the image loads. */ -}}
 {{- $e := .entry -}}
-{{- $img := index .images (sub (len .images) 1) -}}
+{{- $img := index (last 1 .images) 0 -}}
 {{- $srcset := slice -}}
 {{- range .images -}}
   {{- $srcset = $srcset | append (printf "%s %dw" .RelPermalink .Width) -}}

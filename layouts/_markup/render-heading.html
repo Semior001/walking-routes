@@ -1,23 +1,10 @@
 {{- /* Stop headings get their number in the heading and the local name and dates in a paragraph after it, so the PDF outline shows only the number and title. */ -}}
-{{- $stop := false -}}
-{{- $n := 0 -}}
-{{- if eq .Level 2 -}}
-  {{- range $i, $s := .Page.Params.stops -}}
-    {{- if eq $s.id $.Anchor -}}
-      {{- $stop = $s -}}
-      {{- $n = add $i 1 -}}
-    {{- end -}}
-  {{- end -}}
-{{- end -}}
+{{- $stop := dict -}}
+{{- if eq .Level 2 }}{{ $stop = partial "guide/stop.html" (dict "page" .Page "id" .Anchor) }}{{ end -}}
 <h{{ .Level }} id="{{ .Anchor }}"
   {{- range $k, $v := .Attributes }}{{ if ne $k "id" }} {{ $k }}="{{ $v }}"{{ end }}{{ end }}>
-  {{- with $n }}<span class="stop-number">{{ . }}.</span> {{ end }}{{ .Text }}</h{{ .Level }}>
-{{- with $stop }}
-  {{- $sub := slice -}}
-  {{- with .name_local }}{{ $sub = $sub | append . }}{{ end -}}
-  {{- with .dates }}{{ $sub = $sub | append . }}{{ end -}}
-  {{- with $sub }}
-<p class="stop-subtitle">{{ delimit . " · " }}</p>
-  {{- end -}}
+  {{- with $stop.n }}<span class="stop-number">{{ . }}.</span> {{ end }}{{ .Text }}</h{{ .Level }}>
+{{- with $stop.subtitle }}
+<p class="stop-subtitle">{{ . }}</p>
 {{- end -}}
 {{- /**/ -}}

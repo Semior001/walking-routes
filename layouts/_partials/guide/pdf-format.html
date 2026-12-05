@@ -1,0 +1,4 @@
+{{- /* Returns the guide's PDF paper size: front matter pdf.format, else site params.pdf.format. */ -}}
+{{- $format := site.Params.pdf.format -}}
+{{- with .Params.pdf }}{{ with .format }}{{ $format = . }}{{ end }}{{ end -}}
+{{- return $format -}}

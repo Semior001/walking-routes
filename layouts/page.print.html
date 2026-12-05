@@ -1,6 +1,5 @@
 {{- /* Print layout for the PDF: cover, TOC, body and image credits, no site navigation. */ -}}
-{{- $format := site.Params.pdf.format -}}
-{{- with .Params.pdf }}{{ with .format }}{{ $format = . }}{{ end }}{{ end -}}
+{{- $format := partial "guide/pdf-format.html" . -}}
 <!doctype html>
 <html lang="{{ site.Language.Locale }}">
 <head>

@@ -7,7 +7,7 @@
   {{- with $cover := $p.Params.cover }}
     {{- with $p.Resources.Get $cover }}
       {{- $img := .Resize (printf "%dx" (cond (gt .Width 800) 800 .Width)) }}
-      {{- $entry := index (where (partialCached "guide/images.html" $p $p.RelPermalink) "file" $cover) 0 }}
+      {{- $entry := partial "guide/entry.html" (dict "page" $p "file" $cover) }}
   <img class="card-image" src="{{ $img.RelPermalink }}" width="{{ $img.Width }}" height="{{ $img.Height }}" alt="{{ $entry.alt }}" loading="lazy">
     {{- end }}
   {{- end }}
@@ -17,14 +17,7 @@
   {{- end }}
   <ul class="card-facts">
     <li>{{ $p.Params.city }}</li>
-    {{- with $p.Params.route }}
-      {{- with .distance_km }}
-    <li>{{ replace (printf "%v" .) "." "," }} {{ T "km" }}</li>
-      {{- end }}
-      {{- with .duration }}
-    <li>{{ . }}</li>
-      {{- end }}
-    {{- end }}
+    {{- partial "guide/facts.html" $p }}
   </ul>
 </li>
 {{- end }}

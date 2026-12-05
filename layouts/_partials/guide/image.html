@@ -4,8 +4,7 @@
 {{- if not $res -}}
   {{- errorf "%s: image %q not found in the page bundle" $p.File.Path .Destination -}}
 {{- end -}}
-{{- $entries := partialCached "guide/images.html" $p $p.RelPermalink -}}
-{{- $entry := index (where $entries "file" .Destination) 0 -}}
+{{- $entry := partial "guide/entry.html" (dict "page" $p "file" .Destination) -}}
 {{- if not $entry -}}
   {{- errorf "%s: image %q is not listed in images.yaml" $p.File.Path .Destination -}}
 {{- end -}}

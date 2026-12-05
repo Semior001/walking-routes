@@ -1,5 +1,4 @@
 {{ define "main" }}
-{{- if eq .Section "guides" }}
 {{ partial "guide/validate.html" . }}
 <article class="guide">
 {{ partial "guide/cover.html" (dict "page" . "web" true) }}
@@ -18,10 +17,4 @@
 {{ .Content }}
 </div>
 </article>
-{{- else }}
-<article>
-<h1>{{ .Title }}</h1>
-{{ .Content }}
-</article>
-{{- end }}
 {{ end }}

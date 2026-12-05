@@ -65,7 +65,7 @@ h2, h3 { break-inside: avoid; }
 .gallery { display: flex; align-items: flex-start; justify-content: center; }
 .gallery .figure { max-width: calc(40vh * var(--ar, 1)); }
 
-/* links stay clickable but print as text color */
+/* links stay clickable and print in the accent color */
 .guide-body a, .credits a { color: var(--accent); }
 /* the label and its links stay together; a short URL moves to the next line before it breaks inside */
 .sources { break-inside: avoid; }

@@ -1,0 +1,3 @@
+{{- /* Returns the images.yaml entry of .page for the image file .file, or nil when it is not listed. */ -}}
+{{- $p := .page -}}
+{{- return index (where (partialCached "guide/images.html" $p $p.RelPermalink) "file" .file) 0 -}}
