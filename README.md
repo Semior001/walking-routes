@@ -4,33 +4,35 @@ A static site and PDF pipeline for illustrated historical walking guides. Guides
 
 ## Requirements
 
-- Hugo 0.171.0. The Makefile pins it in `HUGO_VERSION`; CI uses the `withdeploy` edition.
+- Hugo 0.171.0. `Taskfile.yml` pins it in `HUGO_VERSION`; CI uses the `withdeploy` edition.
+- [Task](https://taskfile.dev) 3.
 - Node 26 (see `.nvmrc`) and npm.
-- ImageMagick (`magick`), only for `make images`.
+- ImageMagick (`magick`), only for `task images`.
 
 Install the npm packages and Playwright's Chromium:
 
 ```sh
-make setup
+task setup
 ```
 
-`make setup` fails when the installed Hugo version differs from the pin.
+`task setup` fails when the installed Hugo version differs from the pin.
 
 ## Development
 
 | Command | What it does |
 | --- | --- |
-| `make dev` | `hugo server` with live reload. No PDFs. |
-| `make build` | Builds the site into `public/`, then renders a PDF per guide. |
-| `make pdf` | Renders the PDFs again from an existing `public/`. |
-| `make check` | Validates the PDFs, checks links in `public/`, runs unit and browser tests. Needs `make build` first. |
-| `make review-pdf` | Writes PNGs of selected PDF pages and web screenshots to `.review/`. Needs `make build` first. |
-| `make images` | Downloads missing guide images. Needs the network. |
-| `make clean` | Removes `public/`, `resources/_gen/`, `test-results/` and `.review/`. |
+| `task dev` | `hugo server` with live reload. No PDFs. |
+| `task build` | Builds the site into `public/`, then renders a PDF per guide. |
+| `task pdf` | Renders the PDFs again from an existing `public/`. |
+| `task check` | Validates the PDFs, checks links in `public/`, runs unit and browser tests. Needs `task build` first. |
+| `task review-pdf` | Writes PNGs of selected PDF pages and web screenshots to `.review/`. Needs `task build` first. |
+| `task images` | Downloads missing guide images. Needs the network. |
+| `task publish` | Builds for the pages URL, runs `task check`, then copies `public/` to the repository root. |
+| `task clean` | Removes `public/`, `resources/_gen/`, `test-results/` and `.review/`. The published copy in the root stays. |
 
-The usual loop is `make dev` while writing, then `make build && make check` before a commit. The print layout is a normal page at `/guides/<dir>/print.html`, so `make dev` shows it too. Use `hugo server -D` to see draft guides.
+The usual loop is `task dev` while writing, then `task build && task check` before a commit. The print layout is a normal page at `/guides/<dir>/print.html`, so `task dev` shows it too. Use `hugo server -D` to see draft guides.
 
-`make build` takes a base URL: `make build BASE_URL=/budapest-routes/`. The default is `/`.
+`task build` takes a base URL: `task build BASE_URL=/routes/`. The default is `/`.
 
 ## Authoring a guide
 
@@ -81,18 +83,18 @@ Use only images that are free to republish in print and online:
 
 Every figure shows its attribution and license under the caption. The PDF also ends with an "Иллюстрации" list of all images.
 
-Images are committed to the repository. `make images` downloads every `images.yaml` entry whose file is missing, from its `download_url`. It checks that the file is a JPEG or PNG and caps the long side at 2000 px. Existing files are skipped. The build itself never uses the network.
+Images are committed to the repository. `task images` downloads every `images.yaml` entry whose file is missing, from its `download_url`. It checks that the file is a JPEG or PNG and caps the long side at 2000 px. Existing files are skipped. The build itself never uses the network.
 
 ## PDF generation
 
-`make build` runs `hugo` and then `scripts/generate-pdfs.mjs`:
+`task build` runs `hugo` and then `scripts/generate-pdfs.mjs`:
 
 1. Hugo writes `public/build-manifest.json` with the print page URL, PDF path and page format of every guide.
 2. The script serves `public/` locally and opens each print page in headless Chromium with print media.
 3. It fails the build on a console error, a failed or external request, or a broken image.
 4. It writes `public/guides/<dir>/<dir>.pdf` with an outline and tagged content.
 
-`make check` then runs `scripts/validate-pdfs.mjs`. It checks page size, header and footer, outline, internal links and embedded fonts.
+`task check` then runs `scripts/validate-pdfs.mjs`. It checks page size, header and footer, outline, internal links and embedded fonts.
 
 The PDF has a cover without header or footer, a clickable table of contents, the guide title in the header and `N / M` in the footer. Each stop starts on a new page.
 
@@ -104,6 +106,8 @@ Limits:
 
 ## Deployment
 
-`.github/workflows/build.yml` runs on pushes to `main`, on pull requests and on manual dispatch. It installs the pinned Hugo, runs `make build` and `make check`, and uploads `public/` as a Pages artifact. On a push to `main` it deploys to GitHub Pages.
+The site is served by a Gitea pages server at http://semior.pages.gitea.semior.dev/routes/. The pages server serves the root of `main`, so the built site is committed there: `index.html`, `build-manifest.json`, `css/`, `fonts/` and `guides/`. Do not edit these by hand; `task publish` replaces them. The pages URL is `PAGES_URL` in `Taskfile.yml`.
 
-To enable Pages, open the repository settings, go to Pages and set the source to "GitHub Actions". Until then the `configure-pages` step fails without failing the build job, and the site is built with base URL `/`. The `deploy` job on `main` fails until Pages is enabled. The base URL comes from `configure-pages`, so a repository rename needs no change.
+`.gitea/workflows/build.yml` runs on pushes to `main`, on pull requests and on manual dispatch. It installs the pinned Hugo and Task, then runs `task publish`. On a push to `main` it commits the changed site as `chore: publish site [skip ci]` and pushes it with the workflow token, so that token needs write access to the repository. PDFs and resized images are byte-identical across builds, so a push that does not change the site commits nothing.
+
+The pages server serves the whole repository root, not only the built site. Sources such as `content/` with `factcheck.md` and the original images are reachable through it as well.

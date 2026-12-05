@@ -1,6 +1,6 @@
 // Downloads the images listed in every guide's images.yaml that are missing locally, checks that
 // each body is a JPEG or PNG, and caps the long side at 2000 px with ImageMagick. Needs the network
-// and `magick`, so it is never part of `make build`; the results are committed.
+// and `magick`, so it is never part of `task build`; the results are committed.
 // Usage: node scripts/fetch-images.mjs [guidesDir]
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';

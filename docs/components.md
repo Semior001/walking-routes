@@ -128,7 +128,7 @@ One entry per file under `images/`. Unlisted files fail the build.
   creator: "..."                 # photographer or donor; empty if unknown
   archive: Fortepan
   source_url: https://fortepan.hu/en/photos/?id=230624
-  download_url: https://...      # used only by make images
+  download_url: https://...      # used only by task images
   license: CC BY-SA 3.0
   attribution: "Fortepan / <donor>"
   caption: "..."                 # Russian

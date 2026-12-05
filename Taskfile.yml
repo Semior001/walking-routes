@@ -1,0 +1,71 @@
+version: '3'
+
+vars:
+  HUGO_VERSION: 0.171.0
+  BASE_URL: /
+  PAGES_URL: http://semior.pages.gitea.semior.dev/routes/
+  # Top-level entries of public/. The pages server serves the repository root, so publish copies them there.
+  PUBLISHED: index.html build-manifest.json css fonts guides
+
+tasks:
+  setup:
+    desc: Check the Hugo version, install npm packages and Playwright's Chromium
+    cmds:
+      - |
+        have=$(hugo version 2>/dev/null | sed -E 's/^hugo v([0-9.]+).*/\1/')
+        if [ "$have" != "{{.HUGO_VERSION}}" ]; then
+          echo "hugo {{.HUGO_VERSION}} is required, found: ${have:-none}" >&2
+          exit 1
+        fi
+      - npm ci
+      - npx playwright install chromium
+
+  dev:
+    desc: Run hugo server with live reload, without PDFs
+    cmd: hugo server
+
+  build:
+    desc: Build the site into public/ and render a PDF per guide
+    cmds:
+      - hugo --gc --minify --cleanDestinationDir --baseURL "{{.BASE_URL}}"
+      - task: pdf
+
+  pdf:
+    desc: Render the PDFs again from an existing public/
+    cmd: node scripts/generate-pdfs.mjs
+
+  check:
+    desc: Validate the PDFs, check links in public/, run unit and browser tests
+    cmds:
+      - node scripts/validate-pdfs.mjs
+      - node scripts/check-site.mjs
+      - node --test tests/unit
+      - npx playwright test
+
+  publish:
+    desc: Build and check the site for the pages URL, then copy it to the repository root
+    cmds:
+      - task: build
+        vars: { BASE_URL: '{{.PAGES_URL}}' }
+      - task: check
+      - |
+        for entry in public/*; do
+          case " {{.PUBLISHED}} " in
+            *" ${entry#public/} "*) ;;
+            *) echo "publish: ${entry} is not in PUBLISHED" >&2; exit 1 ;;
+          esac
+        done
+      - rm -rf {{.PUBLISHED}}
+      - cp -R public/. .
+
+  images:
+    desc: Download missing guide images (needs the network)
+    cmd: node scripts/fetch-images.mjs
+
+  review-pdf:
+    desc: Write PNGs of selected PDF pages and web screenshots to .review/
+    cmd: node scripts/render-pdf-pages.mjs
+
+  clean:
+    desc: Remove build output and caches (the published copy in the root stays)
+    cmd: rm -rf public resources/_gen test-results .review
