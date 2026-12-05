@@ -75,7 +75,7 @@ describe('fetch-images', () => {
     assert.equal(res.status, 0, res.stderr);
     assert.equal(dims(join(dir, 'g', 'images', 'small.jpg')), '800 600');
     assert.match(res.stdout, /g: images\/small\.jpg: 800x600/);
-    assert.match(requests.at(-1).ua, /^guide-image-fetch\//);
+    assert.match(requests.at(-1).ua, /^guide-fetch\//);
     assert.ok(!existsSync(join(dir, 'g', 'images', 'small.jpg.download')), 'temp file removed');
   });
 
