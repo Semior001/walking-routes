@@ -34,6 +34,9 @@ function manuscript() {
   return ms;
 }
 
+// a corrected paragraph is quoted verbatim in a fenced corrected block of factcheck.md
+const correctedBlocks = (md) => [...md.matchAll(/^```corrected\n([\s\S]*?)\n```$/gm)].map(([, p]) => norm(p));
+
 function bundle() {
   const src = read('content', 'guides', 'budapest', 'index.md');
   const [, fm, body] = src.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
@@ -45,6 +48,11 @@ describe('budapest guide', () => {
   const ms = manuscript();
   const { fm, body, headings } = bundle();
   const factcheck = read('content', 'guides', 'budapest', 'factcheck.md');
+  const sections = factcheck.split(/^## /m).slice(1).map((s) => {
+    const [id, ...rest] = s.split('\n');
+    return { id, text: rest.join('\n') };
+  });
+  const corrected = correctedBlocks(factcheck);
 
   test('manuscript has 19 stops and 2 timeline sections', () => {
     assert.equal(ms.sections.filter((s) => s.stop).length, 19);
@@ -78,6 +86,7 @@ describe('budapest guide', () => {
       assert.ok(start >= pos, `section ${s.title}`);
       pos = start;
       for (const p of s.paragraphs) {
+        if (corrected.includes(norm(p))) continue;
         const at = text.indexOf(norm(p), pos);
         assert.ok(at >= 0, `paragraph missing or out of order in ${headings[i].id}: ${p.slice(0, 60)}`);
         pos = at;
@@ -107,15 +116,45 @@ describe('budapest guide', () => {
   });
 
   test('factcheck.md has a section per stop and timeline with its image candidates', () => {
-    const sections = factcheck.split(/^## /m).slice(1).map((s) => {
-      const [id, ...rest] = s.split('\n');
-      return { id, text: rest.join('\n') };
-    });
     assert.deepEqual(sections.map((s) => s.id), headings.map((h) => h.id));
     ms.sections.forEach((s, i) => {
       for (const c of s.candidates) {
         assert.ok(sections[i].text.includes(c), `candidate ${c} in factcheck ${sections[i].id}`);
       }
     });
+  });
+
+  test('every factcheck section has at least one classified claim', () => {
+    for (const s of sections) {
+      assert.match(s.text, /^- \*\*(confirmed|corrected|legend|disputed|unverified)\*\* \S/m, `claim in factcheck ${s.id}`);
+    }
+  });
+
+  test('corrected blocks are read from factcheck.md', () => {
+    const md = '## a\n\n- **corrected** x\n\n```corrected\nПервая  строка\nвторая\n```\n\n```\nnot a correction\n```\n';
+    assert.deepEqual(correctedBlocks(md), ['Первая строка вторая']);
+  });
+
+  test('every corrected block quotes a manuscript paragraph', () => {
+    const paragraphs = ms.sections.flatMap((s) => s.paragraphs).map(norm);
+    for (const c of corrected) {
+      assert.ok(paragraphs.includes(c), `corrected block is not a manuscript paragraph: ${c.slice(0, 60)}`);
+    }
+  });
+
+  test('legend paragraphs are marked with the legend aside', () => {
+    const text = norm(body);
+    for (const start of ['Легенда рассказывает, что скульптор', 'Легенда: прекрасная Илонка']) {
+      assert.ok(text.includes(`{{< aside type="legend" >}} ${start}`), start);
+    }
+  });
+
+  test('stop coordinates are lat, lon pairs inside Budapest', () => {
+    for (const s of fm.stops) {
+      if (s.coords === undefined) continue;
+      assert.equal(s.coords.length, 2, `coords of ${s.id}`);
+      const [lat, lon] = s.coords;
+      assert.ok(lat > 47.35 && lat < 47.62 && lon > 18.92 && lon < 19.34, `coords of ${s.id} outside Budapest: ${s.coords}`);
+    }
   });
 });

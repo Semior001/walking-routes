@@ -8,60 +8,79 @@ stops:
   - id: nyugati
     name_local: "Nyugati pályaudvar"
     dates: "1846 / 1877"
+    coords: [47.5105, 19.0572]
   - id: mcdonalds
     name_local: "McDonald’s Nyugati"
     dates: "1877 / 1990 / 2024"
+    coords: [47.5098, 19.0574]
   - id: chain-bridge
     name_local: "Széchenyi lánchíd"
     dates: "1839–1849"
+    coords: [47.4990, 19.0436]
   - id: disz-ter
     name_local: "Dísz tér"
     dates: "1848–1849 / 1893"
+    coords: [47.4996, 19.0352]
   - id: sandor-palace
     name_local: "Sándor-palota"
     dates: "1806 / 1867 / 2003"
+    coords: [47.4980, 19.0378]
   - id: turul
     name_local: "Turul-szobor"
     dates: "1905; предание о IX веке"
+    coords: [47.4975, 19.0388]
   - id: palace-medieval
     name_local: "Budavári Palota"
     dates: "XIII–XV века"
+    coords: [47.4960, 19.0398]
   - id: palace-empires
     name_local: "Budavári Palota"
     dates: "1526 — наши дни"
+    coords: [47.4960, 19.0398]
   - id: eugene-of-savoy
     name_local: "Savoyai Jenő lovasszobra"
     dates: "1697 / 1900"
+    coords: [47.4964, 19.0401]
   - id: matthias-fountain
     name_local: "Mátyás kútja"
     dates: "1458–1490 / 1904"
+    coords: [47.4961, 19.0391]
   - id: tarnok-utca
     name_local: "Tárnok utca"
     dates: "XIII–XVIII века"
+    coords: [47.5004, 19.0342]
   - id: hadik
     name_local: "Hadik András lovasszobra"
     dates: "1757 / 1937"
+    coords: [47.5010, 19.0328]
   - id: holy-trinity-square
     name_local: "Szentháromság tér"
     dates: "1700–1713"
+    coords: [47.5017, 19.0335]
   - id: matthias-church
     name_local: "Mátyás-templom"
     dates: "XIII век / 1867 / 1916"
+    coords: [47.5020, 19.0342]
   - id: sisi
     name_local: "Erzsébet királyné"
     dates: "1837–1898 / 1867"
+    coords: [47.5020, 19.0342]
   - id: fishermans-bastion
     name_local: "Halászbástya"
     dates: "1895–1902"
+    coords: [47.5023, 19.0347]
   - id: saint-stephen
     name_local: "Szent István lovasszobra"
     dates: "ок. 1000 / 1906"
+    coords: [47.5019, 19.0349]
   - id: batthyany-ter
     name_local: "Batthyány tér"
     dates: "1740–1760-е / 1848–1849"
+    coords: [47.5063, 19.0384]
   - id: parliament
     name_local: "Országház"
     dates: "1885–1904"
+    coords: [47.5070, 19.0459]
 ---
 
 ## Западный вокзал {#nyugati}
@@ -110,7 +129,9 @@ stops:
 
 Мост открыли 20 ноября 1849 года, уже после подавления венгерской революции. Он стал важнейшей предпосылкой объединения городов в 1873 году. В начале XX века конструкцию усилили, а в 1945 году мост был разрушен отступавшими немецкими войсками. Восстановленный мост открыли 20 ноября 1949 года, в столетнюю годовщину.
 
+{{< aside type="legend" >}}
 Легенда рассказывает, что скульптор Янош Маршалко забыл высечь львам языки и от стыда бросился в реку. На самом деле языки есть, а скульптор прожил ещё много лет.
+{{< /aside >}}
 
 {{< aside type="observe" >}}
 При проезде в Буду обратите внимание на львов, цепи и каменные порталы. На другом берегу — площадь Адама Кларка и тоннель под холмом.
@@ -256,7 +277,9 @@ stops:
 
 Король покровительствовал искусству и учёности, но содержание армии требовало высоких налогов. Народная память рисует его иначе — справедливым правителем, который путешествует инкогнито и защищает простых людей. Отсюда известная поговорка о том, что со смертью Матьяша ушла справедливость.
 
+{{< aside type="legend" >}}
 Легенда: прекрасная Илонка встречает на охоте незнакомца и влюбляется. Позднее она узнаёт, что он король. Понимая невозможность их союза, девушка умирает от печали. Это литературный сюжет по произведению Михая Вёрёшмарти XIX века, а не подтверждённая биография монарха.
+{{< /aside >}}
 
 {{< aside type="observe" >}}
 Найдите Илонку с косулей справа и ворона в символике Матьяша в других местах квартала. Зимой фонтан может не работать.

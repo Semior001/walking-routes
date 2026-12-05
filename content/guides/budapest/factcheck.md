@@ -5,11 +5,29 @@ Editorial note from the manuscript, kept verbatim:
 > Текст извлечён из исправленной версии PDF. Архивные ссылки — кандидаты: перед использованием сверить описание, дату, автора, права и соответствие изображения. Не считать текст полностью фактчекнутым.
 
 Each section below covers one stop or timeline section of `index.md`, keyed by its heading id.
-Claims are added in the fact-check pass. Image candidates are the manuscript links, kept until the image pass resolves them.
+Claims list the checked statements of the text with a status: `confirmed`, `corrected`, `legend`, `disputed` or `unverified`.
+Every linked source was opened during the check (December 2026). Source links lists the manuscript's own "Источники текста" links and whether they resolve and support the text.
+Image candidates are the manuscript links, kept until the image pass resolves them.
+
+No narrative paragraph needed a factual correction, so there are no `corrected` blocks yet. An independent review pass re-checked the disputed and unverified claims, the front matter dates and the coordinates; it found no factual error in `index.md` and upgraded several claims with newly opened sources. Two legend paragraphs (Chain Bridge lions, Szép Ilonka) are wrapped in `aside type="legend"`; the other legends and disputed points already carry an inline qualifier in the manuscript text.
+
+Stop coordinates in the front matter come from OpenStreetMap objects (Nominatim and Overpass), rounded to 4 decimals. `route.distance_km` and `route.duration` are omitted: the manuscript gives neither, and the route mixes walking with a ride across the river.
 
 ## nyugati
 
 Западный вокзал
+
+### Claims
+
+- **confirmed** Вокзал стоит на месте станции, открытой 15 июля 1846 года; оттуда шла первая венгерская железная дорога Пешт - Вац - [MÁV](https://megallo.mavcsoport.hu/anno/budapesti-vasutallomasok-tortenete), [Wikipedia HU](https://hu.wikipedia.org/wiki/Budapest-Nyugati_pályaudvar)
+- **confirmed** Новый вокзал открыт 28 октября 1877 года - [Wikipedia HU](https://hu.wikipedia.org/wiki/Budapest-Nyugati_pályaudvar)
+- **confirmed** Проект Огюста де Серра, генподрядчик - фирма Эйфеля; сам Эйфель не автор проекта - [MÁV](https://megallo.mavcsoport.hu/anno/budapesti-vasutallomasok-tortenete), [Wikipedia HU](https://hu.wikipedia.org/wiki/Budapest-Nyugati_pályaudvar)
+- **confirmed** Королевский зал ожидания (покои для короля и королевы) - [MÁV](https://megallo.mavcsoport.hu/anno/budapesti-vasutallomasok-tortenete)
+- **confirmed** Название Nyugati с 1891 года, в связи с огосударствлением прежней компании (Osztrák-Magyar Államvaspálya Társaság) - [Wikipedia HU](https://hu.wikipedia.org/wiki/Budapest-Nyugati_pályaudvar)
+
+### Source links
+
+- MÁV - resolves; supports 1846, de Serres, Eiffel and the royal rooms; does not give 28 October 1877 or the 1891 name.
 
 ### Image candidates
 
@@ -20,6 +38,18 @@ Claims are added in the fact-check pass. Image candidates are the manuscript lin
 
 Макдоналдс в вокзале
 
+### Claims
+
+- **confirmed** Первый венгерский McDonald's открыт в 1988 году на улице Régi posta - [Daily News Hungary](https://dailynewshungary.com/hungarys-renewed-first-mcdonalds-in-budapest-downtown-reopened/)
+- **confirmed** Ресторан у Нюгати работает с 1990 года, обновлён и вновь открыт в августе 2024 года - [Daily News Hungary](https://dailynewshungary.com/beautiful-budapest-mcdonalds-renewed-reopened/), [Wikipedia HU](https://hu.wikipedia.org/wiki/Budapest-Nyugati_pályaudvar)
+- **confirmed** 1956: восстание подавлено советскими войсками; «гуляшный социализм» - более мягкий курс с элементами рынка и потребления - [Wikipedia: Goulash Communism](https://en.wikipedia.org/wiki/Goulash_Communism)
+- **confirmed** На месте ресторана всегда было заведение общепита: вокзальный ресторан для пассажиров первого и второго класса, при социализме - Utasellátó; в 1990 году открыт второй McDonald's страны с сохранением исторических элементов; при обновлении 2024 года работали с реставраторами - [We Love Budapest](https://welovebudapest.com/cikk/2024/08/15/gasztro-mcdonalds-meki-nyugati-ter-palyaudvar-ujranyitas-felujitas/)
+- **unverified** Пивной зал как часть истории этого помещения. No opened source mentions a beer hall; the McDonald's exhibition pages that may cover it return HTTP 403 to automated clients.
+
+### Source links
+
+- McDonald's Hungary (nyugati-epulet) - returns HTTP 403 to automated clients (bot protection), so it could not be checked. Not dead for browsers as far as known.
+
 ### Image candidates
 
 - [Архивная выставка о ресторане, 1990–2024](https://www.mcdonalds.com/hu/hu-hu/nyugati-kiallitas/1990-2024.html)
@@ -27,6 +57,20 @@ Claims are added in the fact-check pass. Image candidates are the manuscript lin
 ## chain-bridge
 
 Цепной мост
+
+### Claims
+
+- **confirmed** Строительство началось в 1839 году (первая свая - 28 июля 1840 года) - [Wikipedia HU](https://hu.wikipedia.org/wiki/Széchenyi_lánchíd)
+- **confirmed** Проект Уильяма Тирни Кларка, работами руководил Адам Кларк, не родственник - [Wikipedia EN](https://en.wikipedia.org/wiki/Széchenyi_Chain_Bridge)
+- **confirmed** Мостовой сбор платили все, включая дворян - [Wikipedia HU](https://hu.wikipedia.org/wiki/Széchenyi_lánchíd)
+- **confirmed** Открыт 20 ноября 1849 года; взорван отступавшими немцами 18 января 1945 года; восстановлен и открыт 20 ноября 1949 года - [Wikipedia HU](https://hu.wikipedia.org/wiki/Széchenyi_lánchíd), [PestBuda](https://pestbuda.hu/en/cikk/20210123_a_bridge_of_legends_mythbusting_the_stories_about_chain_bridge)
+- **confirmed** Усиление конструкции в начале XX века (1913-1915 по PestBuda, 1914-1915 по Wikipedia HU) - [PestBuda](https://pestbuda.hu/en/cikk/20210123_a_bridge_of_legends_mythbusting_the_stories_about_chain_bridge), [Wikipedia HU](https://hu.wikipedia.org/wiki/Széchenyi_lánchíd)
+- **legend** Скульптор Маршалко забыл языки львам и бросился в реку; на деле языки есть, а скульптор жил ещё в 1870-х - [PestBuda](https://pestbuda.hu/en/cikk/20210123_a_bridge_of_legends_mythbusting_the_stories_about_chain_bridge), [Wikipedia HU](https://hu.wikipedia.org/wiki/Széchenyi_lánchíd). Marked with `aside type="legend"`.
+
+### Source links
+
+- Budapest Info (chain-bridge) - returned HTTP 502 Bad Gateway on every attempt; dead or down at check time. The claims are covered by the Wikipedia HU article above.
+- PestBuda (legends) - resolves; supports the lions legend, the 1913-1915 rebuild and the 1945 destruction.
 
 ### Image candidates
 
@@ -37,6 +81,21 @@ Claims are added in the fact-check pass. Image candidates are the manuscript lin
 
 Парадная площадь
 
+### Claims
+
+- **confirmed** Название связано с военными церемониями XVIII века (Paradeplatz с 1728 года) - [HUN-REN Budavár](https://budavar.abtk.hu/hu/utcak-terek-epuletek/disz-ter/disz-ter.html)
+- **confirmed** Военные и государственные учреждения на площади (главная гауптвахта, Гонвед-командование, МИД) - [HUN-REN Budavár](https://budavar.abtk.hu/hu/utcak-terek-epuletek/disz-ter/disz-ter.html)
+- **confirmed** Рядом с площадью когда-то находились крепостные ворота: южный край площади лежал на линии дороги между восточными (Szent János или Vízi) и западными (Zsidó) воротами города; позднее углы площади называют по направлению к воротам Fehérvári и Vízi (Ferenc József) - [HUN-REN Budavár](https://budavar.abtk.hu/hu/utcak-terek-epuletek/disz-ter/disz-ter.html)
+- **confirmed** 15 марта 1848 года: требования свободы печати, равенства перед законом, ответственного правительства; король сначала утвердил реформы; помощь России - [Wikipedia: Revolution of 1848](https://en.wikipedia.org/wiki/Hungarian_Revolution_of_1848), [Университет Сегеда](https://www.juris.u-szeged.hu/oktatas/the-education-of/brief-history-of-hungary)
+- **confirmed** 21 мая 1849 года взятие Будайской крепости; памятник Гонведу работы Дьёрдя Залы, 1893 год - [HUN-REN Budavár: Honvéd memorial](https://budavar.abtk.hu/en/streets-squares-buildings/parade-square/disz-ter-hungarian-soldiers-memorial.html)
+- **confirmed** Капитуляция в августе 1849 года (венгерское государство до 13 августа 1849) - [Wikipedia: Revolution of 1848](https://en.wikipedia.org/wiki/Hungarian_Revolution_of_1848)
+- **confirmed** 15 марта - государственный праздник - [Университет Сегеда](https://www.juris.u-szeged.hu/oktatas/the-education-of/brief-history-of-hungary)
+
+### Source links
+
+- HUN-REN Budavár (Dísz tér) - resolves; supports the name and the institutions; does not name Zala or give 1893.
+- University of Szeged (brief history) - resolves; supports 15 March and the Russian intervention.
+
 ### Image candidates
 
 - [Памятник гонведам и улица Тарнок, 1966](https://fortepan.hu/en/photos/?id=280712)
@@ -44,6 +103,18 @@ Claims are added in the fact-check pass. Image candidates are the manuscript lin
 ## sandor-palace
 
 Дворец Шандора
+
+### Claims
+
+- **confirmed** Построен в 1806 году для графа Винце Шандора; архитектор спорен - Иоганн Аман или Михай Поллак - [Sándor-palota](https://www.sandorpalota.hu/en/node/130)
+- **confirmed** Мориц Шандор - «дьявольский всадник» - [Sándor-palota](https://www.sandorpalota.hu/en/node/130)
+- **confirmed** С 1867 года резиденция премьер-министра (аренду оформил Андраши) - [Sándor-palota](https://www.sandorpalota.hu/en/node/130), [Wikipedia EN](https://en.wikipedia.org/wiki/Sándor_Palace)
+- **confirmed** Общие внешняя политика, военное ведомство и финансы общих дел при раздельных правительствах - [Wikipedia: Compromise of 1867](https://en.wikipedia.org/wiki/Austro-Hungarian_Compromise_of_1867)
+- **confirmed** Разрушен во Второй мировой войне; восстановлен в 2002 году; с 2003 года резиденция президента - [Sándor-palota](https://www.sandorpalota.hu/en/node/130), [Wikipedia EN](https://en.wikipedia.org/wiki/Sándor_Palace)
+
+### Source links
+
+- Sándor-palota (node/130) - resolves; supports 1806, the architects, Móric Sándor, 1867 and the 2002 renovation.
 
 ### Image candidates
 
@@ -53,6 +124,22 @@ Claims are added in the fact-check pass. Image candidates are the manuscript lin
 
 Турул — птица из предания
 
+### Claims
+
+- **confirmed** Бронзовая скульптура Дьюлы Доната с мечом в когтях, начало XX века - [PestBuda](https://www.pestbuda.hu/en/cikk/20210226_restoration_of_turul_statue_begins_in_buda_castle)
+- **disputed** Год установки: 1905 по PestBuda и Felvidék.ma (и в front matter), 1903 по подписи к фото в Wikipedia EN. The text says only «в начале XX века» - [PestBuda](https://www.pestbuda.hu/en/cikk/20210226_restoration_of_turul_statue_begins_in_buda_castle), [Felvidék.ma](https://felvidek.ma/2021/12/02/helyere-kerult-a-megujult-turul-szobor-a-budai-varban), [Wikipedia: Turul](https://en.wikipedia.org/wiki/Turul)
+- **confirmed** Птица - вид сокола, точный вид не определён (часть авторов - балобан) - [Wikipedia: Turul](https://en.wikipedia.org/wiki/Turul)
+- **legend** Сон Эмеше и рождение Альмоша - хроникальная традиция (Аноним). The text presents it as a chronicle story - [Wikipedia: Turul](https://en.wikipedia.org/wiki/Turul)
+- **confirmed** Арпад, сын Альмоша, вождь переселения; династия Арпадов до 1301 года - [Wikipedia: Árpád dynasty](https://en.wikipedia.org/wiki/Árpád_dynasty)
+- **confirmed** Венгерский язык уральский; следы тюркских контактов - [Wikipedia: Hungarian language](https://en.wikipedia.org/wiki/Hungarian_language)
+- **confirmed** Использование турула политическими движениями XX века: Turul Szövetség (с 1919 года), символика ревизионизма после Трианона, нацистские партии и Скрещённые стрелы - [e-flux, KissPál 2014](https://www.e-flux.com/journal/56/60354/the-rise-of-a-fallen-feather-the-symbolism-of-the-turul-bird-in-contemporary-hungary/)
+- **unverified** Новая популярность турула в эпоху национального романтизма XIX века. The opened sources show only turul figures of the 1896 millennium (Liberty Bridge) and do not discuss the 19th-century revival - [Wikipedia: Turul](https://en.wikipedia.org/wiki/Turul)
+
+### Source links
+
+- PestBuda (Turul restoration) - resolves; supports Donáth, 1905, bronze, the sword.
+- University of Oldenburg OME-Lexikon (countries/hungary) - returns HTTP 500 on every attempt; dead at check time. The Uralic language and Árpád claims are covered by the Wikipedia sources above.
+
 ### Image candidates
 
 None in the manuscript.
@@ -61,6 +148,19 @@ None in the manuscript.
 
 Королевский дворец. Начало
 
+### Claims
+
+- **confirmed** Монгольское нашествие 1241-1242 годов, войска Батыя, поражение Белы IV при Мохи и бегство короля - [Wikipedia: Battle of Mohi](https://en.wikipedia.org/wiki/Battle_of_Mohi), [Университет Сегеда](https://www.juris.u-szeged.hu/oktatas/the-education-of/brief-history-of-hungary)
+- **confirmed** Укреплённая Буда на холме возникла после нашествия, при Беле IV - [HUN-REN Budavár: history to 1541](https://budavar.abtk.hu/en/the-history-of-the-site/the-history-of-buda-to-1541.html), [HUN-REN Budavár: Royal Palace](https://budavar.abtk.hu/en/art-monuments/the-royal-palace-of-buda.html)
+- **confirmed** Даты и место самых ранних построек дворца точно не установлены - [HUN-REN Budavár: Royal Palace](https://budavar.abtk.hu/en/art-monuments/the-royal-palace-of-buda.html)
+- **confirmed** Сигизмунд значительно расширил дворец; он также император Священной Римской империи (с 1433) - [Wikipedia: Buda Castle](https://en.wikipedia.org/wiki/Buda_Castle), [Wikipedia: Sigismund](https://en.wikipedia.org/wiki/Sigismund,_Holy_Roman_Emperor)
+- **confirmed** Матьяш (1458-1490), Беатриса Неаполитанская, итальянские мастера и гуманисты, Bibliotheca Corvina - [Wikipedia: Buda Castle](https://en.wikipedia.org/wiki/Buda_Castle), [Wikipedia: Matthias Corvinus](https://en.wikipedia.org/wiki/Matthias_Corvinus)
+
+### Source links
+
+- HUN-REN Budavár (Royal Palace) - resolves; page 1 of 4 supports the uncertain dating of the first palace and post-Mongol construction.
+- Hungarian National Gallery (about the museum) - resolves; supports that the gallery is in the Royal Palace (since 1975).
+
 ### Image candidates
 
 - [Дворец со стороны Дуная, около 1865](https://fortepan.hu/en/photos/?id=77647)
@@ -68,6 +168,19 @@ None in the manuscript.
 ## palace-empires
 
 Королевский дворец. Империи
+
+### Claims
+
+- **confirmed** 1526: Сулейман разбил венгров при Мохаче, Лайош II погиб; два короля после битвы; 1541: османы заняли Буду; раздел страны на три части - [Wikipedia: Battle of Mohács](https://en.wikipedia.org/wiki/Battle_of_Mohács)
+- **confirmed** 1686: город отвоёван, средневековый дворец разрушен; барочный дворец при Марии Терезии (закладка 1749) - [Wikipedia: Buda Castle](https://en.wikipedia.org/wiki/Buda_Castle)
+- **confirmed** Расширение по проектам Ибля и Хаусмана (1875-1912); Хорти жил во дворце в 1920-1944 - [Wikipedia: Buda Castle](https://en.wikipedia.org/wiki/Buda_Castle)
+- **confirmed** Разрушения 1944-1945, послевоенная реконструкция с новым куполом (1961); сегодня Национальная галерея, Исторический музей Будапешта, библиотека Сечени - [Wikipedia: Buda Castle](https://en.wikipedia.org/wiki/Buda_Castle), [Национальная галерея](https://en.mng.hu/about-the-museum/)
+- **confirmed** Программа Хаусмана начата в 2019 году - [Nemzeti Hauszmann Program](https://nemzetihauszmannprogram.hu/en/)
+
+### Source links
+
+- Visit Hungary (Buda Castle) - resolves, but the text is rendered by JavaScript and could not be read, so it supports nothing checkable.
+- Nemzeti Hauszmann Program - resolves; supports the 2019 start.
 
 ### Image candidates
 
@@ -79,6 +192,18 @@ None in the manuscript.
 
 Евгений Савойский
 
+### Claims
+
+- **confirmed** Евгений Савойский (1663-1736) родился в Париже, служил Габсбургам с 1683 года; Зента 1697, Карловицкий мир 1699 - [Wikipedia EN](https://en.wikipedia.org/wiki/Prince_Eugene_of_Savoy)
+- **confirmed** Восстание Ракоци с 1703 года - [Wikipedia: Rákóczi's War](https://en.wikipedia.org/wiki/Rákóczi%27s_War_of_Independence)
+- **confirmed** Памятник Йожефа Роны делали для Зенты, город не смог заплатить; статую купили и в 1900 году поставили перед дворцом - [MaNDA](https://en.mandadb.hu/cikk/1215371/Equestrian_statues_in_Budapest)
+- **confirmed** На этом месте планировали памятник Францу Иосифу: Хаусман купил статую в 1900 году как временное решение до готовности задуманного конного памятника королю. Two secondary sources agree, no institutional source found; the listicle also says the statue was found in Zala's workshop, which conflicts with MaNDA (Róna's studio) - [Wikipedia: József Róna](https://en.wikipedia.org/wiki/J%C3%B3zsef_R%C3%B3na), [We Love Budapest](https://welovebudapest.com/toplista/2013/09/23/7-szobor-eloelettel/)
+
+### Source links
+
+- MaNDA (equestrian statues) - resolves; supports Zenta, the payment problem and 1900; says Franz Joseph bought the statue.
+- vanderkrogt.net (hubp053) - could not be opened from the check environment (TLS error over https, DNS filter over http); not verified, not known to be dead.
+
 ### Image candidates
 
 - [Конный памятник перед дворцом, 1903](https://fortepan.hu/en/photos/?id=277658)
@@ -86,6 +211,19 @@ None in the manuscript.
 ## matthias-fountain
 
 Фонтан короля Матьяша
+
+### Claims
+
+- **confirmed** Фонтан Алайоша Штробля, завершён в 1904 году; король-охотник наверху, охотники, три собаки, убитый олень - [PestBuda](https://pestbuda.hu/cikk/20200409_bukovszki_peter_megszepul_matyas_kutja_a_budai_varban), [Web Gallery of Art](https://www.wga.hu/html/s/strobl/4fountai.html)
+- **confirmed** Илонка с ручным оленёнком справа; фигура с соколом слева - Галеотто Марцио (PestBuda: «állítólag», то есть по традиционной атрибуции; Wikipedia EN и Web Gallery of Art называют его без оговорок, других толкований не найдено) - [Wikipedia: Matthias Fountain](https://en.wikipedia.org/wiki/Matthias_Fountain), [Web Gallery of Art](https://www.wga.hu/html/s/strobl/4fountai.html), [PestBuda](https://pestbuda.hu/cikk/20200409_bukovszki_peter_megszepul_matyas_kutja_a_budai_varban)
+- **confirmed** Отец Янош Хуньяди, победа под Белградом 1456; Матьяш король в 1458 году в 14 лет; Корвин от ворона на гербе; Чёрная армия; Вена в 1485 году; высокие налоги - [Wikipedia: Matthias Corvinus](https://en.wikipedia.org/wiki/Matthias_Corvinus)
+- **legend** Справедливый король, странствующий инкогнито; «умер король Матьяш - ушла справедливость». The text presents it as folk memory - [Wikipedia: Matthias Corvinus](https://en.wikipedia.org/wiki/Matthias_Corvinus)
+- **legend** Сюжет о прекрасной Илонке - поэма Вёрёшмарти XIX века - [Web Gallery of Art](https://www.wga.hu/html/s/strobl/4fountai.html), [PestBuda](https://pestbuda.hu/cikk/20200409_bukovszki_peter_megszepul_matyas_kutja_a_budai_varban). Marked with `aside type="legend"`.
+
+### Source links
+
+- PestBuda (Mátyás kútja) - resolves; supports Stróbl, 1904, the figures and Vörösmarty.
+- Web Gallery of Art - resolves; supports the figures, Ilonka on the right and Vörösmarty.
 
 ### Image candidates
 
@@ -95,6 +233,17 @@ None in the manuscript.
 
 Старый город и улица Тарнок
 
+### Claims
+
+- **confirmed** Средневековая Буда многоязычна: немцы - большинство при основании, венгры, итальянцы, евреи; отдельные приходы для немцев и венгров - [HUN-REN Budavár: history to 1541](https://budavar.abtk.hu/en/the-history-of-the-site/the-history-of-buda-to-1541.html)
+- **confirmed** Tárnok utca 14: расписной фасад начала XVI века найден под штукатуркой после разрушений 1944-1945 годов; средневековые лавки на первом этаже - [HUN-REN Budavár: Tárnok 14](https://budavar.abtk.hu/en/streets-squares-buildings/tarnok-street/tarnok-street-14.html)
+- **confirmed** Пещеры и погреба под холмом, хозяйственное использование, госпиталь и убежища во Второй мировой войне - [HUN-REN Budavár: cave and cellar system](https://budavar.abtk.hu/en/streets-squares-buildings/cave-and-cellar-system.html)
+
+### Source links
+
+- HUN-REN Budavár (Tárnok 14) - resolves; supports the painted facade.
+- HUN-REN Budavár (Tárnok street) - resolves, but it is only an index of building pages and does not itself support the text; the history and cave pages above do.
+
 ### Image candidates
 
 - [Улица со стороны Dísz tér, 1971](https://fortepan.hu/en/photos/?id=253009)
@@ -102,6 +251,16 @@ None in the manuscript.
 ## hadik
 
 Андраш Хадик
+
+### Claims
+
+- **confirmed** Андраш Хадик (1710-1790); рейд на Берлин в октябре 1757 года с контрибуцией - [Wikipedia HU](https://hu.wikipedia.org/wiki/Hadik_Andr%C3%A1s_%28hadv%C3%A9z%C3%A9r%29), [PestBuda](https://pestbuda.hu/en/cikk/20220428_the_equestrian_statue_of_andras_hadik_was_unveiled_in_the_buda_castle_85_years_ago)
+- **confirmed** Памятник Дьёрдя Ваштага-младшего открыт 29 апреля 1937 года на углу Úri utca и Szentháromság utca - [PestBuda](https://pestbuda.hu/en/cikk/20220428_the_equestrian_statue_of_andras_hadik_was_unveiled_in_the_buda_castle_85_years_ago)
+- **confirmed** Студенческий обычай трогать бронзового коня на удачу (PestBuda: выпускники Технического университета; Eduline: удача на экзаменах) - [PestBuda](https://pestbuda.hu/en/cikk/20220428_the_equestrian_statue_of_andras_hadik_was_unveiled_in_the_buda_castle_85_years_ago), [Eduline](https://eduline.hu/felsooktatas/20110820_legenda_egyetem_campus)
+
+### Source links
+
+- PestBuda (Hadik statue) - resolves; supports the statue, the sculptor, 1937, the raid and the student custom.
 
 ### Image candidates
 
@@ -111,6 +270,16 @@ None in the manuscript.
 
 Площадь Святой Троицы
 
+### Claims
+
+- **confirmed** Первая колонна после чумы 1691 года (1700-1706), позднее перенесена; нынешний памятник 1710-1713 годов - [HUN-REN Budavár](https://budavar.abtk.hu/en/streets-squares-buildings/holy-trinity-square/holy-trinity-square.html)
+- **confirmed** Похожая колонна Святой Троицы на Грабене в Вене - [Wikipedia: Plague Column, Vienna](https://en.wikipedia.org/wiki/Plague_Column,_Vienna)
+- **confirmed** Старая ратуша Буды и статуя Паллады Афины, защитницы города - [HUN-REN Budavár](https://budavar.abtk.hu/en/streets-squares-buildings/holy-trinity-square/holy-trinity-square.html)
+
+### Source links
+
+- HUN-REN Budavár (Holy Trinity Square) - resolves; supports the column dates and Pallas Athene.
+
 ### Image candidates
 
 - [Площадь и церковь, 1896](https://fortepan.hu/en/photos/?id=82578)
@@ -118,6 +287,21 @@ None in the manuscript.
 ## matthias-church
 
 Церковь Матьяша
+
+### Claims
+
+- **confirmed** Официально церковь Успения (Nagyboldogasszony); построена после монгольского нашествия, при Беле IV (1255-1269) - [Официальный аудиогид](https://audioguide.matyas-templom.hu/audioguide-enmatyasen/), [Wikipedia HU](https://hu.wikipedia.org/wiki/Mátyás-templom)
+- **confirmed** Башня Матьяша (1470), обе свадьбы Матьяша; имя башни позднее перешло на всю церковь - [Официальный аудиогид](https://audioguide.matyas-templom.hu/audioguide-enmatyasen/), [HUN-REN Budavár](https://budavar.abtk.hu/en/streets-squares-buildings/holy-trinity-square/matthias-church.html)
+- **confirmed** С 1541 года мечеть; богослужение после 1686 года - [Wikipedia HU](https://hu.wikipedia.org/wiki/Mátyás-templom), [HUN-REN Budavár](https://budavar.abtk.hu/en/streets-squares-buildings/holy-trinity-square/matthias-church.html)
+- **confirmed** 8 июня 1867 года коронация Франца Иосифа и Елизаветы; коронационная месса Листа - [Wikipedia: Compromise of 1867](https://en.wikipedia.org/wiki/Austro-Hungarian_Compromise_of_1867), [Wikipedia HU](https://hu.wikipedia.org/wiki/Mátyás-templom)
+- **confirmed** Реконструкция Шулека (1874-1896), черепица Жолнаи (пирогранит) - [Wikipedia HU](https://hu.wikipedia.org/wiki/Mátyás-templom), [Официальный аудиогид](https://audioguide.matyas-templom.hu/audioguide-enmatyasen/)
+- **confirmed** 30 декабря 1916 года коронация Карла IV и Циты - [Wikipedia HU](https://hu.wikipedia.org/wiki/Mátyás-templom), [HUN-REN Budavár](https://budavar.abtk.hu/en/streets-squares-buildings/holy-trinity-square/matthias-church.html)
+- **confirmed** Гробница Белы III и его жены (Анна Антиохийская, она же Агнесса; найдены в Секешфехерваре в 1848 году, перенесены в 1898 году) - [Wikipedia HU](https://hu.wikipedia.org/wiki/Mátyás-templom), [HUN-REN Budavár](https://budavar.abtk.hu/en/streets-squares-buildings/holy-trinity-square/matthias-church.html)
+
+### Source links
+
+- Official audio guide - resolves; supports the official name, the Matthias tower, the weddings, Liszt, Schulek and the Zsolnay pyrogranite.
+- HUN-REN Budavár (Matthias Church) - resolves; supports 1470, the weddings, the mosque, 1867, 1916 and the Béla III tomb.
 
 ### Image candidates
 
@@ -128,6 +312,20 @@ None in the manuscript.
 
 Сиси и рождение Австро-Венгрии
 
+### Claims
+
+- **confirmed** Брак с Францем Иосифом в 1854 году в 16 лет; учила венгерский - [Wikipedia EN](https://en.wikipedia.org/wiki/Empress_Elisabeth_of_Austria)
+- **confirmed** Окружала себя венгерскими придворными: с 1863 года учила венгерский и выбирала венгерских придворных дам; чтица Ида Ференци, фрейлины Мария Фештетич и Ирма Стараи - [Wikipedia: Ida Ferenczy](https://en.wikipedia.org/wiki/Ida_Ferenczy)
+- **confirmed** Компромисс 1867 года - заслуга Деака; поражение Австрии в войне с Пруссией 1866 года - [Wikipedia: Compromise of 1867](https://en.wikipedia.org/wiki/Austro-Hungarian_Compromise_of_1867)
+- **confirmed** Коронация 1867 года; Гёдёллё - коронационный подарок - [Wikipedia EN](https://en.wikipedia.org/wiki/Empress_Elisabeth_of_Austria)
+- **confirmed** Рудольф погиб в Майерлинге в 1889 году; Елизавета убита в Женеве в 1898 году итальянским анархистом - [Wikipedia EN](https://en.wikipedia.org/wiki/Empress_Elisabeth_of_Austria)
+- **confirmed** В её честь названы мост Эржебет, Эржебетварош и бульвар Erzsébet körút - [Wikipedia EN](https://en.wikipedia.org/wiki/Empress_Elisabeth_of_Austria), [Wikipedia HU: Erzsébet körút](https://hu.wikipedia.org/wiki/Erzsébet_körút)
+
+### Source links
+
+- Official audio guide - resolves; supports the 1867 coronation and the name Sisi.
+- University of Szeged (brief history) - resolves; supports the 1867 Compromise and coronation.
+
 ### Image candidates
 
 - [Картина коронации в зале дворца, архивное фото](https://fortepan.hu/en/photos/?id=83519)
@@ -135,6 +333,19 @@ None in the manuscript.
 ## fishermans-bastion
 
 Рыбацкий бастион
+
+### Claims
+
+- **confirmed** Проект Фридьеша Шулека, неороманский стиль, смотровые террасы на месте участка стены - [Fisherman's Bastion](https://fishermansbastion.com/history), [Wikipedia HU](https://hu.wikipedia.org/wiki/Halászbástya)
+- **disputed** Годы строительства «1895–1902» в front matter: Wikipedia HU даёт 1895-1902, но пишет, что стройка началась в 1899 году и комплекс сдан 9 октября 1905 года; аудиогид даёт окончание в 1905 году. The text says only «на рубеже XIX и XX веков» - [Wikipedia HU](https://hu.wikipedia.org/wiki/Halászbástya), [Официальный аудиогид](https://audioguide.matyas-templom.hu/audioguide-enmatyasen/)
+- **legend** Название от гильдии рыбаков, оборонявших участок стены; Wikipedia HU считает вероятнее происхождение от квартала Halászváros. The text already calls it a common version, not a fact - [Fisherman's Bastion](https://fishermansbastion.com/history), [Wikipedia HU](https://hu.wikipedia.org/wiki/Halászbástya)
+- **confirmed** Семь башен - семь венгерских племён; связь с празднованием тысячелетия 1896 года - [Wikipedia HU](https://hu.wikipedia.org/wiki/Halászbástya), [Fisherman's Bastion](https://fishermansbastion.com/history)
+- **confirmed** Объект ЮНЕСКО «Budapest, including the Banks of the Danube, the Buda Castle Quarter and Andrássy Avenue» (1987) - [UNESCO](https://whc.unesco.org/en/list/400/)
+
+### Source links
+
+- fishermansbastion.com (history) - resolves for browsers; returns HTTP 406 to non-browser user agents. Supports Schulek, the style, the seven towers and the fishermen version.
+- Official audio guide - resolves; supports Schulek and gives completion in 1905.
 
 ### Image candidates
 
@@ -145,6 +356,20 @@ None in the manuscript.
 
 Первый король Венгрии
 
+### Claims
+
+- **confirmed** Отец - князь Геза; коронация 25 декабря 1000 или 1 января 1001 года - [Wikipedia EN](https://en.wikipedia.org/wiki/Stephen_I_of_Hungary)
+- **confirmed** Епархии, монастыри, комитаты; подавление сопротивления (Коппань, Дьюла, Айтонь) - [Wikipedia EN](https://en.wikipedia.org/wiki/Stephen_I_of_Hungary)
+- **confirmed** Канонизация в 1083 году; 20 августа - государственный праздник - [Wikipedia EN](https://en.wikipedia.org/wiki/Stephen_I_of_Hungary)
+- **confirmed** Десница хранится в базилике Святого Иштвана - [Wikipedia: St. Stephen's Basilica](https://en.wikipedia.org/wiki/St._Stephen%27s_Basilica)
+- **confirmed** Священная корона в парламенте с 2000 года; в нынешнем виде, вероятно, конца XII века, то есть не корона Иштвана - [Wikipedia: Holy Crown](https://en.wikipedia.org/wiki/Holy_Crown_of_Hungary)
+- **confirmed** Памятник Алайоша Штробля, 1906 год - [Официальный аудиогид](https://audioguide.matyas-templom.hu/audioguide-enmatyasen/), [MaNDA](https://en.mandadb.hu/cikk/1215371/Equestrian_statues_in_Budapest)
+
+### Source links
+
+- Official audio guide - resolves; supports Stróbl and 1906.
+- University of Szeged (brief history) - resolves; supports the coronation in 1000 and the adoption of Christianity.
+
 ### Image candidates
 
 - [Памятник на фоне бастиона](https://fortepan.hu/en/photos/?id=303644)
@@ -153,6 +378,20 @@ None in the manuscript.
 
 Площадь Баттьяни
 
+### Claims
+
+- **confirmed** Визиварош: ремесленники и торговля; нынешняя Batthyány tér веками была гражданским центром квартала (таможня-тридцатина, меняла, почта, постоялые дворы, торговые склады, ярмарки); у Дуная селились ремесленники, которым была нужна река - [Holló Sz. A., Acta Papensia 2008](https://real.mtak.hu/197692/1/AP_2008_3-4_115-149_Hollo.pdf)
+- **unverified** Риск наводнений для Визивароша. The opened article on the 1838 flood says most of hilly Buda stayed above the water and does not name Víziváros - [We Love Budapest: 1838 flood](https://welovebudapest.com/en/article/2018/03/13/budapest-s-tragic-1838-flood-still-marks-the-city-180-years-later/)
+- **confirmed** Лайош Баттьяни (1807-1849), глава первого ответственного правительства - [Национальный институт наследия](https://intezet.nori.gov.hu/kiadvanyaink/batthyany-mauzoleum)
+- **confirmed** Отставка в 1848 году, арест в январе 1849 года - [Wikipedia EN](https://en.wikipedia.org/wiki/Lajos_Batthy%C3%A1ny)
+- **confirmed** Казнён в Пеште 6 октября 1849 года, в день казни 13 арадских мучеников; 6 октября - день траура - [Национальный институт наследия](https://intezet.nori.gov.hu/kiadvanyaink/batthyany-mauzoleum), [Wikipedia HU: Aradi vértanúk](https://hu.wikipedia.org/wiki/Aradi_vértanúk)
+- **confirmed** Церковь Святой Анны: закладка 26 июля 1740 года, фасад и башни к 1758, купол 1762; восьмиугольный центральный зал, уникальный для Будапешта - [PestBuda](https://pestbuda.hu/en/cikk/20210724_the_sanctuary_of_the_st_anne_s_church_in_batthyany_square_was_built_275_years_ago)
+
+### Source links
+
+- Nemzeti Örökség Intézete (Batthyány mausoleum) - resolves; supports 1807-1849, the government and the execution.
+- PestBuda (St Anne's church) - resolves; supports 1740, the 1760s, two towers and the octagonal plan.
+
 ### Image candidates
 
 None in the manuscript.
@@ -160,6 +399,21 @@ None in the manuscript.
 ## parliament
 
 Парламент с другого берега
+
+### Claims
+
+- **confirmed** Проект Имре Штейндля (в конкурсе 1883 года четыре равные премии, выбран его проект); неоготика, сходство с Вестминстером - [Sisa 2019](https://real.mtak.hu/108107/), [Wikipedia EN](https://en.wikipedia.org/wiki/Hungarian_Parliament_Building)
+- **confirmed** Строительство с 1885 года, работы до 1904 года; Штейндль умер 31 августа 1902 года - [Wikipedia EN](https://en.wikipedia.org/wiki/Hungarian_Parliament_Building), [Wikipedia HU: Steindl Imre](https://hu.wikipedia.org/wiki/Steindl_Imre), [Hungarian Parliament Tours](https://hungarianparliament.com/history/)
+- **confirmed** Длина 268 м, 691 помещение, высота 96 м как отсылка к 896 году - [Wikipedia EN](https://en.wikipedia.org/wiki/Hungarian_Parliament_Building), [Hungarian Parliament Tours](https://hungarianparliament.com/history/)
+- **legend** Одинаковая высота парламента и базилики как символ равенства светской и духовной власти. The text already calls it a symbolic explanation - [Wikipedia: St. Stephen's Basilica](https://en.wikipedia.org/wiki/St._Stephen%27s_Basilica)
+- **confirmed** Два крыла для двух палат; сейчас парламент однопалатный - [Hungarian Parliament Tours](https://hungarianparliament.com/history/), [Wikipedia EN](https://en.wikipedia.org/wiki/Hungarian_Parliament_Building)
+- **confirmed** Корона, скипетр, держава и меч в парламенте с 2000 года; корона у американцев после войны, возвращена 6 января 1978 года - [Wikipedia: Holy Crown](https://en.wikipedia.org/wiki/Holy_Crown_of_Hungary)
+- **confirmed** Трианон 1920: потеря около двух третей территории королевства без Хорватии-Славонии (288 000 -> 93 000 км²) - [Университет Сегеда](https://www.juris.u-szeged.hu/oktatas/the-education-of/brief-history-of-hungary)
+
+### Source links
+
+- hungarianparliament.com (history) - resolves for browsers; returns HTTP 406 to non-browser user agents. Supports Steindl, 1885, 268 m, 96 m and the two chambers; gives the build period as 1885-1902.
+- REAL MTAK 108107 - resolves; József Sisa, "The Hungarian Parliament - Construction, Decoration, Ideology" (2019), an academic study of the building.
 
 ### Image candidates
 
@@ -170,6 +424,18 @@ None in the manuscript.
 
 От племён до королевства
 
+### Claims
+
+- **confirmed** Обретение родины под началом Арпада (по Университету Сегеда 895-907); 896 - традиционная дата - [Университет Сегеда](https://www.juris.u-szeged.hu/oktatas/the-education-of/brief-history-of-hungary), [Wikipedia: Árpád dynasty](https://en.wikipedia.org/wiki/Árpád_dynasty)
+- **confirmed** 1000-1001 коронация Иштвана - [Wikipedia: Stephen I](https://en.wikipedia.org/wiki/Stephen_I_of_Hungary)
+- **confirmed** 1241-1242 монгольское нашествие; 1458-1490 Матьяш; 1526 Мохач; 1541 Буда - [Университет Сегеда](https://www.juris.u-szeged.hu/oktatas/the-education-of/brief-history-of-hungary)
+- **confirmed** 1686 отвоевание Буды; 1699 Карловицкий мир - [Wikipedia: Buda Castle](https://en.wikipedia.org/wiki/Buda_Castle), [Wikipedia: Prince Eugene](https://en.wikipedia.org/wiki/Prince_Eugene_of_Savoy)
+- **confirmed** 1703-1711 восстание Ракоци, Сатмарский мир с уступками - [Wikipedia: Rákóczi's War](https://en.wikipedia.org/wiki/Rákóczi%27s_War_of_Independence)
+
+### Source links
+
+- University of Szeged (brief history) - resolves; supports the dates above; gives the conquest as 895-907 and does not name 1686 or Karlowitz.
+
 ### Image candidates
 
 None in the manuscript.
@@ -177,6 +443,19 @@ None in the manuscript.
 ## timeline-modern
 
 От империи до наших дней
+
+### Claims
+
+- **confirmed** 1848-1849 революция, подавлена при помощи России; 1867 компромисс - [Университет Сегеда](https://www.juris.u-szeged.hu/oktatas/the-education-of/brief-history-of-hungary)
+- **confirmed** 1873 объединение Буды, Пешта и Обуды (17 ноября); 1896 тысячелетие - [Wikipedia: Budapest](https://en.wikipedia.org/wiki/Budapest), [Университет Сегеда](https://www.juris.u-szeged.hu/oktatas/the-education-of/brief-history-of-hungary)
+- **confirmed** 1918 распад монархии; 1920 Трианон - [Университет Сегеда](https://www.juris.u-szeged.hu/oktatas/the-education-of/brief-history-of-hungary)
+- **confirmed** 1944-1945 осада Будапешта, все мосты взорваны немцами - [Wikipedia: Budapest](https://en.wikipedia.org/wiki/Budapest)
+- **confirmed** 1956 восстание подавлено советскими войсками; 23 октября 1989 года провозглашена республика - [Wikipedia: Goulash Communism](https://en.wikipedia.org/wiki/Goulash_Communism), [Wikipedia: Hungary](https://en.wikipedia.org/wiki/Hungary)
+- **confirmed** 2004 вступление в ЕС; 2007 Шенгенская зона - [Wikipedia: Hungary](https://en.wikipedia.org/wiki/Hungary). Note: the University of Szeged page gives Schengen as 2008; the text keeps 2007, which Wikipedia supports.
+
+### Source links
+
+- University of Szeged (brief history) - resolves; supports 1848, 1867, 1896, 1918, Trianon, 1956, 1989 and 2004; its Schengen year 2008 differs from the text's 2007.
 
 ### Image candidates
 
