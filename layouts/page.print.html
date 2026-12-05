@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="{{ site.Language.Locale }}">
+<head>
+<meta charset="utf-8">
+<title>{{ .Title }}</title>
+</head>
+<body>
+<article>
+<h1>{{ .Title }}</h1>
+{{ with .Params.subtitle }}<p>{{ . }}</p>{{ end }}
+{{ .Content }}
+</article>
+</body>
+</html>

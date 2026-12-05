@@ -1,0 +1,11 @@
+- file: images/alpha.jpg
+  section: first
+  subject: "Test square"
+  date: "1900"
+  creator: "Test"
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=1
+  license: CC BY-SA 3.0
+  attribution: "Fortepan / Test"
+  caption: "Тестовая площадь"
+  alt: "Красный прямоугольник"

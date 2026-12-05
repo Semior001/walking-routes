@@ -1,0 +1,16 @@
+{{- $guides := slice -}}
+{{- $basePath := (urls.Parse site.BaseURL).Path | default "/" -}}
+{{- range where site.RegularPages "Section" "guides" -}}
+  {{- $format := site.Params.pdf.format -}}
+  {{- with .Params.pdf -}}{{- with .format -}}{{- $format = . -}}{{- end -}}{{- end -}}
+  {{- $slug := .File.ContentBaseName -}}
+  {{- $dir := strings.TrimPrefix $basePath .RelPermalink -}}
+  {{- $guides = $guides | append (dict
+    "slug" $slug
+    "title" .Title
+    "printURL" (.OutputFormats.Get "print").RelPermalink
+    "pdfPath" (printf "%s%s.pdf" $dir $slug)
+    "format" $format
+  ) -}}
+{{- end -}}
+{{- dict "basePath" $basePath "guides" $guides | jsonify (dict "indent" "  ") -}}

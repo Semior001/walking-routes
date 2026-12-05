@@ -1,0 +1,8 @@
+- file: images/a.jpg
+  section: stop
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=1
+  license: All rights reserved
+  attribution: "Fortepan / Test"
+  caption: "Подпись"
+  alt: "Описание"

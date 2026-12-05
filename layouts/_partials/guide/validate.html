@@ -1,0 +1,60 @@
+{{- /* Fails the build when a guide bundle is incomplete or inconsistent. */ -}}
+{{- $p := . -}}
+{{- $src := .File.Path -}}
+{{- range slice "title" "description" "city" "country" "stops" -}}
+  {{- if not (index $p.Params .) -}}
+    {{- errorf "guide %s: missing required front matter field %q" $src . -}}
+  {{- end -}}
+{{- end -}}
+{{- $ids := $p.Fragments.Identifiers -}}
+{{- range $p.Params.stops -}}
+  {{- if not .id -}}
+    {{- errorf "guide %s: stop without id" $src -}}
+  {{- else if not ($ids.Contains .id) -}}
+    {{- errorf "guide %s: stop %q has no heading with that id" $src .id -}}
+  {{- end -}}
+{{- end -}}
+{{- if not ($p.Resources.Get "factcheck.md") -}}
+  {{- errorf "guide %s: missing factcheck.md" $src -}}
+{{- end -}}
+{{- with $p.Params.cover -}}
+  {{- if not ($p.Resources.Get .) -}}
+    {{- errorf "guide %s: cover %q does not exist" $src . -}}
+  {{- end -}}
+{{- end -}}
+{{- $entries := partialCached "guide/images.html" $p $p.RelPermalink -}}
+{{- $listed := slice -}}
+{{- $licenses := `^(Public domain|CC0( 1\.0)?|CC BY( [1-4]\.0)?|CC BY-SA( [1-4]\.0)?)$` -}}
+{{- range $entries -}}
+  {{- $e := . -}}
+  {{- range slice "file" "section" "archive" "source_url" "license" "attribution" "caption" "alt" -}}
+    {{- if not (index $e .) -}}
+      {{- errorf "guide %s: images.yaml entry %q: missing required field %q" $src ($e.file | default "?") . -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if not (findRE $licenses $e.license) -}}
+    {{- errorf "guide %s: images.yaml entry %q: license %q is not allowed" $src $e.file $e.license -}}
+  {{- end -}}
+  {{- if not ($p.Resources.Get $e.file) -}}
+    {{- errorf "guide %s: images.yaml entry %q: file does not exist" $src $e.file -}}
+  {{- end -}}
+  {{- $listed = $listed | append $e.file -}}
+{{- end -}}
+{{- range $p.Resources.Match "images/**" -}}
+  {{- if not (in $listed .Name) -}}
+    {{- errorf "guide %s: image %q is not listed in images.yaml" $src .Name -}}
+  {{- end -}}
+{{- end -}}
+{{- with $cover := $p.Params.cover -}}
+  {{- if not (in $listed $cover) -}}
+    {{- errorf "guide %s: cover %q is not listed in images.yaml" $src $cover -}}
+  {{- end -}}
+{{- end -}}
+{{- if $entries -}}
+  {{- $exempt := $p.Params.image_exempt | default slice -}}
+  {{- range $p.Params.stops -}}
+    {{- if and (not (where $entries "section" .id)) (not (in $exempt .id)) -}}
+      {{- errorf "guide %s: stop %q has no image and is not in image_exempt" $src .id -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}

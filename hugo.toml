@@ -1,4 +1,31 @@
 baseURL = "/"
 title = "Исторические прогулки"
-languageCode = "ru"
+locale = "ru"
 defaultContentLanguage = "ru"
+disableKinds = ["taxonomy", "term", "rss", "sitemap"]
+
+[module.hugoVersion]
+min = "0.171.0"
+
+[markup.goldmark.extensions.typographer]
+leftDoubleQuote = "&laquo;"
+rightDoubleQuote = "&raquo;"
+
+[outputFormats.print]
+mediaType = "text/html"
+baseName = "print"
+isHTML = true
+notAlternative = true
+
+[outputFormats.manifest]
+mediaType = "application/json"
+baseName = "build-manifest"
+notAlternative = true
+
+[outputs]
+home = ["html", "manifest"]
+section = ["html"]
+page = ["html", "print"]
+
+[params.pdf]
+format = "A5"

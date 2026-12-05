@@ -1,0 +1,8 @@
+{{ define "main" }}
+<h1>{{ site.Title }}</h1>
+<ul>
+{{ range where site.RegularPages "Section" "guides" }}
+<li><a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ with .Params.subtitle }} - {{ . }}{{ end }}</li>
+{{ end }}
+</ul>
+{{ end }}

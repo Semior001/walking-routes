@@ -1,0 +1,8 @@
+{{- /* Minimal hook so originals stay unpublished; the full figure markup comes with the components. */ -}}
+{{- with .PageInner.Resources.Get .Destination -}}
+  {{- with .Fit "1600x1600" -}}
+<img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="{{ $.Text }}">
+  {{- end -}}
+{{- else -}}
+  {{- errorf "%s: image %q not found in the page bundle" .Page.File.Path .Destination -}}
+{{- end -}}

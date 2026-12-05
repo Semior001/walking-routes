@@ -1,0 +1,8 @@
+- file: images/beta.jpg
+  section: only
+  archive: Wikimedia Commons
+  source_url: https://commons.wikimedia.org/wiki/File:Test.jpg
+  license: Public domain
+  attribution: "Wikimedia Commons"
+  caption: "Тестовое изображение"
+  alt: "Красный прямоугольник"

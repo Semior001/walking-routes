@@ -1,0 +1,9 @@
+{{ define "main" }}
+{{ if eq .Section "guides" }}{{ partial "guide/validate.html" . }}{{ end }}
+<article>
+<h1>{{ .Title }}</h1>
+{{ with .Params.subtitle }}<p>{{ . }}</p>{{ end }}
+{{ if eq .Section "guides" }}<p><a href="{{ .RelPermalink }}{{ .File.ContentBaseName }}.pdf" download>{{ T "downloadPDF" }}</a></p>{{ end }}
+{{ .Content }}
+</article>
+{{ end }}

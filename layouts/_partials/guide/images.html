@@ -1,0 +1,8 @@
+{{- /* Returns the entries of the bundle's images.yaml, or an empty list without one. */ -}}
+{{- $entries := slice -}}
+{{- with .Resources.Get "images.yaml" -}}
+  {{- with transform.Unmarshal . -}}
+    {{- $entries = . -}}
+  {{- end -}}
+{{- end -}}
+{{- return $entries -}}

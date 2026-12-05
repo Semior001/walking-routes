@@ -1,0 +1,21 @@
+---
+title: "Г"
+description: "Сломанный путеводитель."
+city: Город
+country: Страна
+stops:
+  - id: stop
+    name_local: "Megálló"
+    dates: "1900"
+  - id: bare
+    name_local: "Üres"
+    dates: "1910"
+---
+
+## Остановка {#stop}
+
+Текст.
+
+## Пустая остановка {#bare}
+
+Текст.
