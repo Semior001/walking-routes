@@ -28,12 +28,10 @@ task setup
 | `task review-pdf` | Writes PNGs of selected PDF pages and web screenshots to `.review/`. Needs `task build` first. |
 | `task images` | Downloads missing guide images. Needs the network. |
 | `task map` | Writes `map.json` for every guide with stop coordinates. Needs the network. |
-| `task publish` | Builds for the pages URL, runs `task check`, then copies `public/` to the repository root. |
+| `task publish` | Builds the site, runs `task check`, then copies `public/` to the repository root. |
 | `task clean` | Removes `public/`, `resources/_gen/`, `test-results/` and `.review/`. The published copy in the root stays. |
 
 The usual loop is `task dev` while writing, then `task build && task check` before a commit. The print layout is a normal page at `/guides/<dir>/print.html`, so `task dev` shows it too. Use `hugo server -D` to see draft guides.
-
-`task build` takes a base URL: `task build BASE_URL=/routes/`. The default is `/`.
 
 ## Authoring a guide
 
@@ -118,7 +116,7 @@ The basemap layers are limited to 150 KB per guide; the script fails above it.
 `task build` runs `hugo` and then `scripts/generate-pdfs.mjs`:
 
 1. Hugo writes `public/build-manifest.json` with the print page URL, PDF path and page format of every guide.
-2. The script serves `public/` locally and opens each print page in headless Chromium with print media.
+2. The script serves `public/` locally under the subpath `/sub/`, as the pages server does, and opens each print page in headless Chromium with print media. A root-relative URL then fails the build.
 3. It fails the build on a console error, a failed or external request, or a broken image.
 4. It writes `public/guides/<dir>/<dir>.pdf` with an outline and tagged content.
 
@@ -135,8 +133,26 @@ Limits:
 
 ## Deployment
 
-The site is served by a Gitea pages server at http://semior.pages.gitea.semior.dev/routes/. The pages server serves the root of `main`, so the built site is committed there: `index.html`, `build-manifest.json`, `css/`, `fonts/` and `guides/`. Do not edit these by hand; `task publish` replaces them. The pages URL is `PAGES_URL` in `Taskfile.yml`.
+The site is served by a Gitea pages server. It serves the root of `main` at http://semior.pages.gitea.semior.dev/routes/ and the root of every other branch at `http://semior.pages.gitea.semior.dev/routes/@<branch>/`. The built site is committed to the repository root: `index.html`, `build-manifest.json`, `css/`, `fonts/` and `guides/`. Do not edit these by hand; `task publish` replaces them.
 
-`.gitea/workflows/build.yml` runs on pushes to `main`, on pull requests and on manual dispatch. It installs the pinned Hugo and Task, then runs `task publish`. On a push to `main` it commits the changed site as `chore: publish site [skip ci]` and pushes it with the workflow token, so that token needs write access to the repository. PDFs and resized images are byte-identical across builds, so a push that does not change the site commits nothing.
+The build has no base URL. Hugo writes every URL in the HTML relative to the page (`relativeURLs`), and the font URLs in the CSS are relative to the stylesheet. So the same build works at `/routes/` and at `/routes/@<branch>/`.
+
+`.gitea/workflows/build.yml` runs on a push to any branch and on manual dispatch. It installs the pinned Hugo and Task, then runs `task publish`. On a push it commits the changed site as `chore: publish site` and pushes it to the same branch with the workflow token, so that token needs write access to the repository. PDFs and resized images are byte-identical across builds, so a push that does not change the site commits nothing. If the publish commit starts a run, that run commits nothing. The push has a lease on the commit that started the run. If the branch moved during the run, the push is rejected and the step passes; the run for the newer push publishes. If the branch was deleted during the run, for example on merge, the push is rejected as well, so the branch does not come back.
+
+After you push a branch, CI can add a publish commit to it. Pull before you push again.
+
+Every merge style (merge commit, squash, rebase) is safe. The merge starts CI on `main`, and `task publish` replaces the published root with a fresh build, also when the merge mixed two published copies.
+
+When you rebase a branch on `origin/main` and the published files conflict, skip the publish commit and let CI rebuild:
+
+```sh
+git rebase origin/main
+# at each stop on a `chore: publish site` commit with conflicts:
+git rebase --skip
+# when the rebase is done:
+git push --force-with-lease
+```
+
+A publish commit changes only the published files, so skipping it loses no source change. Do not take one side with `git checkout --ours`: it fails on a file that `main` deleted, and an empty commit stops the rebase. You do not need to run `task publish` locally.
 
 The pages server serves the whole repository root, not only the built site. Sources such as `content/` with `factcheck.md` and the original images are reachable through it as well.
