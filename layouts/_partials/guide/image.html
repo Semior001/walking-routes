@@ -1,0 +1,12 @@
+{{- /* Returns the images.yaml entry and the bundle resource for an image render hook context; fails the build when either is missing. */ -}}
+{{- $p := .PageInner -}}
+{{- $res := $p.Resources.Get .Destination -}}
+{{- if not $res -}}
+  {{- errorf "%s: image %q not found in the page bundle" $p.File.Path .Destination -}}
+{{- end -}}
+{{- $entries := partialCached "guide/images.html" $p $p.RelPermalink -}}
+{{- $entry := index (where $entries "file" .Destination) 0 -}}
+{{- if not $entry -}}
+  {{- errorf "%s: image %q is not listed in images.yaml" $p.File.Path .Destination -}}
+{{- end -}}
+{{- return (dict "entry" $entry "resource" $res) -}}

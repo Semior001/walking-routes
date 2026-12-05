@@ -9,3 +9,11 @@
   attribution: "Fortepan / Test"
   caption: "Тестовая площадь"
   alt: "Красный прямоугольник"
+- file: images/wide.jpg
+  section: first
+  archive: Wikimedia Commons
+  source_url: https://commons.wikimedia.org/wiki/File:Wide.jpg
+  license: CC0
+  attribution: "Wikimedia Commons"
+  caption: "Широкое изображение"
+  alt: "Синий прямоугольник"

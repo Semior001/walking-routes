@@ -1,0 +1,9 @@
+{{- /* Print shows a short URL after each external link, so a reader of paper can follow it. */ -}}
+{{- $html := .Inner | .Page.RenderString (dict "display" "block") -}}
+{{- range uniq (findRESubmatch `<a href="(https?://[^"]+)"[^>]*>.*?</a>` $html) -}}
+  {{- $short := index . 1 | replaceRE `^https?://(www\.)?` "" | strings.TrimSuffix "/" | truncate 50 "…" -}}
+  {{- $html = replace $html (index . 0) (printf `%s <span class="source-url">%s</span>` (index . 0) $short) -}}
+{{- end -}}
+<div class="sources">
+{{ $html | safeHTML }}
+</div>

@@ -1,0 +1,16 @@
+{{- /* Renders an images.yaml entry as a figure. images are resized copies, largest last; web adds srcset and lazy loading. */ -}}
+{{- $e := .entry -}}
+{{- $img := index .images (sub (len .images) 1) -}}
+{{- $srcset := slice -}}
+{{- range .images -}}
+  {{- $srcset = $srcset | append (printf "%s %dw" .RelPermalink .Width) -}}
+{{- end -}}
+<figure class="figure">
+{{- if .web }}
+<img src="{{ $img.RelPermalink }}" srcset="{{ delimit $srcset ", " }}" sizes="(min-width: 40em) 40em, 100vw" width="{{ $img.Width }}" height="{{ $img.Height }}" alt="{{ $e.alt }}" loading="lazy">
+{{- else }}
+<img src="{{ $img.RelPermalink }}" width="{{ $img.Width }}" height="{{ $img.Height }}" alt="{{ $e.alt }}">
+{{- end }}
+<figcaption>{{ $e.caption }} <span class="credit"><a href="{{ $e.source_url }}" rel="noopener">{{ $e.attribution }}</a>, {{ $e.license }}</span></figcaption>
+</figure>
+{{- /**/ -}}

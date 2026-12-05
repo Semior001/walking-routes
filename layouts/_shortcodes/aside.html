@@ -1,0 +1,8 @@
+{{- $type := .Get "type" -}}
+{{- if not (in (slice "observe" "context" "legend" "practical") $type) -}}
+  {{- errorf "%s: aside: unknown type %q, want observe, context, legend or practical" .Position $type -}}
+{{- end -}}
+<aside class="aside aside-{{ $type }}">
+<p class="aside-label">{{ T (printf "aside_%s" $type) }}</p>
+{{ .Inner | .Page.RenderString (dict "display" "block") }}
+</aside>

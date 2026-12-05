@@ -20,6 +20,49 @@ image_exempt: [second]
 
 ![](images/alpha.jpg)
 
+![](images/wide.jpg)
+
+{{< aside type="observe" >}}
+Посмотрите на **фасад**:
+
+- левое крыло
+- правое крыло
+{{< /aside >}}
+
+{{< aside type="legend" >}}
+Говорят, что здесь *ночевал* король.
+{{< /aside >}}
+
+{{< gallery >}}
+![](images/alpha.jpg)
+
+![](images/wide.jpg)
+{{< /gallery >}}
+
+{{< gallery class="compare" >}}
+![](images/alpha.jpg)
+
+![](images/wide.jpg)
+{{< /gallery >}}
+
+{{< pagebreak >}}
+
 ## Вторая остановка {#second}
 
-Текст второй остановки.
+Текст второй остановки, см. [первую](#first).
+
+### Подробности {#details}
+
+Подраздел.
+
+## Хронология {#timeline}
+
+{{< timeline >}}
+- **1900** - открытие
+- **1950** - перестройка
+{{< /timeline >}}
+
+{{< sources >}}
+- [Энциклопедия](https://www.example.org/wiki/Alpha/)
+- [Архив](https://archive.example.com/item?id=1&lang=ru)
+{{< /sources >}}

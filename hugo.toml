@@ -11,6 +11,10 @@ min = "0.171.0"
 leftDoubleQuote = "&laquo;"
 rightDoubleQuote = "&raquo;"
 
+# Standalone images render as block figures, not inside <p>.
+[markup.goldmark.parser]
+wrapStandAloneImageWithinParagraph = false
+
 [outputFormats.print]
 mediaType = "text/html"
 baseName = "print"

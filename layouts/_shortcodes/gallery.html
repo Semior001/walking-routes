@@ -1,0 +1,9 @@
+{{- $class := .Get "class" -}}
+{{- $html := .Inner | .Page.RenderString (dict "display" "block") -}}
+{{- $n := len (findRE `<figure` $html) -}}
+{{- if and (eq $class "compare") (ne $n 2) -}}
+  {{- errorf "%s: gallery class=\"compare\" needs exactly 2 images, got %d" .Position $n -}}
+{{- end -}}
+<div class="gallery{{ with $class }} gallery-{{ . }}{{ end }}">
+{{ $html }}
+</div>

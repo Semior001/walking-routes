@@ -4,23 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-const root = fileURLToPath(new URL('../..', import.meta.url));
-const fixtures = join(root, 'tests', 'fixtures');
-
-// builds the repo's templates against a fixture content dir into a fresh temp dir
-function build(fixture, ...args) {
-  const dest = mkdtempSync(join(tmpdir(), 'hugo-build-'));
-  const res = spawnSync('hugo', [
-    '--source', root,
-    '--contentDir', join(fixtures, fixture, 'content'),
-    '--destination', dest,
-    '--noBuildLock',
-    ...args,
-  ], { encoding: 'utf8' });
-  return { ...res, dest };
-}
+import { build, root } from '../lib/hugo.mjs';
 
 function files(dir, prefix = '') {
   return readdirSync(join(dir, prefix), { withFileTypes: true }).flatMap((e) =>
@@ -67,6 +51,7 @@ describe('fixture site', () => {
       assert.ok(!out.includes(join('guides', slug, 'factcheck.md')), `${slug} factcheck.md`);
       assert.ok(!out.includes(join('guides', slug, 'images.yaml')), `${slug} images.yaml`);
       assert.ok(!out.includes(join('guides', slug, 'images', `${slug}.jpg`)), `${slug} original image`);
+      assert.ok(!out.includes(join('guides', slug, 'images', 'wide.jpg')), `${slug} original wide image`);
       assert.ok(out.some((f) => f.startsWith(join('guides', slug, 'images', `${slug}_`))), `${slug} processed image`);
     }
   });
