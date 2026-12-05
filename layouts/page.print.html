@@ -23,7 +23,7 @@
 <h2 id="credits">{{ T "imageCredits" }}</h2>
 <ol class="credits-list">
 {{- range . }}
-<li>{{ .caption }}. <a href="{{ .source_url }}" rel="noopener">{{ .attribution }}</a>, {{ .license }}</li>
+<li>{{ .caption }}. <a href="{{ .source_url }}" rel="noopener">{{ .attribution }}</a>, <span class="license">{{ .license }}</span></li>
 {{- end }}
 </ol>
 </section>

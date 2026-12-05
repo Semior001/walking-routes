@@ -61,6 +61,7 @@ img { max-width: 100%; height: auto; }
 }
 .credit { display: block; font-size: 0.9em; }
 .credit a { color: inherit; }
+.license { white-space: nowrap; }
 
 /* asides */
 .aside {
@@ -80,7 +81,8 @@ img { max-width: 100%; height: auto; }
 .aside-legend .aside-label { font-style: normal; }
 
 /* timeline: a vertical rule with a dot per item */
-.timeline ul { list-style: none; margin: 1.5em 0; padding: 0 0 0 1.4em; border-left: 0.15em solid var(--rule); }
+/* the left margin keeps the dots inside the content box, which print clips */
+.timeline ul { list-style: none; margin: 1.5em 0 1.5em 0.4em; padding: 0 0 0 1.4em; border-left: 0.15em solid var(--rule); }
 .timeline li { position: relative; margin: 0 0 0.9em; }
 .timeline li::before {
   content: "";

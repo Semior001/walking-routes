@@ -124,5 +124,19 @@ for (const g of manifest.guides) {
       await expect(page.locator('article > :last-child')).toHaveClass('credits');
       expect(await page.locator('.credits-list li').count()).toBeGreaterThan(0);
     });
+
+    test('credit numbers fit in the list indent, which print clips', async ({ page }) => {
+      const { marker, indent } = await page.locator('.credits-list').evaluate((ol) => {
+        const li = ol.lastElementChild;
+        const probe = document.createElement('span');
+        probe.textContent = `${ol.children.length}. `;
+        probe.style.whiteSpace = 'pre';
+        li.prepend(probe);
+        const width = probe.getBoundingClientRect().width;
+        probe.remove();
+        return { marker: width, indent: parseFloat(getComputedStyle(ol).paddingLeft) };
+      });
+      expect(marker).toBeLessThanOrEqual(indent);
+    });
   });
 }

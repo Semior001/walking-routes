@@ -1,6 +1,8 @@
 /* Print layout for the PDF. Page size and the running title come from an inline @page rule in page.print.html. */
 @page {
   margin: 16mm 14mm 18mm;
+  /* the html background paints only the page area, so the paper color is set on the page box to fill the margins */
+  background: #fbf7ee;
   @top-center {
     font-family: "Literata", Georgia, serif;
     font-size: 8pt;
@@ -27,7 +29,9 @@ html {
   -webkit-print-color-adjust: exact;
 }
 
-body { orphans: 3; widows: 3; }
+/* Chromium ignores both rules for a paragraph shorter than orphans + widows lines and leaves a single line,
+   so 2 + 2 keeps 4-line paragraphs from being split 3 + 1 */
+body { orphans: 2; widows: 2; }
 
 p { margin: 0 0 0.7em; }
 
@@ -64,11 +68,12 @@ h2, h3 { break-inside: avoid; }
 
 /* links stay clickable but print as text color */
 .guide-body a, .credits a { color: var(--accent); }
-.sources a { word-break: break-word; }
-.source-url { word-break: break-all; }
+/* the label and its links stay together; a short URL moves to the next line before it breaks inside */
+.sources { break-inside: avoid; }
+.sources a, .source-url { overflow-wrap: anywhere; }
 
 /* image credits */
 .credits { break-before: page; font-size: 0.85em; }
 .credits h2 { margin-top: 0; }
-.credits-list { padding-left: 1.4em; }
+.credits-list { padding-left: 2.2em; }
 .credits-list li { margin: 0.3em 0; break-inside: avoid; }

@@ -45,7 +45,7 @@ describe('components in the fixture site', () => {
 
   test('figures carry caption and linked attribution from images.yaml', () => {
     for (const html of [web, print]) {
-      assert.match(html, /<figcaption>Тестовая площадь <span class="credit"><a href="https:\/\/fortepan\.hu\/en\/photos\/\?id=1" rel="noopener">Fortepan \/ Test<\/a>, CC BY-SA 3\.0<\/span><\/figcaption>/);
+      assert.match(html, /<figcaption>Тестовая площадь <span class="credit"><a href="https:\/\/fortepan\.hu\/en\/photos\/\?id=1" rel="noopener">Fortepan \/ Test<\/a>, <span class="license">CC BY-SA 3\.0<\/span><\/span><\/figcaption>/);
       assert.match(html, /alt="Красный прямоугольник"/);
     }
   });

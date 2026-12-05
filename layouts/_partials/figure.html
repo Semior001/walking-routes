@@ -11,6 +11,6 @@
 {{- else }}
 <img src="{{ $img.RelPermalink }}" width="{{ $img.Width }}" height="{{ $img.Height }}" alt="{{ $e.alt }}">
 {{- end }}
-<figcaption>{{ $e.caption }} <span class="credit"><a href="{{ $e.source_url }}" rel="noopener">{{ $e.attribution }}</a>, {{ $e.license }}</span></figcaption>
+<figcaption>{{ $e.caption }} <span class="credit"><a href="{{ $e.source_url }}" rel="noopener">{{ $e.attribution }}</a>, <span class="license">{{ $e.license }}</span></span></figcaption>
 </figure>
 {{- /**/ -}}

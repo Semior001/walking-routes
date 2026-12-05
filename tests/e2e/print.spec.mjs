@@ -83,6 +83,40 @@ test('cover page rule comes after the title header rule', async ({ page }) => {
   expect(order.lastIndexOf('first')).toBeGreaterThan(order.indexOf('title'));
 });
 
+test.describe('layout regressions found in the visual review', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('guides/alpha/print.html');
+  });
+
+  test('page box carries the paper color, so the margins are not white', async ({ page }) => {
+    const backgrounds = await page.evaluate(() => [...document.styleSheets]
+      .flatMap((s) => [...s.cssRules])
+      .filter((r) => r instanceof CSSPageRule && r.selectorText === '')
+      .map((r) => r.style.getPropertyValue('background-color'))
+      .filter(Boolean));
+    expect(backgrounds).toContain('rgb(251, 247, 238)');
+  });
+
+  test('timeline dots stay inside the content box, which print clips', async ({ page }) => {
+    const lefts = await page.locator('.timeline li').evaluateAll((lis) => lis.map((li) => {
+      const dot = getComputedStyle(li, '::before');
+      return li.getBoundingClientRect().left + parseFloat(dot.left) - document.body.getBoundingClientRect().left;
+    }));
+    expect(lefts.length).toBeGreaterThan(0);
+    for (const left of lefts) expect(left).toBeGreaterThanOrEqual(0);
+  });
+
+  test('a sources block is not split from its label', async ({ page }) => {
+    await expect(page.locator('.sources').first()).toHaveCSS('break-inside', 'avoid');
+  });
+
+  test('orphans + widows fit a 4-line paragraph', async ({ page }) => {
+    // Chromium drops both rules for a paragraph shorter than orphans + widows and leaves a single widow line
+    const { orphans, widows } = await page.locator('.guide-body p').first().evaluate((p) => getComputedStyle(p));
+    expect(Number(orphans) + Number(widows)).toBeLessThanOrEqual(4);
+  });
+});
+
 test('footer shows page N / M', async ({ page }) => {
   await page.goto('guides/alpha/print.html');
   const css = await page.evaluate(() => [...document.styleSheets].flatMap((s) => [...s.cssRules]).filter((r) => r instanceof CSSPageRule).map((r) => r.cssText).join('\n'));
