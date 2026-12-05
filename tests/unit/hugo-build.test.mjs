@@ -1,10 +1,10 @@
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { build, root } from '../lib/hugo.mjs';
+import { build, fixtures, root } from '../lib/hugo.mjs';
 
 function files(dir, prefix = '') {
   return readdirSync(join(dir, prefix), { withFileTypes: true }).flatMap((e) =>
@@ -78,10 +78,20 @@ describe('broken guides fail the build', () => {
     ['broken-unknown-stop', /stop "stop" has no heading with that id/],
     ['broken-no-attribution', /images\.yaml entry "images\/a\.jpg": missing required field "attribution"/],
     ['broken-missing-image', /images\.yaml entry "images\/missing\.jpg": file does not exist/],
-    ['broken-orphan-image', /image "images\/orphan\.jpg" is not listed in images\.yaml/],
+    // validate.html prefixes its messages with "guide", the image hook does not
+    ['broken-orphan-image', /ERROR guide guides\/g\/index\.md: image "images\/orphan\.jpg" is not listed in images\.yaml/],
     ['broken-no-factcheck', /missing factcheck\.md/],
     ['broken-bad-license', /license "All rights reserved" is not allowed/],
     ['broken-stop-without-image', /stop "bare" has no image and is not in image_exempt/],
+    ['broken-pdf-format', /pdf\.format "Letter" is not supported, want A4 or A5/],
+    ['broken-missing-cover', /cover "images\/cover\.jpg" is not listed in images\.yaml/],
+    ['broken-stop-without-id', /stop without id/],
+    ['broken-duplicate-stop', /stop "stop" is listed twice/],
+    ['broken-unknown-exempt', /image_exempt "stp" is not a stop id/],
+    ['broken-unknown-section', /images\.yaml entry "images\/a\.jpg": section "nowhere" has no heading with that id/],
+    ['broken-unused-image', /images\.yaml entry "images\/a\.jpg": not used in the guide text or as the cover/],
+    ['broken-unlisted-body-image', /ERROR guides\/g\/index\.md: image "b\.jpg" is not listed in images\.yaml/],
+    ['broken-missing-body-image', /ERROR guides\/g\/index\.md: image "images\/missing\.jpg" not found in the page bundle/],
   ];
   for (const [fixture, message] of cases) {
     test(fixture, (t) => {
@@ -91,6 +101,56 @@ describe('broken guides fail the build', () => {
       assert.match(res.stderr, message);
     });
   }
+});
+
+// variant copies a one-stop guide with one image and applies change to its bundle dir
+const variant = (t, change) => {
+  const dir = mkdtempSync(join(tmpdir(), 'hugo-variant-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  cpSync(join(fixtures, 'broken-bad-license'), dir, { recursive: true });
+  change(join(dir, 'content', 'guides', 'g'));
+  const res = build(dir);
+  t.after(() => rmSync(res.dest, { recursive: true, force: true }));
+  return res;
+};
+
+describe('image license allowlist', () => {
+  const cases = [
+    ['Public domain', true],
+    ['CC0', true],
+    ['CC0 1.0', true],
+    ['CC BY', true],
+    ['CC BY 4.0', true],
+    ['CC BY 2.5', true],
+    ['CC BY-SA 3.0', true],
+    ['CC BY-SA 3.0 DE', true],
+    ['CC BY-SA 3.0 IGO', true],
+    ['CC BY-NC 4.0', false],
+    ['CC BY-SA 5.0', false],
+    ['CC BY-SA 3.0 de', false],
+    ['All rights reserved', false],
+  ];
+  for (const [license, ok] of cases) {
+    test(`${license}: ${ok ? 'allowed' : 'rejected'}`, (t) => {
+      const res = variant(t, (g) => {
+        const path = join(g, 'images.yaml');
+        writeFileSync(path, readFileSync(path, 'utf8').replace('All rights reserved', license));
+      });
+      if (ok) return assert.equal(res.status, 0, res.stderr);
+      assert.notEqual(res.status, 0, 'build must fail');
+      assert.match(res.stderr, new RegExp(`license "${license}" is not allowed`));
+    });
+  }
+});
+
+test('a guide without images builds without image_exempt', (t) => {
+  const res = variant(t, (g) => {
+    rmSync(join(g, 'images.yaml'));
+    rmSync(join(g, 'images'), { recursive: true });
+    const path = join(g, 'index.md');
+    writeFileSync(path, readFileSync(path, 'utf8').replace('![](images/a.jpg)', 'Текст.'));
+  });
+  assert.equal(res.status, 0, res.stderr);
 });
 
 test('guide archetype creates a complete bundle', (t) => {

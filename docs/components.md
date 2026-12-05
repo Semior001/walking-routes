@@ -23,7 +23,7 @@ route:                           # optional; from research, never invented
   distance_km: 4.5
   duration: "3-4 часа"
 pdf:
-  format: A5                     # optional; default from hugo.toml params.pdf.format
+  format: A5                     # optional; A4 or A5, default from hugo.toml params.pdf.format
 stops:
   - id: nyugati                  # = heading id in the body
     name_local: "Nyugati pályaudvar"

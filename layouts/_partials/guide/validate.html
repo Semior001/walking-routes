@@ -7,24 +7,35 @@
   {{- end -}}
 {{- end -}}
 {{- $ids := $p.Fragments.Identifiers -}}
+{{- $stopIDs := slice -}}
 {{- range $p.Params.stops -}}
   {{- if not .id -}}
     {{- errorf "guide %s: stop without id" $src -}}
+  {{- else if in $stopIDs .id -}}
+    {{- errorf "guide %s: stop %q is listed twice" $src .id -}}
   {{- else if not ($ids.Contains .id) -}}
     {{- errorf "guide %s: stop %q has no heading with that id" $src .id -}}
   {{- end -}}
+  {{- $stopIDs = $stopIDs | append .id -}}
+{{- end -}}
+{{- $exempt := $p.Params.image_exempt | default slice -}}
+{{- range $exempt -}}
+  {{- if not (in $stopIDs .) -}}
+    {{- errorf "guide %s: image_exempt %q is not a stop id" $src . -}}
+  {{- end -}}
+{{- end -}}
+{{- $format := partial "guide/pdf-format.html" $p -}}
+{{- /* validate-pdfs.mjs knows the page sizes of these formats only */ -}}
+{{- if not (in (slice "A4" "A5") $format) -}}
+  {{- errorf "guide %s: pdf.format %q is not supported, want A4 or A5" $src $format -}}
 {{- end -}}
 {{- if not ($p.Resources.Get "factcheck.md") -}}
   {{- errorf "guide %s: missing factcheck.md" $src -}}
 {{- end -}}
-{{- with $p.Params.cover -}}
-  {{- if not ($p.Resources.Get .) -}}
-    {{- errorf "guide %s: cover %q does not exist" $src . -}}
-  {{- end -}}
-{{- end -}}
 {{- $entries := partialCached "guide/images.html" $p $p.RelPermalink -}}
 {{- $listed := slice -}}
-{{- $licenses := `^(Public domain|CC0( 1\.0)?|CC BY( [1-4]\.0)?|CC BY-SA( [1-4]\.0)?)$` -}}
+{{- /* versions 1.0 to 4.0 and 2.5, with an optional port suffix such as DE or IGO */ -}}
+{{- $licenses := `^(Public domain|CC0( 1\.0)?|CC BY(-SA)?( ([1-4]\.0|2\.5)( [A-Z]{2,3})?)?)$` -}}
 {{- range $entries -}}
   {{- $e := . -}}
   {{- range slice "file" "section" "archive" "source_url" "license" "attribution" "caption" "alt" -}}
@@ -37,6 +48,13 @@
   {{- end -}}
   {{- if not ($p.Resources.Get $e.file) -}}
     {{- errorf "guide %s: images.yaml entry %q: file does not exist" $src $e.file -}}
+  {{- end -}}
+  {{- if and $e.section (not ($ids.Contains $e.section)) -}}
+    {{- errorf "guide %s: images.yaml entry %q: section %q has no heading with that id" $src $e.file $e.section -}}
+  {{- end -}}
+  {{- /* the credits list every entry, so an entry the text does not show would credit a photo the reader never sees */ -}}
+  {{- if and $e.file (ne $e.file $p.Params.cover) (not (strings.Contains $p.RawContent $e.file)) -}}
+    {{- errorf "guide %s: images.yaml entry %q: not used in the guide text or as the cover" $src $e.file -}}
   {{- end -}}
   {{- $listed = $listed | append $e.file -}}
 {{- end -}}
@@ -51,7 +69,6 @@
   {{- end -}}
 {{- end -}}
 {{- if $entries -}}
-  {{- $exempt := $p.Params.image_exempt | default slice -}}
   {{- range $p.Params.stops -}}
     {{- if and (not (where $entries "section" .id)) (not (in $exempt .id)) -}}
       {{- errorf "guide %s: stop %q has no image and is not in image_exempt" $src .id -}}
