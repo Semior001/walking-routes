@@ -63,6 +63,16 @@ describe('castle-hill guide', () => {
     });
   });
 
+  test('legs keep the researched data: bus 16 up the hill and three stops told from the same spot', () => {
+    const legs = Object.fromEntries(fm.stops.filter((s) => s.next).map((s) => [s.id, s.next]));
+    assert.deepEqual(legs, {
+      'chain-bridge': { mode: 'bus', line: '16', minutes: 10 },
+      'palace-medieval': { mode: 'none' },
+      'matthias-church': { mode: 'none' },
+      'batthyany-ter': { mode: 'none' },
+    });
+  });
+
   test('all sections are present in manuscript order', () => {
     assert.deepEqual(headings.map((h) => h.title), ms.sections.map((s) => s.title));
     assert.deepEqual(fm.stops.map((s) => s.id), headings.slice(0, 19).map((h) => h.id));

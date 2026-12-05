@@ -26,7 +26,13 @@ Stop coordinates come from OpenStreetMap objects found with Nominatim, rounded t
 - `liberty-statue` - node 1488974596 (Szabadság-szobor) - 47.4867, 19.0480
 - `saint-gellert` - node 1488905310 (Szent Gellért, historic=memorial, Szent Gellért lépcső) - 47.4896, 19.0455
 
-Front matter dates that differ from the plan: `customs-house` is 1870-1874, not 1871-1874 (work began on 4 July 1870, handover 1 May 1874); `liberty-bridge` is 1894-1896 / 1945 / 1946 as planned. `route.distance_km` and `route.duration` are left to the segment work (tasks 8-9).
+Front matter dates that differ from the plan: `customs-house` is 1870-1874, not 1871-1874 (work began on 4 July 1870, handover 1 May 1874); `liberty-bridge` is 1894-1896 / 1945 / 1946 as planned. `route.distance_km` and `route.duration` are not set: the distance is computed from `map.json`.
+
+Segments between stops (front matter `next`), checked on 5 December 2026. Walk meters and paths come from `map.json` (`task map`, FOSSGIS foot router on OSM data); walk minutes use the flat pace of 4.5 km/h unless overridden. All legs are walked.
+
+- `cave-church` -> `citadella` - walk override 20 min. The router path is 773 m (11 min at the flat pace), but it climbs the stepped path from the river to the summit. A guide to the Cave Church gives "The stepped path beside the church reaches the summit in 15 to 20 minutes" (its own estimate) - [Hungary Unlocked](https://hungaryunlocked.com/gellert-hill-cave-church/); the upper value is used. Cross-check: the summit is 235 m high and the Danube embankment about 100 m, so the climb is about 130 m; at 1 minute per 10 m of ascent (Naismith's rule) plus the flat pace this gives about 24 minutes, close to the source.
+- `liberty-statue` -> `saint-gellert` - flat pace (601 m, 9 min): the leg goes downhill on stairs, so no override is added.
+- `gellert-baths` -> `cave-church` - flat pace (147 m, 2 min): a short rise from the street to the cave entrance.
 
 ## customs-house
 

@@ -19,4 +19,9 @@ describe('gellert-hill guide', () => {
     ]);
     for (const s of g.fm.stops) assert.ok(s.coords, `coords of ${s.id}`);
   });
+
+  test('legs keep the researched data: only the climb to the Citadella has a time override', () => {
+    const legs = Object.fromEntries(g.fm.stops.filter((s) => s.next).map((s) => [s.id, s.next]));
+    assert.deepEqual(legs, { 'cave-church': { mode: 'walk', minutes: 20 } });
+  });
 });

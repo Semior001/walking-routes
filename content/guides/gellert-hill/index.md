@@ -26,6 +26,7 @@ stops:
     name_local: "Sziklatemplom"
     dates: "1926 / 1951 / 1989"
     coords: [47.4849, 19.0522]
+    next: { mode: walk, minutes: 20 }
   - id: citadella
     name_local: "Citadella"
     dates: "1851–1854"
