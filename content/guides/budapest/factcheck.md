@@ -7,7 +7,8 @@ Editorial note from the manuscript, kept verbatim:
 Each section below covers one stop or timeline section of `index.md`, keyed by its heading id.
 Claims list the checked statements of the text with a status: `confirmed`, `corrected`, `legend`, `disputed` or `unverified`.
 Every linked source was opened during the check (December 2026). Source links lists the manuscript's own "Источники текста" links and whether they resolve and support the text.
-Image candidates are the manuscript links, kept until the image pass resolves them.
+Image candidates are the manuscript links, each with the outcome of the image pass: used, not used or dropped, and why.
+Images lists every file in `images.yaml` for the section. Fortepan metadata (donor, photographer, description, year) was read from the Fortepan search API that fortepan.hu itself uses; the license is the site-wide CC BY-SA 3.0 stated on fortepan.hu. Wikimedia Commons metadata (author, date, license) was read from the `imageinfo`/`extmetadata` API. A date comes from the archive description when it gives one, otherwise from the archive year. No stop is in `image_exempt`.
 
 No narrative paragraph needed a factual correction, so there are no `corrected` blocks yet. An independent review pass re-checked the disputed and unverified claims, the front matter dates and the coordinates; it found no factual error in `index.md` and upgraded several claims with newly opened sources. Two legend paragraphs (Chain Bridge lions, Szép Ilonka) are wrapped in `aside type="legend"`; the other legends and disputed points already carry an inline qualifier in the manuscript text.
 
@@ -31,8 +32,13 @@ Stop coordinates in the front matter come from OpenStreetMap objects (Nominatim 
 
 ### Image candidates
 
-- [Строительство вокзала, 1875–1877](https://fortepan.hu/en/photos/?id=230624)
-- [Вокзал и Большой бульвар, около 1900](https://fortepan.hu/en/photos/?id=82462)
+- [Строительство вокзала, 1875–1877](https://fortepan.hu/en/photos/?id=230624) - used as `images/nyugati-construction.jpg`. Fortepan catalogues it under 1900, its description dates it 1875-1877; the date follows the description.
+- [Вокзал и Большой бульвар, около 1900](https://fortepan.hu/en/photos/?id=82462) - used as `images/nyugati-c1893.jpg`. The Fortepan description dates it c. 1893, not c. 1900.
+
+### Images
+
+- `images/nyugati-construction.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=230624), 1875-1877, F. Dózsa Katalin, CC BY-SA 3.0
+- `images/nyugati-c1893.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=82462), c. 1893, Klösz György, CC BY-SA 3.0
 
 ## mcdonalds
 
@@ -52,7 +58,12 @@ Stop coordinates in the front matter come from OpenStreetMap objects (Nominatim 
 
 ### Image candidates
 
-- [Архивная выставка о ресторане, 1990–2024](https://www.mcdonalds.com/hu/hu-hu/nyugati-kiallitas/1990-2024.html)
+- [Архивная выставка о ресторане, 1990–2024](https://www.mcdonalds.com/hu/hu-hu/nyugati-kiallitas/1990-2024.html) - not used: a page of the McDonald's website with no free license (and HTTP 403 to automated clients). Replaced by Fortepan 9139 and 109209, which Fortepan labels "Nyugati pályaudvar, étterem"; Fortepan does not say whether this is the same hall as today's restaurant, so the captions do not claim it.
+
+### Images
+
+- `images/mcdonalds-1949.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=9139), 1949, UVATERV, CC BY-SA 3.0
+- `images/mcdonalds-1959.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=109209), 1959, Bauer Sándor, CC BY-SA 3.0
 
 ## chain-bridge
 
@@ -74,8 +85,14 @@ Stop coordinates in the front matter come from OpenStreetMap objects (Nominatim 
 
 ### Image candidates
 
-- [Мост около 1900 года](https://fortepan.hu/en/photos/?id=82273)
-- [Разрушенные мост и дворец, 1945](https://fortepan.hu/en/photos/?id=30257)
+- [Мост около 1900 года](https://fortepan.hu/en/photos/?id=82273) - matches (the bridge from the Pest lower quay, c. 1880) but not used: the compare pair 82430 / 186685 shows the bridge and the palace from Széchenyi tér before and after 1945.
+- [Разрушенные мост и дворец, 1945](https://fortepan.hu/en/photos/?id=30257) - dropped: Fortepan 30257 is a 1924 group photo of women in a pastry shop kitchen, not the bridge. Replaced by Fortepan 186685 (the destroyed bridge and palace, 1945).
+
+### Images
+
+- `images/chain-bridge-c1898.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=82430), c. 1898, Klösz György, CC BY-SA 3.0
+- `images/chain-bridge-1945.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=186685), 1945, creator unknown, CC BY-SA 3.0
+- `images/szechenyi-1848.jpg` - [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Barabas,_Miklos_-_Count_Istv%C3%A1n_Sz%C3%A9chenyi_(1848).jpg), 1848, Miklós Barabás, Public domain
 
 ## disz-ter
 
@@ -98,7 +115,12 @@ Stop coordinates in the front matter come from OpenStreetMap objects (Nominatim 
 
 ### Image candidates
 
-- [Памятник гонведам и улица Тарнок, 1966](https://fortepan.hu/en/photos/?id=280712)
+- [Памятник гонведам и улица Тарнок, 1966](https://fortepan.hu/en/photos/?id=280712) - used as `images/disz-ter-1966.jpg`.
+
+### Images
+
+- `images/disz-ter-c1896.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=82355), c. 1896, Klösz György, CC BY-SA 3.0
+- `images/disz-ter-1966.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=280712), 1966, Fábián József, CC BY-SA 3.0
 
 ## sandor-palace
 
@@ -118,7 +140,12 @@ Stop coordinates in the front matter come from OpenStreetMap objects (Nominatim 
 
 ### Image candidates
 
-- [Дворец на заднем плане памятника, 1903](https://fortepan.hu/en/photos/?id=277658)
+- [Дворец на заднем плане памятника, 1903](https://fortepan.hu/en/photos/?id=277658) - used in eugene-of-savoy as `images/eugene-1903.jpg`: the palace is only in the background there, so this stop uses Fortepan 82336 and 82641.
+
+### Images
+
+- `images/sandor-palace-c1894.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=82336), c. 1894, Klösz György, CC BY-SA 3.0
+- `images/sandor-palace-mirror-hall.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=82641), after 1890, Klösz György, CC BY-SA 3.0
 
 ## turul
 
@@ -144,6 +171,11 @@ Stop coordinates in the front matter come from OpenStreetMap objects (Nominatim 
 
 None in the manuscript.
 
+### Images
+
+- `images/turul-1938.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=266300), 1938, Vízkelety László, CC BY-SA 3.0
+- `images/turul-1932.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=84737), 1932, Lajtai László, CC BY-SA 3.0
+
 ## palace-medieval
 
 Королевский дворец. Начало
@@ -163,7 +195,12 @@ None in the manuscript.
 
 ### Image candidates
 
-- [Дворец со стороны Дуная, около 1865](https://fortepan.hu/en/photos/?id=77647)
+- [Дворец со стороны Дуная, около 1865](https://fortepan.hu/en/photos/?id=77647) - used as `images/palace-c1865.jpg`. It shows the palace before the Ybl and Hauszmann extension, not the medieval palace, so the caption names only the place and the year.
+
+### Images
+
+- `images/buda-1493.jpg` - [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Buda_1493.jpg), 1493, Michel Wolgemut, Wilhelm Pleydenwurff, Public domain
+- `images/palace-c1865.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=77647), c. 1865, Simon Gyula, CC BY-SA 3.0
 
 ## palace-empires
 
@@ -184,9 +221,15 @@ None in the manuscript.
 
 ### Image candidates
 
-- [Дворец и Табан, 1902](https://fortepan.hu/en/photos/?id=27733)
-- [Тронный зал, около 1900](https://fortepan.hu/en/photos/?id=82445)
-- [Разрушенный купол дворца, 1945](https://fortepan.hu/en/photos/?id=30891)
+- [Дворец и Табан, 1902](https://fortepan.hu/en/photos/?id=27733) - matches (the palace and the Tabán, 1902) but not used: the stop already has three images (compare pair 82582 / 30891 and the throne room).
+- [Тронный зал, около 1900](https://fortepan.hu/en/photos/?id=82445) - used as `images/palace-throne-room.jpg`. The Fortepan description dates it after 1890.
+- [Разрушенный купол дворца, 1945](https://fortepan.hu/en/photos/?id=30891) - used as `images/palace-1945.jpg`, the second half of a compare pair with Fortepan 82582 (1905).
+
+### Images
+
+- `images/palace-1905.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=82582), 1905, Klösz György, CC BY-SA 3.0
+- `images/palace-1945.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=30891), 1945, Military Museum of Southern New England, CC BY-SA 3.0
+- `images/palace-throne-room.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=82445), after 1890, Klösz György, CC BY-SA 3.0
 
 ## eugene-of-savoy
 
@@ -206,7 +249,12 @@ None in the manuscript.
 
 ### Image candidates
 
-- [Конный памятник перед дворцом, 1903](https://fortepan.hu/en/photos/?id=277658)
+- [Конный памятник перед дворцом, 1903](https://fortepan.hu/en/photos/?id=277658) - used as `images/eugene-1903.jpg`.
+
+### Images
+
+- `images/eugene-1903.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=277658), 1903, Deutsche Fotothek / Brück und Sohn, CC BY-SA 3.0
+- `images/eugene-kupetzky.png` - [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Johann_Kupetzky_-_Prinz_Eugen_von_Savoyen_-_Belvedere.png), 18th century, Johann Kupetzky, Public domain
 
 ## matthias-fountain
 
@@ -229,6 +277,11 @@ None in the manuscript.
 
 None in the manuscript.
 
+### Images
+
+- `images/matthias-fountain-1920.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=52969), 1920, Vargha Zsuzsa, CC BY-SA 3.0
+- `images/matthias-fountain-galeotto.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=159855), 1935, Breuer Pál, CC BY-SA 3.0
+
 ## tarnok-utca
 
 Старый город и улица Тарнок
@@ -246,7 +299,11 @@ None in the manuscript.
 
 ### Image candidates
 
-- [Улица со стороны Dísz tér, 1971](https://fortepan.hu/en/photos/?id=253009)
+- [Улица со стороны Dísz tér, 1971](https://fortepan.hu/en/photos/?id=253009) - used as `images/tarnok-utca-1971.jpg`.
+
+### Images
+
+- `images/tarnok-utca-1971.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=253009), 1971, Domonkos Endre, CC BY-SA 3.0
 
 ## hadik
 
@@ -266,6 +323,11 @@ None in the manuscript.
 
 None in the manuscript.
 
+### Images
+
+- `images/hadik-1952.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=32771), 1952, creator unknown, CC BY-SA 3.0
+- `images/hadik-weikert.jpg` - [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Weikert_Count_Andr%C3%A1s_Hadik_de_Futak.jpg), 1777, Georg Weikert, Public domain
+
 ## holy-trinity-square
 
 Площадь Святой Троицы
@@ -282,7 +344,11 @@ None in the manuscript.
 
 ### Image candidates
 
-- [Площадь и церковь, 1896](https://fortepan.hu/en/photos/?id=82578)
+- [Площадь и церковь, 1896](https://fortepan.hu/en/photos/?id=82578) - used as `images/holy-trinity-1896.jpg`.
+
+### Images
+
+- `images/holy-trinity-1896.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=82578), 1896, Klösz György, CC BY-SA 3.0
 
 ## matthias-church
 
@@ -305,8 +371,13 @@ None in the manuscript.
 
 ### Image candidates
 
-- [Неф и алтарь, после 1890](https://fortepan.hu/en/photos/?id=82546)
-- [Церковь и старый город, 1934](https://fortepan.hu/en/photos/?id=232213)
+- [Неф и алтарь, после 1890](https://fortepan.hu/en/photos/?id=82546) - used as `images/matthias-church-nave.jpg`. The Fortepan description dates it c. 1896.
+- [Церковь и старый город, 1934](https://fortepan.hu/en/photos/?id=232213) - used as `images/matthias-church-1934.jpg`.
+
+### Images
+
+- `images/matthias-church-1934.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=232213), 1934, Bor Dezső, CC BY-SA 3.0
+- `images/matthias-church-nave.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=82546), c. 1896, Klösz György, CC BY-SA 3.0
 
 ## sisi
 
@@ -328,7 +399,13 @@ None in the manuscript.
 
 ### Image candidates
 
-- [Картина коронации в зале дворца, архивное фото](https://fortepan.hu/en/photos/?id=83519)
+- [Картина коронации в зале дворца, архивное фото](https://fortepan.hu/en/photos/?id=83519) - used as `images/sisi-coronation-painting.jpg`. It shows Eduard von Engerth's painting of the coronation of Franz Joseph (1872) in the palace reception hall, photographed 1895-1899.
+
+### Images
+
+- `images/sisi-1867.jpg` - [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Erzsebet_kiralyne_photo_1867.jpg), 1867, Emil Rabending, Public domain
+- `images/sisi-winterhalter.jpg` - [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Franz_Xaver_Winterhalter_(1805_Menzenschwand_%E2%80%93_1873_Frankfurt_am_Main)_-_Kaiserin_Elisabeth_-_5631_-_Belvedere.jpg), c. 1865-1873, Franz Xaver Winterhalter, Public domain
+- `images/sisi-coronation-painting.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=83519), 1895-1899, Klösz György, CC BY-SA 3.0
 
 ## fishermans-bastion
 
@@ -349,8 +426,13 @@ None in the manuscript.
 
 ### Image candidates
 
-- [Бастион и лестница Шулека, около 1900](https://fortepan.hu/en/photos/?id=82646)
-- [Лестница и иезуитский колледж, 1907](https://fortepan.hu/en/photos/?id=82650)
+- [Бастион и лестница Шулека, около 1900](https://fortepan.hu/en/photos/?id=82646) - used as `images/fishermans-bastion-1906.jpg`.
+- [Лестница и иезуитский колледж, 1907](https://fortepan.hu/en/photos/?id=82650) - used as `images/fishermans-bastion-stairs.jpg`. The Fortepan description dates it after 1906.
+
+### Images
+
+- `images/fishermans-bastion-1906.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=82646), 1906, Klösz György, CC BY-SA 3.0
+- `images/fishermans-bastion-stairs.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=82650), after 1906, Klösz György, CC BY-SA 3.0
 
 ## saint-stephen
 
@@ -372,7 +454,12 @@ None in the manuscript.
 
 ### Image candidates
 
-- [Памятник на фоне бастиона](https://fortepan.hu/en/photos/?id=303644)
+- [Памятник на фоне бастиона](https://fortepan.hu/en/photos/?id=303644) - used as `images/saint-stephen-1938.jpg`.
+
+### Images
+
+- `images/saint-stephen-1938.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=303644), 1938, Inkey Tibor, CC BY-SA 3.0
+- `images/saint-stephen-chronicle.jpg` - [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Saint_Stephen_on_his_throne.jpg), c. 1360, Márk Kálti, Public domain
 
 ## batthyany-ter
 
@@ -396,6 +483,11 @@ None in the manuscript.
 
 None in the manuscript.
 
+### Images
+
+- `images/batthyany-ter-1930.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=24124), 1930, Somlai Tibor, CC BY-SA 3.0
+- `images/batthyany-barabas.jpg` - [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Barabas-batthyany.jpg), 1840s, Miklós Barabás, Public domain
+
 ## parliament
 
 Парламент с другого берега
@@ -417,8 +509,13 @@ None in the manuscript.
 
 ### Image candidates
 
-- [Вид с набережной Буды, около 1896](https://fortepan.hu/en/photos/?id=82634)
-- [Парламент и пароход Esztergom, около 1900](https://fortepan.hu/en/photos/?id=82631)
+- [Вид с набережной Буды, около 1896](https://fortepan.hu/en/photos/?id=82634) - used as `images/parliament-c1896.jpg`.
+- [Парламент и пароход Esztergom, около 1900](https://fortepan.hu/en/photos/?id=82631) - used as `images/parliament-c1900.jpg`.
+
+### Images
+
+- `images/parliament-c1896.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=82634), c. 1896, Klösz György, CC BY-SA 3.0
+- `images/parliament-c1900.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=82631), c. 1900, Klösz György, CC BY-SA 3.0
 
 ## timeline-kingdom
 
@@ -440,6 +537,10 @@ None in the manuscript.
 
 None in the manuscript.
 
+### Images
+
+None: timeline sections carry no images.
+
 ## timeline-modern
 
 От империи до наших дней
@@ -460,3 +561,7 @@ None in the manuscript.
 ### Image candidates
 
 None in the manuscript.
+
+### Images
+
+None: timeline sections carry no images.

@@ -64,13 +64,21 @@ describe('budapest guide', () => {
     assert.equal(`${fm.subtitle}. ${fm.description}`, ms.intro);
     assert.equal(fm.city, 'Будапешт');
     assert.equal(fm.country, 'Венгрия');
-    assert.equal(fm.cover, undefined, 'text-only cover until images are added');
     const stops = ms.sections.filter((s) => s.stop);
     assert.equal(fm.stops.length, stops.length);
     fm.stops.forEach((s, i) => {
       assert.equal(s.name_local, stops[i].name_local, `stop ${s.id} name_local`);
       assert.equal(s.dates, stops[i].dates, `stop ${s.id} dates`);
     });
+  });
+
+  test('cover is set and every manifest image is embedded in the text', () => {
+    const images = parse(read('content', 'guides', 'budapest', 'images.yaml'));
+    assert.ok(fm.cover, 'cover is set');
+    assert.ok(images.some((e) => e.file === fm.cover), `cover ${fm.cover} is listed in images.yaml`);
+    for (const e of images) {
+      assert.ok(body.includes(`![](${e.file})`), `${e.file} is embedded in index.md`);
+    }
   });
 
   test('all sections are present in manuscript order', () => {

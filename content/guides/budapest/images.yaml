@@ -1,1 +1,468 @@
-[]
+- file: images/nyugati-construction.jpg
+  section: nyugati
+  subject: a felvétel a Nyugati pályaudvar építése idején, 1875 - 1877 között készült.
+  date: 1875-1877
+  creator: F. Dózsa Katalin
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=230624
+  download_url: https://fortepan.download/file/fortepan-eu/1600/fortepan_230624.jpg
+  license: CC BY-SA 3.0
+  attribution: Fortepan / F. Dózsa Katalin
+  caption: Строительство Западного вокзала, 1875-1877
+  alt: Стальные фермы недостроенного перекрытия вокзала
+- file: images/nyugati-c1893.jpg
+  section: nyugati
+  subject: Teréz körút, Nyugati pályaudvar. A felvétel 1893 körül készült.
+  date: c. 1893
+  creator: Klösz György
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=82462
+  download_url: https://fortepan.download/file/fortepan-eu/1600/fortepan_82462.jpg
+  license: CC BY-SA 3.0
+  attribution: "Fortepan / Budapest Főváros Levéltára. Levéltári jelzet: HU.BFL.XV.19.d.1.07.138"
+  caption: Западный вокзал на Терезиевом бульваре, около 1893
+  alt: Фасад вокзала с двумя куполами, на бульваре трамвай и извозчичья пролётка
+- file: images/mcdonalds-1949.jpg
+  section: mcdonalds
+  subject: Teréz (Lenin) körút, Nyugati pályaudvar, étterem.
+  date: "1949"
+  creator: UVATERV
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=9139
+  download_url: https://fortepan.download/file/fortepan-eu/1600/fortepan_9139.jpg
+  license: CC BY-SA 3.0
+  attribution: Fortepan / UVATERV
+  caption: Корпус вокзального ресторана на Терезиевом бульваре, 1949
+  alt: Угловой корпус вокзала с куполом, перед ним прохожие и трамвайные пути
+- file: images/mcdonalds-1959.jpg
+  section: mcdonalds
+  subject: Teréz (Lenin) körút, Nyugati pályaudvar, étterem.
+  date: "1959"
+  creator: Bauer Sándor
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=109209
+  download_url: https://fortepan.download/file/fortepan-eu/1600/fortepan_109209.jpg
+  license: CC BY-SA 3.0
+  attribution: Fortepan / Bauer Sándor
+  caption: Зал ресторана Западного вокзала, 1959
+  alt: Накрытые белыми скатертями столы в высоком зале с люстрой и арочными окнами
+- file: images/chain-bridge-c1898.jpg
+  section: chain-bridge
+  subject: Széchenyi István (Ferenc József) tér, szemben a Széchenyi Lánchíd és a budai Vár. A felvétel 1898 körül készült.
+  date: c. 1898
+  creator: Klösz György
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=82430
+  download_url: https://fortepan.download/file/fortepan-eu/1600/fortepan_82430.jpg
+  license: CC BY-SA 3.0
+  attribution: "Fortepan / Budapest Főváros Levéltára. Levéltári jelzet: HU.BFL.XV.19.d.1.07.106"
+  caption: Цепной мост и Будайская крепость с площади Сечени, около 1898
+  alt: Площадь с деревьями, за ней мост через Дунай и дворец на холме
+- file: images/chain-bridge-1945.jpg
+  section: chain-bridge
+  subject: a lerombolt Széchenyi Lánchíd és a Királyi Palota (később Budavári Palota) a Széchenyi István (Ferenc József) tér felől nézve.
+  date: "1945"
+  creator: ""
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=186685
+  download_url: https://fortepan.download/file/fortepan-eu/1600/fortepan_186685.jpg
+  license: CC BY-SA 3.0
+  attribution: Fortepan
+  caption: Взорванный Цепной мост и дворец с площади Сечени, 1945
+  alt: Обрушенный в реку пролёт моста у каменной опоры, на берегу силуэт человека
+- file: images/szechenyi-1848.jpg
+  section: chain-bridge
+  subject: Count István Széchenyi, painting by Miklós Barabás
+  date: "1848"
+  creator: Miklós Barabás
+  archive: Wikimedia Commons
+  source_url: https://commons.wikimedia.org/wiki/File:Barabas,_Miklos_-_Count_Istv%C3%A1n_Sz%C3%A9chenyi_(1848).jpg
+  download_url: https://upload.wikimedia.org/wikipedia/commons/6/69/Barabas,_Miklos_-_Count_Istv%C3%A1n_Sz%C3%A9chenyi_%281848%29.jpg
+  license: Public domain
+  attribution: Miklós Barabás / Wikimedia Commons
+  caption: Иштван Сечени. Портрет работы Миклоша Барабаша, 1848
+  alt: Поясной портрет мужчины с тёмной бородой и усами в венгерском костюме с меховой накидкой и золотым шнуром
+- file: images/disz-ter-c1896.jpg
+  section: disz-ter
+  subject: Dísz tér, Honvéd-szobor (Zala György, 1893.). A felvétel 1896 körül készült.
+  date: c. 1896
+  creator: Klösz György
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=82355
+  download_url: https://fortepan.download/file/fortepan-eu/1600/fortepan_82355.jpg
+  license: CC BY-SA 3.0
+  attribution: "Fortepan / Budapest Főváros Levéltára. Levéltári jelzet: HU.BFL.XV.19.d.1.07.031"
+  caption: Памятник гонведам Дьёрдя Залы на площади Дис, около 1896
+  alt: Крылатая фигура победы и солдат со знаменем на высоком постаменте, за ними дома площади
+- file: images/disz-ter-1966.jpg
+  section: disz-ter
+  subject: Dísz tér, Honvéd-szobor (Zala György, 1893.). Jobbra a Tárnok utca házsora, háttérben a Mátyás-templom tornya látható.
+  date: "1966"
+  creator: Fábián József
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=280712
+  download_url: https://fortepan.download/file/fortepan-eu/1600/fortepan_280712.jpg
+  license: CC BY-SA 3.0
+  attribution: Fortepan / Artfókusz
+  caption: "Площадь Дис: памятник гонведам, дома улицы Тарнок и башня церкви Матьяша, 1966"
+  alt: Широкая площадь во время ремонта мостовой, слева памятник, справа ряд домов
+- file: images/sandor-palace-c1894.jpg
+  section: sandor-palace
+  subject: Szent György tér, Sándor-palota, ekkor Miniszterelnöki palota. A felvétel 1894 körül készült.
+  date: c. 1894
+  creator: Klösz György
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=82336
+  download_url: https://fortepan.download/file/fortepan-eu/1600/fortepan_82336.jpg
+  license: CC BY-SA 3.0
+  attribution: "Fortepan / Budapest Főváros Levéltára. Levéltári jelzet: HU.BFL.XV.19.d.1.07.012"
+  caption: Дворец Шандора, тогда резиденция премьер-министра, около 1894
+  alt: Двухэтажный классицистический дворец на пустой площади
+- file: images/sandor-palace-mirror-hall.jpg
+  section: sandor-palace
+  subject: a Sándor-palota (ekkor Miniszterelnöki palota) tükörterme. A felvétel 1890 után készült.
+  date: after 1890
+  creator: Klösz György
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=82641
+  download_url: https://fortepan.download/file/fortepan-eu/1600/fortepan_82641.jpg
+  license: CC BY-SA 3.0
+  attribution: "Fortepan / Budapest Főváros Levéltára. Levéltári jelzet: HU.BFL.XV.19.d.1.08.116"
+  caption: Зеркальный зал дворца Шандора, после 1890
+  alt: Длинный зал с высокими окнами, зеркалами, люстрами и рядом стульев вдоль стен
+- file: images/turul-1938.jpg
+  section: turul
+  subject: Szent György tér, Donáth Gyula Turul szobra és a Várkert kapuja.
+  date: "1938"
+  creator: Vízkelety László
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=266300
+  download_url: https://fortepan.download/file/fortepan-eu/1600/fortepan_266300.jpg
+  license: CC BY-SA 3.0
+  attribution: Fortepan / Vízkelety László
+  caption: Турул Дьюлы Доната у ворот дворцового сада, 1938
+  alt: Бронзовая птица с распахнутыми крыльями над кованой оградой и воротами
+- file: images/turul-1932.jpg
+  section: turul
+  subject: Szent György tér, balra Donáth Gyula Turul szobra és a Várkert kapuja, szemben a Királyi Palota (később Budavári Palota), jobbra hátul a Hunyadi udvar.
+  date: "1932"
+  creator: Lajtai László
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=84737
+  download_url: https://fortepan.download/file/fortepan-eu/1600/fortepan_84737.jpg
+  license: CC BY-SA 3.0
+  attribution: Fortepan / Lajtai László
+  caption: "Площадь Святого Георгия: слева Турул и ворота сада, впереди Королевский дворец, 1932"
+  alt: Птица на столбе слева и дворцовый корпус с куполами в глубине площади
+- file: images/buda-1493.jpg
+  section: palace-medieval
+  subject: The Hungarian town of Buda in the Nuremberg Chronicle
+  date: "1493"
+  creator: Michel Wolgemut, Wilhelm Pleydenwurff
+  archive: Wikimedia Commons
+  source_url: https://commons.wikimedia.org/wiki/File:Buda_1493.jpg
+  download_url: https://upload.wikimedia.org/wikipedia/commons/c/ca/Buda_1493.jpg
+  license: Public domain
+  attribution: Michel Wolgemut, Wilhelm Pleydenwurff / Wikimedia Commons
+  caption: Буда в «Нюрнбергской хронике», 1493. Гравюра Михаэля Вольгемута и Вильгельма Плейденвурфа
+  alt: "Раскрашенная гравюра: город на холме за крепостной стеной, башни, дворец и церкви над рекой"
+- file: images/palace-c1865.jpg
+  section: palace-medieval
+  subject: Királyi Palota (később Budavári Palota) és a Lánchíd utca házai a Dunáról nézve. A felvétel 1865 körül készült.
+  date: c. 1865
+  creator: Simon Gyula
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=77647
+  download_url: https://fortepan.download/file/fortepan-eu/1600/fortepan_77647.jpg
+  license: CC BY-SA 3.0
+  attribution: Fortepan / Simon Gyula
+  caption: Королевский дворец и дома улицы Ланцхид с Дуная, около 1865
+  alt: Длинный дворцовый корпус на холме, внизу у реки ряд невысоких домов
+- file: images/palace-1905.jpg
+  section: palace-empires
+  subject: a Királyi Palota (később Budavári Palota) és a Lánchíd utca házsora a Dunáról nézve.
+  date: "1905"
+  creator: Klösz György
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=82582
+  download_url: https://fortepan.download/file/fortepan-eu/1600/fortepan_82582.jpg
+  license: CC BY-SA 3.0
+  attribution: "Fortepan / Budapest Főváros Levéltára. Levéltári jelzet: HU.BFL.XV.19.d.1.08.057"
+  caption: Королевский дворец с Дуная, 1905
+  alt: Дворец с куполом над рекой, внизу набережная
+- file: images/palace-1945.jpg
+  section: palace-empires
+  subject: a Királyi Palota (később Budavári Palota) keleti (Duna felőli) homlokzata a kupola romjával.
+  date: "1945"
+  creator: Military Museum of Southern New England
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=30891
+  download_url: https://fortepan.download/file/fortepan-eu/1600/fortepan_30891.jpg
+  license: CC BY-SA 3.0
+  attribution: Fortepan / Military Museum of Southern New England
+  caption: Восточный фасад дворца с разрушенным куполом, 1945
+  alt: Остов купола и повреждённый фасад со скульптурами
+- file: images/palace-throne-room.jpg
+  section: palace-empires
+  subject: a Királyi Palota trónterme. A felvétel 1890 után készült.
+  date: after 1890
+  creator: Klösz György
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=82445
+  download_url: https://fortepan.download/file/fortepan-eu/1600/fortepan_82445.jpg
+  license: CC BY-SA 3.0
+  attribution: "Fortepan / Budapest Főváros Levéltára. Levéltári jelzet: HU.BFL.XV.19.d.1.07.121"
+  caption: Тронный зал Королевского дворца, после 1890
+  alt: Трон под балдахином в светлом зале с люстрой и лепниной
+- file: images/eugene-1903.jpg
+  section: eugene-of-savoy
+  subject: Savoyai terasz, Savoyai Jenő lovasszobra (Róna József, 1899.) a Királyi Palota (később Budavári Palota) előtt. Háttérben a Sándor-palota.
+  date: "1903"
+  creator: Deutsche Fotothek / Brück und Sohn
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=277658
+  download_url: https://fortepan.download/file/fortepan-eu/1600/fortepan_277658.jpg
+  license: CC BY-SA 3.0
+  attribution: Fortepan / Deutsche Fotothek / Brück und Sohn
+  caption: Памятник Евгению Савойскому перед дворцом, 1903. На заднем плане дворец Шандора
+  alt: Конная статуя на постаменте с рельефами, вокруг газоны, слева дворцовый фасад
+- file: images/eugene-kupetzky.png
+  section: eugene-of-savoy
+  subject: Prince Eugene of Savoy, painting by Johann Kupetzky, Belvedere, Vienna
+  date: 18th century
+  creator: Johann Kupetzky
+  archive: Wikimedia Commons
+  source_url: https://commons.wikimedia.org/wiki/File:Johann_Kupetzky_-_Prinz_Eugen_von_Savoyen_-_Belvedere.png
+  download_url: https://upload.wikimedia.org/wikipedia/commons/8/8c/Johann_Kupetzky_-_Prinz_Eugen_von_Savoyen_-_Belvedere.png
+  license: Public domain
+  attribution: Johann Kupetzky / Wikimedia Commons
+  caption: Евгений Савойский. Портрет работы Яна Купецкого, XVIII век
+  alt: Портрет мужчины в пышном парике, латах и красном шарфе
+- file: images/matthias-fountain-1920.jpg
+  section: matthias-fountain
+  subject: a Királyi Palota (később Budavári Palota) Hunyadi udvara, Mátyás király kút.
+  date: "1920"
+  creator: Vargha Zsuzsa
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=52969
+  download_url: https://fortepan.download/file/fortepan-eu/1600/fortepan_52969.jpg
+  license: CC BY-SA 3.0
+  attribution: Fortepan / Vargha Zsuzsa
+  caption: Фонтан короля Матьяша во дворе Хуньяди, 1920
+  alt: Скульптурная группа фонтана на фоне стены дворца, у бассейна прохожие
+- file: images/matthias-fountain-galeotto.jpg
+  section: matthias-fountain
+  subject: a Királyi Palota (később Budavári Palota) Hunyadi udvara. A Mátyás király kút Strobl Alajos alkotása (1904) mellékalakja, Galeotto Marzio.
+  date: "1935"
+  creator: Breuer Pál
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=159855
+  download_url: https://fortepan.download/file/fortepan-eu/1600/fortepan_159855.jpg
+  license: CC BY-SA 3.0
+  attribution: Fortepan / Breuer Pál
+  caption: Галеотто Марцио, одна из фигур фонтана Алайоша Штробля, 1935
+  alt: Бронзовая фигура сидящего мужчины в берете с собакой у ног
+- file: images/tarnok-utca-1971.jpg
+  section: tarnok-utca
+  subject: Dísz tér, szemben a Tárnok utca, középen a Balta köz sarkán álló ház látható.
+  date: "1971"
+  creator: Domonkos Endre
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=253009
+  download_url: https://fortepan.download/file/fortepan-eu/1600/fortepan_253009.jpg
+  license: CC BY-SA 3.0
+  attribution: Fortepan / FŐMTERV
+  caption: Площадь Дис и начало улицы Тарнок, 1971
+  alt: "Цветной снимок: пустая площадь, за ней ряд светлых домов улицы"
+- file: images/hadik-1952.jpg
+  section: hadik
+  subject: Szentháromság utca, Hadik András lovasszobra (ifj. Vastagh György, 1937.) az Úri utcánál. Háttérben a régi budai Városháza épülete, távolabb a Szentháromság-szobor és a Mátyás-templom látható.
+  date: "1952"
+  creator: ""
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=32771
+  download_url: https://fortepan.download/file/fortepan-eu/1600/fortepan_32771.jpg
+  license: CC BY-SA 3.0
+  attribution: Fortepan
+  caption: Памятник Хадику у улицы Ури, позади старая ратуша Буды и церковь Матьяша, 1952
+  alt: Конная статуя гусара на постаменте, за ней дом с эркером и башня церкви
+- file: images/hadik-weikert.jpg
+  section: hadik
+  subject: Count András Hadik de Futak, painting by Georg Weikert, National Museum in Warsaw
+  date: "1777"
+  creator: Georg Weikert
+  archive: Wikimedia Commons
+  source_url: https://commons.wikimedia.org/wiki/File:Weikert_Count_Andr%C3%A1s_Hadik_de_Futak.jpg
+  download_url: https://upload.wikimedia.org/wikipedia/commons/8/86/Weikert_Count_Andr%C3%A1s_Hadik_de_Futak.jpg
+  license: Public domain
+  attribution: Georg Weikert / Wikimedia Commons
+  caption: Андраш Хадик. Портрет работы Георга Вейкерта, 1777
+  alt: Портрет пожилого мужчины в напудренном парике, белом мундире с золотым шитьём, красной лентой и орденской звездой
+- file: images/holy-trinity-1896.jpg
+  section: holy-trinity-square
+  subject: Szentháromság tér és a Mátyás-templom a Szentháromság utcából nézve. A felvétel 1896-ban készült.
+  date: "1896"
+  creator: Klösz György
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=82578
+  download_url: https://fortepan.download/file/fortepan-eu/1600/fortepan_82578.jpg
+  license: CC BY-SA 3.0
+  attribution: "Fortepan / Budapest Főváros Levéltára. Levéltári jelzet: HU.BFL.XV.19.d.1.08.053"
+  caption: Площадь Святой Троицы и церковь Матьяша, 1896
+  alt: Улица ведёт к церкви с высокой башней, слева колонна Святой Троицы
+- file: images/matthias-church-1934.jpg
+  section: matthias-church
+  subject: kilátás a Halászbástyától a Szentháromság tér felé. Szemben a Tárnok utca - Szentháromság utca sarkán a régi budai Városháza épülete, jobbra a Mátyás-templom.
+  date: "1934"
+  creator: Bor Dezső
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=232213
+  download_url: https://fortepan.download/file/fortepan-eu/1600/fortepan_232213.jpg
+  license: CC BY-SA 3.0
+  attribution: Fortepan / Bor Dezső
+  caption: "Вид от Рыбацкого бастиона: старая ратуша Буды и церковь Матьяша, 1934"
+  alt: Площадь с автомобилями и толпой, справа церковь, в глубине здание ратуши
+- file: images/matthias-church-nave.jpg
+  section: matthias-church
+  subject: Mátyás-templom, főhajó, szemben a főszentély és az oltár. A felvétel 1896 körül készült.
+  date: c. 1896
+  creator: Klösz György
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=82546
+  download_url: https://fortepan.download/file/fortepan-eu/1600/fortepan_82546.jpg
+  license: CC BY-SA 3.0
+  attribution: "Fortepan / Budapest Főváros Levéltára. Levéltári jelzet: HU.BFL.XV.19.d.1.08.021"
+  caption: Главный неф и алтарь церкви Матьяша, около 1896
+  alt: Расписные колонны и своды нефа, в глубине алтарь и витражи
+- file: images/sisi-1867.jpg
+  section: sisi
+  subject: Empress Elisabeth of Austria on the day of her coronation as Queen of Hungary
+  date: "1867"
+  creator: Emil Rabending
+  archive: Wikimedia Commons
+  source_url: https://commons.wikimedia.org/wiki/File:Erzsebet_kiralyne_photo_1867.jpg
+  download_url: https://upload.wikimedia.org/wikipedia/commons/f/fd/Erzsebet_kiralyne_photo_1867.jpg
+  license: Public domain
+  attribution: Emil Rabending / Wikimedia Commons
+  caption: Елизавета в день коронации венгерской королевой, 1867. Фото Эмиля Рабендинга
+  alt: Фотопортрет молодой женщины с диадемой и жемчужным ожерельем, в светлом платье с кружевами
+- file: images/sisi-winterhalter.jpg
+  section: sisi
+  subject: Empress Elisabeth, painting by Franz Xaver Winterhalter, Belvedere, Vienna
+  date: c. 1865-1873
+  creator: Franz Xaver Winterhalter
+  archive: Wikimedia Commons
+  source_url: https://commons.wikimedia.org/wiki/File:Franz_Xaver_Winterhalter_(1805_Menzenschwand_%E2%80%93_1873_Frankfurt_am_Main)_-_Kaiserin_Elisabeth_-_5631_-_Belvedere.jpg
+  download_url: https://upload.wikimedia.org/wikipedia/commons/9/97/Franz_Xaver_Winterhalter_%281805_Menzenschwand_%E2%80%93_1873_Frankfurt_am_Main%29_-_Kaiserin_Elisabeth_-_5631_-_Belvedere.jpg
+  license: Public domain
+  attribution: Franz Xaver Winterhalter / Wikimedia Commons
+  caption: Императрица Елизавета. Портрет работы Франца Ксавера Винтерхальтера, около 1865-1873
+  alt: Женщина в пышном белом бальном платье стоит у колонны на фоне неба
+- file: images/sisi-coronation-painting.jpg
+  section: sisi
+  subject: "a Királyi Palota fogadóterme. A falon Eduard von Engerth festménye: Ferenc József királlyá koronázása (1872). A felvétel 1895-1899 között készült."
+  date: 1895-1899
+  creator: Klösz György
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=83519
+  download_url: https://fortepan.download/file/fortepan-eu/1600/fortepan_83519.jpg
+  license: CC BY-SA 3.0
+  attribution: "Fortepan / Budapest Főváros Levéltára. Levéltári jelzet: HU.BFL.XV.19.d.1.13.003"
+  caption: Приёмный зал Королевского дворца с картиной Эдуарда фон Энгерта «Коронация Франца Иосифа» (1872), 1895-1899
+  alt: Большая картина на стене зала, под ней ряд кресел, сверху люстра
+- file: images/fishermans-bastion-1906.jpg
+  section: fishermans-bastion
+  subject: és a Schulek lépcső a Hunyadi János (Albrecht) útról nézve. Jobbra Hunyadi János szobra, háttérben a Mátyás-templom.
+  date: "1906"
+  creator: Klösz György
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=82646
+  download_url: https://fortepan.download/file/fortepan-eu/1600/fortepan_82646.jpg
+  license: CC BY-SA 3.0
+  attribution: "Fortepan / Budapest Főváros Levéltára. Levéltári jelzet: HU.BFL.XV.19.d.1.08.121"
+  caption: Рыбацкий бастион и лестница Шулека, справа памятник Яношу Хуньяди, 1906
+  alt: Белые башни и аркады бастиона, у лестницы леса, справа статуя на постаменте
+- file: images/fishermans-bastion-stairs.jpg
+  section: fishermans-bastion
+  subject: Schulek lépcső, balra fent az egykori jezsuita kollégium, ma a Hilton szálló van a helyén. A felvétel 1906 után készült.
+  date: after 1906
+  creator: Klösz György
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=82650
+  download_url: https://fortepan.download/file/fortepan-eu/1600/fortepan_82650.jpg
+  license: CC BY-SA 3.0
+  attribution: "Fortepan / Budapest Főváros Levéltára. Levéltári jelzet: HU.BFL.XV.19.d.1.08.125"
+  caption: Лестница Шулека, наверху слева бывший иезуитский коллегиум, после 1906
+  alt: Широкая лестница поднимается к башням бастиона, внизу сад
+- file: images/saint-stephen-1938.jpg
+  section: saint-stephen
+  subject: Szentháromság tér, Szent István szobra (Stróbl Alajos, 1906.), háttérben a Halászbástya. A felvétel Szent Jobb körmenet alkalmával készült.
+  date: "1938"
+  creator: Inkey Tibor
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=303644
+  download_url: https://fortepan.download/file/fortepan-eu/1600/fortepan_303644.jpg
+  license: CC BY-SA 3.0
+  attribution: Fortepan / Inkey Tibor
+  caption: Памятник Иштвану Святому во время шествия со Святой Десницей, 1938
+  alt: Конная статуя перед башней бастиона, на площади строй людей
+- file: images/saint-stephen-chronicle.jpg
+  section: saint-stephen
+  subject: King Saint Stephen on the throne, Illuminated Chronicle, page 40
+  date: c. 1360
+  creator: Márk Kálti
+  archive: Wikimedia Commons
+  source_url: https://commons.wikimedia.org/wiki/File:Saint_Stephen_on_his_throne.jpg
+  download_url: https://upload.wikimedia.org/wikipedia/commons/a/a4/Saint_Stephen_on_his_throne.jpg
+  license: Public domain
+  attribution: Márk Kálti / Wikimedia Commons
+  caption: Иштван Святой на троне. Миниатюра «Иллюстрированной хроники», около 1360
+  alt: "Миниатюра в буквице: король с нимбом и короной сидит на троне с державой и скипетром"
+- file: images/batthyany-ter-1930.jpg
+  section: batthyany-ter
+  subject: Batthyány tér, Szent Anna-templom, Fő utca.
+  date: "1930"
+  creator: Somlai Tibor
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=24124
+  download_url: https://fortepan.download/file/fortepan-eu/1600/fortepan_24124.jpg
+  license: CC BY-SA 3.0
+  attribution: Fortepan / Somlai Tibor
+  caption: Церковь Святой Анны на площади Баттьяни, 1930
+  alt: Барочный фасад с двумя башнями, справа начало улицы
+- file: images/batthyany-barabas.jpg
+  section: batthyany-ter
+  subject: Count Lajos Batthyány, painting by Miklós Barabás
+  date: 1840s
+  creator: Miklós Barabás
+  archive: Wikimedia Commons
+  source_url: https://commons.wikimedia.org/wiki/File:Barabas-batthyany.jpg
+  download_url: https://upload.wikimedia.org/wikipedia/commons/4/43/Barabas-batthyany.jpg
+  license: Public domain
+  attribution: Miklós Barabás / Wikimedia Commons
+  caption: Лайош Баттьяни. Портрет работы Миклоша Барабаша, 1840-е
+  alt: Портрет мужчины с бородой в тёмном венгерском костюме с меховой накидкой и саблей
+- file: images/parliament-c1896.jpg
+  section: parliament
+  subject: Országház a Bem (Margit) rakpartról nézve. A felvétel 1896 körül készült.
+  date: c. 1896
+  creator: Klösz György
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=82634
+  download_url: https://fortepan.download/file/fortepan-eu/1600/fortepan_82634.jpg
+  license: CC BY-SA 3.0
+  attribution: "Fortepan / Budapest Főváros Levéltára. Levéltári jelzet: HU.BFL.XV.19.d.1.08.109"
+  caption: Парламент с будайской набережной, около 1896
+  alt: Длинное неоготическое здание с куполом на противоположном берегу Дуная
+- file: images/parliament-c1900.jpg
+  section: parliament
+  subject: Országház a Bem (Margit) rakpartról nézve. A előtérben az Esztergom lapátkerekes gőzhajó. A felvétel 1900 körül készült.
+  date: c. 1900
+  creator: Klösz György
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=82631
+  download_url: https://fortepan.download/file/fortepan-eu/1600/fortepan_82631.jpg
+  license: CC BY-SA 3.0
+  attribution: "Fortepan / Budapest Főváros Levéltára. Levéltári jelzet: HU.BFL.XV.19.d.1.08.106"
+  caption: Парламент и колёсный пароход Esztergom, около 1900
+  alt: Здание парламента за рекой, на переднем плане пароход у причала
