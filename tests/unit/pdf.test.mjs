@@ -4,9 +4,22 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync, cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { build, fixtures, root } from '../lib/hugo.mjs';
 
 const script = (name, dir) => spawnSync('node', [join(root, 'scripts', name), dir], { encoding: 'utf8' });
+
+// pageTexts returns the text of every page of a PDF
+const pageTexts = async (path) => {
+  const task = getDocument({ data: new Uint8Array(readFileSync(path)), verbosity: 0 });
+  const doc = await task.promise;
+  const texts = [];
+  for (let i = 1; i <= doc.numPages; i++) {
+    texts.push((await (await doc.getPage(i)).getTextContent()).items.map((t) => t.str).join(''));
+  }
+  await task.destroy();
+  return texts;
+};
 
 describe('generated fixture PDFs', () => {
   let site;
@@ -36,58 +49,111 @@ describe('generated fixture PDFs', () => {
     assert.match(res.stdout, /beta: ok/);
   });
 
-  test('validation finds a title that wraps on the cover', (t) => {
-    const copy = mkdtempSync(join(tmpdir(), 'pdf-wrap-'));
+  test('Cyrillic and Hungarian text is extractable', async () => {
+    const text = (await pageTexts(join(site.dest, 'guides', 'alpha', 'alpha.pdf'))).join(' ');
+    assert.match(text, /Первая остановка/);
+    assert.match(text, /Első megálló/);
+  });
+
+  // variant copies the generated site, applies change to the copy and returns the copy dir
+  const variant = (t, change) => {
+    const copy = mkdtempSync(join(tmpdir(), 'pdf-variant-'));
     t.after(() => rmSync(copy, { recursive: true, force: true }));
     cpSync(site.dest, copy, { recursive: true });
+    change(copy);
+    return copy;
+  };
+  // regenerate rewrites alpha's print page with edit and builds the PDFs again
+  const regenerate = (copy, edit) => {
     const path = join(copy, 'guides', 'alpha', 'print.html');
-    writeFileSync(path, readFileSync(path, 'utf8').replace('</head>', '<style>.cover-title { width: min-content; }</style></head>'));
+    writeFileSync(path, edit(readFileSync(path, 'utf8')));
     const gen = script('generate-pdfs.mjs', copy);
     assert.equal(gen.status, 0, gen.stderr);
+  };
+  // the injected style comes after print.css, so it wins over the rules it replaces
+  const style = (css) => (html) => html.replace('</head>', `<style>${css}</style></head>`);
+
+  test('validation accepts a cover title that wraps onto several lines', async (t) => {
+    const copy = variant(t, (copy) => regenerate(copy, style('.cover-title { width: min-content; }')));
+    const cover = await getDocument({ data: new Uint8Array(readFileSync(join(copy, 'guides', 'alpha', 'alpha.pdf'))), verbosity: 0 })
+      .promise.then((doc) => doc.getPage(1)).then((page) => page.getTextContent());
+    assert.ok(cover.items.filter((i) => i.hasEOL).length > 1, 'cover title wraps');
     const res = script('validate-pdfs.mjs', copy);
     assert.equal(res.status, 0, res.stderr);
     assert.match(res.stdout, /alpha: ok/);
   });
 
   describe('validation failures', () => {
-    let copy;
-    before(() => {
-      copy = mkdtempSync(join(tmpdir(), 'pdf-broken-'));
-      cpSync(site.dest, copy, { recursive: true });
-    });
-    after(() => rmSync(copy, { recursive: true, force: true }));
+    const cases = [
+      {
+        name: 'fallback font',
+        change: (copy) => regenerate(copy, style('.guide-body p { font-family: serif; }')),
+        want: /alpha: .*\n {2}unexpected fonts: [A-Z]{6}\+\w+/,
+      },
+      {
+        name: 'cover title wraps without its spaces in the outline',
+        change: (copy) => regenerate(copy, style('.cover-title { width: min-content; white-space: normal; }')),
+        want: /outline starts with "Альфа -тестоваяпрогулка", want the title "Альфа - тестовая прогулка"/,
+      },
+      {
+        name: 'page number footer on the cover',
+        change: (copy) => regenerate(copy, style('@page :first { @bottom-center { content: counter(page) " / " counter(pages); } }')),
+        want: /page 1 \(cover\) has a page number footer/,
+      },
+      {
+        name: 'page 2 without header and footer',
+        change: (copy) => regenerate(copy, style('@page { @top-center { content: none; } @bottom-center { content: none; } }')),
+        want: /page 2 has no title header\n {2}page 2 has no "2 \/ \d+" footer/,
+      },
+      {
+        name: 'TOC without links',
+        change: (copy) => regenerate(copy, (html) => html.replaceAll('href=#', 'data-href=#')),
+        want: /page 2 \(TOC\) has no internal links/,
+      },
+      {
+        name: 'no external links',
+        change: (copy) => regenerate(copy, (html) => html.replace(/href=("?)https?:/g, 'data-href=$1https:')),
+        want: /no external link annotations/,
+      },
+      {
+        name: 'truncated file',
+        change: (copy) => {
+          const path = join(copy, 'guides', 'alpha', 'alpha.pdf');
+          writeFileSync(path, readFileSync(path).subarray(0, 2000));
+        },
+        want: /alpha: .*alpha\.pdf\n {2}read pdf: /,
+      },
+      {
+        name: 'not a PDF',
+        change: (copy) => writeFileSync(join(copy, 'guides', 'alpha', 'alpha.pdf'), '<html>'),
+        want: /alpha: .*alpha\.pdf\n {2}file does not start with %PDF/,
+      },
+      {
+        name: 'wrong page size',
+        // the A4 beta PDF in place of the A5 alpha PDF
+        change: (copy) => copyFileSync(join(copy, 'guides', 'beta', 'beta.pdf'), join(copy, 'guides', 'alpha', 'alpha.pdf')),
+        want: /page size 594\.96 x 841\.92 pt on page 1, want A5/,
+      },
+      {
+        name: 'unknown format',
+        change: (copy) => {
+          const path = join(copy, 'build-manifest.json');
+          writeFileSync(path, readFileSync(path, 'utf8').replace('"A5"', '"Letter"'));
+        },
+        want: /alpha: .*\n {2}unknown format Letter/,
+      },
+    ];
+    for (const c of cases) {
+      test(c.name, (t) => {
+        const res = script('validate-pdfs.mjs', variant(t, c.change));
+        assert.equal(res.status, 1, res.stdout);
+        assert.match(res.stderr, c.want);
+        assert.doesNotMatch(res.stderr, /beta:/);
+      });
+    }
 
-    test('fallback font', () => {
-      const path = join(copy, 'guides', 'alpha', 'print.html');
-      writeFileSync(path, readFileSync(path, 'utf8').replace('</head>', '<style>.guide-body p { font-family: serif; }</style></head>'));
-      const gen = script('generate-pdfs.mjs', copy);
-      assert.equal(gen.status, 0, gen.stderr);
-      const res = script('validate-pdfs.mjs', copy);
-      assert.equal(res.status, 1);
-      assert.match(res.stderr, /alpha: .*\n {2}unexpected fonts: [A-Z]{6}\+\w+/);
-      assert.doesNotMatch(res.stderr, /beta:/);
-    });
-
-    test('truncated file', () => {
-      const path = join(copy, 'guides', 'alpha', 'alpha.pdf');
-      writeFileSync(path, readFileSync(path).subarray(0, 2000));
-      const res = script('validate-pdfs.mjs', copy);
-      assert.equal(res.status, 1);
-      assert.match(res.stderr, /alpha: .*alpha\.pdf\n {2}read pdf: /);
-    });
-
-    test('wrong page size', () => {
-      // the A4 beta PDF in place of the A5 alpha PDF
-      copyFileSync(join(copy, 'guides', 'beta', 'beta.pdf'), join(copy, 'guides', 'alpha', 'alpha.pdf'));
-      const res = script('validate-pdfs.mjs', copy);
-      assert.equal(res.status, 1);
-      assert.match(res.stderr, /page size 594\.96 x 841\.92 pt on page 1, want A5/);
-      assert.doesNotMatch(res.stderr, /beta:/);
-    });
-
-    test('missing file', () => {
-      rmSync(join(copy, 'guides', 'beta', 'beta.pdf'));
-      const res = script('validate-pdfs.mjs', copy);
+    test('missing file', (t) => {
+      const res = script('validate-pdfs.mjs', variant(t, (copy) => rmSync(join(copy, 'guides', 'beta', 'beta.pdf'))));
       assert.equal(res.status, 1);
       assert.match(res.stderr, /beta: .*\n {2}read pdf: ENOENT/);
     });

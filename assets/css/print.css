@@ -36,6 +36,8 @@ body { orphans: 2; widows: 2; }
 p { margin: 0 0 0.7em; }
 
 h1, h2, h3, h4, .stop-subtitle { break-after: avoid; }
+/* Chromium drops the space at a line wrap from the PDF outline title unless that space is painted at the line end */
+h1, h2, h3, h4 { white-space: break-spaces; }
 h2, h3 { break-inside: avoid; }
 
 /* each stop and each timeline section starts on a new page */

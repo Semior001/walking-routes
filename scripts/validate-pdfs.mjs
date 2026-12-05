@@ -75,6 +75,9 @@ async function validate(path, guide) {
 
   const outline = await doc.getOutline();
   if (!outline?.length) problems.push('outline is empty');
+  // the cover title is the top outline entry; a title that wraps on the cover must keep its spaces there
+  const top = outline?.[0]?.title.replace(/\s+/g, ' ').trim();
+  if (top && top !== guide.title) problems.push(`outline starts with "${top}", want the title "${guide.title}"`);
   if (!external) problems.push('no external link annotations');
 
   // embedded subsets are named like ABCDEF+Literata-Italic
