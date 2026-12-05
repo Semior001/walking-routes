@@ -155,6 +155,20 @@ test('a guide without images builds without image_exempt', (t) => {
   assert.equal(res.status, 0, res.stderr);
 });
 
+test('print running title keeps a title with ":", quotes and "<" as a CSS string', (t) => {
+  const res = buildVariant(t, (g) => {
+    const path = join(g, 'index.md');
+    writeFileSync(path, readFileSync(path, 'utf8').replace(/^title: .*$/m, `title: 'Город: "холм" <\\ b'`));
+    const images = join(g, 'images.yaml');
+    writeFileSync(images, readFileSync(images, 'utf8').replace('All rights reserved', 'CC0'));
+  });
+  assert.equal(res.status, 0, res.stderr);
+  const html = readFileSync(join(res.dest, 'guides', 'g', 'print.html'), 'utf8');
+  const style = elements(html, 'style').map((e) => e.childNodes.map((n) => n.value).join('')).find((s) => s.includes('@page'));
+  assert.ok(style, 'print.html has the @page style');
+  assert.ok(style.includes('content: "Город: \\"холм\\" \\3c \\\\ b"'), style);
+});
+
 test('guide archetype creates a complete bundle', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'hugo-new-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));

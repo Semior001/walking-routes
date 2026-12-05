@@ -4,7 +4,9 @@
 <html lang="{{ site.Language.Locale }}">
 <head>
 {{- /* Chromium has no string-set, so the page size and the running title are emitted per guide. It comes before print.css: Chromium resolves margin boxes by source order, and @page :first there must win. */}}
-<style>@page { size: {{ $format }}; @top-center { content: "{{ .Title }}"; } }</style>
+{{- /* html/template treats a value inside a CSS string as a possible URL and replaces a title with ":" by #ZgotmplZ, so the whole rule is built here, with the title escaped as a CSS string, and marked safe. "<" becomes a hex escape so the title cannot close the style element. */}}
+{{- $title := .Title | replaceRE `(["\\])` `\$1` | replaceRE `<` `\3c ` }}
+<style>{{ printf `@page { size: %s; @top-center { content: "%s"; } }` $format $title | safeCSS }}</style>
 {{ partial "head.html" (dict "page" . "css" "css/print.css") }}
 </head>
 <body>
