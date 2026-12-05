@@ -55,8 +55,8 @@ describe('generated fixture PDFs', () => {
     assert.match(text, /Első megálló/);
   });
 
-  // variant copies the generated site, applies change to the copy and returns the copy dir
-  const variant = (t, change) => {
+  // siteCopy copies the generated site, applies change to the copy and returns the copy dir
+  const siteCopy = (t, change) => {
     const copy = mkdtempSync(join(tmpdir(), 'pdf-variant-'));
     t.after(() => rmSync(copy, { recursive: true, force: true }));
     cpSync(site.dest, copy, { recursive: true });
@@ -74,7 +74,7 @@ describe('generated fixture PDFs', () => {
   const style = (css) => (html) => html.replace('</head>', `<style>${css}</style></head>`);
 
   test('validation accepts a cover title that wraps onto several lines', async (t) => {
-    const copy = variant(t, (copy) => regenerate(copy, style('.cover-title { width: min-content; }')));
+    const copy = siteCopy(t, (copy) => regenerate(copy, style('.cover-title { width: min-content; }')));
     const cover = await getDocument({ data: new Uint8Array(readFileSync(join(copy, 'guides', 'alpha', 'alpha.pdf'))), verbosity: 0 })
       .promise.then((doc) => doc.getPage(1)).then((page) => page.getTextContent());
     assert.ok(cover.items.filter((i) => i.hasEOL).length > 1, 'cover title wraps');
@@ -145,7 +145,7 @@ describe('generated fixture PDFs', () => {
     ];
     for (const c of cases) {
       test(c.name, (t) => {
-        const res = script('validate-pdfs.mjs', variant(t, c.change));
+        const res = script('validate-pdfs.mjs', siteCopy(t, c.change));
         assert.equal(res.status, 1, res.stdout);
         assert.match(res.stderr, c.want);
         assert.doesNotMatch(res.stderr, /beta:/);
@@ -153,7 +153,7 @@ describe('generated fixture PDFs', () => {
     }
 
     test('missing file', (t) => {
-      const res = script('validate-pdfs.mjs', variant(t, (copy) => rmSync(join(copy, 'guides', 'beta', 'beta.pdf'))));
+      const res = script('validate-pdfs.mjs', siteCopy(t, (copy) => rmSync(join(copy, 'guides', 'beta', 'beta.pdf'))));
       assert.equal(res.status, 1);
       assert.match(res.stderr, /beta: .*\n {2}read pdf: ENOENT/);
     });

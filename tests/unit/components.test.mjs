@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { build } from '../lib/hugo.mjs';
+import { attrs, elements } from '../lib/html.mjs';
 
 describe('components in the fixture site', () => {
   let site, web, print;
@@ -15,38 +16,47 @@ describe('components in the fixture site', () => {
   });
   after(() => rmSync(site.dest, { recursive: true, force: true }));
 
-  const imgs = (html) => html.match(/<img [^>]*>/g) ?? [];
+  const imgs = (html) => elements(html, 'img').map(attrs);
 
   test('web images have srcset, size attributes and lazy loading', () => {
     const all = imgs(web);
     assert.equal(all.length, 6);
     for (const img of all) {
-      assert.match(img, / srcset="[^"]+"/);
-      assert.match(img, / width="\d+" height="\d+"/);
-      assert.match(img, / loading="lazy"/);
+      assert.ok(img.srcset, 'srcset');
+      assert.match(img.width, /^\d+$/);
+      assert.match(img.height, /^\d+$/);
+      assert.equal(img.loading, 'lazy');
     }
-    const wide = all.find((i) => i.includes('Синий прямоугольник'));
-    assert.match(wide, / srcset="[^"]* 480w, [^"]* 800w, [^"]* 1200w, [^"]* 1600w"/);
-    assert.match(wide, / width="1600" height="800"/);
-    const small = all.find((i) => i.includes('Красный прямоугольник'));
-    assert.match(small, / srcset="[^", ]+ 8w"/, 'no upscaled candidates');
+    const wide = all.find((i) => i.alt === 'Синий прямоугольник');
+    assert.match(wide.srcset, /^\S+ 480w, \S+ 800w, \S+ 1200w, \S+ 1600w$/);
+    assert.deepEqual([wide.width, wide.height], ['1600', '800']);
+    const small = all.find((i) => i.alt === 'Красный прямоугольник');
+    assert.match(small.srcset, /^\S+ 8w$/, 'no upscaled candidates');
   });
 
   test('print images have a single src capped at 1600px', () => {
     const all = imgs(print);
     assert.equal(all.length, 6);
     for (const img of all) {
-      assert.doesNotMatch(img, /srcset|loading=/);
-      assert.match(img, / src="\/guides\/alpha\/images\/[^"]+"/);
+      assert.equal(img.srcset, undefined);
+      assert.equal(img.loading, undefined);
+      assert.match(img.src, /^\/guides\/alpha\/images\/./);
     }
-    assert.match(all.find((i) => i.includes('Синий прямоугольник')), / width="1600" height="800"/);
-    assert.match(all.find((i) => i.includes('Красный прямоугольник')), / width="8" height="6"/);
+    const wide = all.find((i) => i.alt === 'Синий прямоугольник');
+    assert.deepEqual([wide.width, wide.height], ['1600', '800']);
+    const small = all.find((i) => i.alt === 'Красный прямоугольник');
+    assert.deepEqual([small.width, small.height], ['8', '6']);
   });
 
   test('figures carry the image aspect ratio for CSS sizing', () => {
     for (const html of [web, print]) {
-      assert.match(html, /<figure class="figure" style="--ar: 2\.0000">\s*<img [^>]*alt="Синий прямоугольник"/);
-      assert.match(html, /<figure class="figure" style="--ar: 1\.3333">\s*<img [^>]*alt="Красный прямоугольник"/);
+      // each figure as its class, its style and the tag and alt of its first element child
+      const figures = elements(html, 'figure').map((f) => {
+        const first = f.childNodes.find((c) => c.tagName);
+        return [attrs(f).class, attrs(f).style, first.tagName, attrs(first).alt].join(' | ');
+      });
+      assert.ok(figures.includes('figure | --ar: 2.0000 | img | Синий прямоугольник'), figures.join('\n'));
+      assert.ok(figures.includes('figure | --ar: 1.3333 | img | Красный прямоугольник'), figures.join('\n'));
     }
   });
 

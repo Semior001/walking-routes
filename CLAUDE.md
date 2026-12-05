@@ -18,7 +18,7 @@ Hugo site plus Node scripts that render one PDF per guide. No Go code. See `READ
 - Guides are discovered from `public/build-manifest.json` (`layouts/home.manifest.json`). Scripts and tests never hardcode a guide slug, except tests for the fixture site and the Budapest content test.
 - `images.yaml` is the only source of captions, alt text and attribution. Every image file must be listed, and only allowed licenses pass.
 - Originals are never published: `content/guides/_index.md` sets `publishResources: false`; templates publish resized copies only.
-- Hugo `--minify` drops attribute quotes. Tests parse HTML (parse5 or the DOM), not regex.
+- Hugo `--minify` drops attribute quotes. Tests read elements and attributes by parsing HTML (parse5 via `tests/lib/html.mjs`, or the DOM), not regex. Exception: unit tests on the non-minified fixture build may match a markup snippet as text when the exact output is what they check.
 - Every new behavior or fixed bug gets a test. Run `make build && make check` before calling work done.
 - The Playwright `site` project exists only when `public/build-manifest.json` exists. Without a build, `npx playwright test` runs only the `fixture` project.
 - Print and layout regressions are tested with computed-style and geometry checks in Chromium print emulation, not pixel diffs. After a CSS change, `make review-pdf` is the visual check.
