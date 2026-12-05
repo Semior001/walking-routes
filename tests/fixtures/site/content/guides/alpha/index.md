@@ -5,15 +5,16 @@ description: "Тестовый путеводитель с форматом по
 city: Альфа
 country: Тестовая страна
 route:
-  distance_km: 2.5
   duration: "1-2 часа"
 stops:
   - id: first
     name_local: "Első megálló"
     dates: "1900"
+    coords: [47.4870, 19.0583]
   - id: second
     name_local: "Második megálló"
     dates: "1950"
+    coords: [47.4900, 19.0500]
 image_exempt: [second]
 ---
 

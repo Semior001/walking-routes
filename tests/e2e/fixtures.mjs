@@ -84,3 +84,32 @@ export const expectPageRule = async (page, format, title) => {
   expect(rules.map((r) => r.size)).toContain(format.toLowerCase());
   expect(rules.some((r) => r.css.includes(`"${title}"`))).toBe(true);
 };
+
+// pageBox returns the page area of a paper format in CSS px: the paper size less the margins of the @page rule
+// in print.css, 14 mm at the sides, 16 mm at the top and 18 mm at the bottom
+export const pageBox = (format) => {
+  const mm = 96 / 25.4;
+  const [width, height] = { A4: [210, 297], A5: [148, 210] }[format];
+  return { width: (width - 28) * mm, height: (height - 34) * mm };
+};
+
+// expectRouteAfterTOC checks that the print route page follows the TOC, which ends with a page break
+export const expectRouteAfterTOC = async (page) => {
+  const prev = await page.locator('.print-route').evaluate((s) => {
+    const el = s.previousElementSibling;
+    return [el.className, getComputedStyle(el).breakAfter];
+  });
+  expect(prev).toEqual(['print-toc', 'page']);
+};
+
+// expectMapFits checks that the route map is not split and that the route page title and map together fit box
+export const expectMapFits = async (map, box) => {
+  await expect(map).toHaveCSS('break-inside', 'avoid');
+  const { width, bottom } = await map.evaluate((f) => {
+    const r = f.getBoundingClientRect();
+    return { width: r.width, bottom: r.bottom - f.closest('.print-route').getBoundingClientRect().top };
+  });
+  expect(width).toBeGreaterThan(0);
+  expect(width).toBeLessThanOrEqual(box.width);
+  expect(bottom).toBeLessThanOrEqual(box.height);
+};

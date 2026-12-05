@@ -6,6 +6,11 @@
   --accent: #7b1e2c;
   --accent-soft: #f3e6e2;
   --rule: #e2d6c3;
+  --map-land: #f4efe4;
+  --map-park: #dfe6c8;
+  --map-river: #b9d3e0;
+  --map-street: #e3d9c6;
+  --map-major: #d6c8ae;
   --font-body: "Literata", Georgia, serif;
   --font-display: "Playfair Display", "Literata", Georgia, serif;
   --measure: 34em;
@@ -112,3 +117,34 @@ img { max-width: 100%; height: auto; }
 .sources { font-size: 0.9em; }
 .sources ul { padding-left: 1.2em; }
 .source-url { color: var(--muted); font-size: 0.9em; }
+
+/* route list, shown on the web and on the print route page */
+.route-list { padding-left: 1.6em; }
+.route-list li { margin: 0.35em 0; }
+.route-list li::marker { color: var(--accent); font-weight: 700; }
+.route-local { display: block; color: var(--muted); font-size: 0.85em; font-style: italic; }
+.route-leg { display: block; color: var(--muted); font-size: 0.85em; }
+.route-arrow { width: 1em; height: 0.7em; margin-right: 0.3em; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.route-totals { color: var(--muted); }
+
+/* route map: stroke widths and font sizes are in viewBox units, so the map scales as one picture */
+.route-map { margin: 1.5em 0; }
+.route-map-svg { display: block; width: 100%; height: auto; background: var(--map-land); border: 1px solid var(--rule); }
+.route-map-svg path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.route-map-svg .map-park { fill: var(--map-park); stroke: none; }
+.route-map-svg .map-river { stroke: var(--map-river); stroke-width: 34; }
+.route-map-svg .map-street { stroke: var(--map-street); stroke-width: 1.5; }
+.route-map-svg .map-major { stroke: var(--map-major); stroke-width: 3.5; }
+.route-map-svg .map-walk { stroke: var(--accent); stroke-width: 5; }
+.route-map-svg .map-transit { stroke: var(--accent); stroke-width: 4; stroke-dasharray: 12 9; }
+.route-map-svg .map-marker rect { fill: var(--accent); stroke: var(--paper); stroke-width: 3; }
+.route-map-svg .map-marker text {
+  fill: var(--paper);
+  font-family: var(--font-body);
+  font-size: 20px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.map-attribution { margin-top: 0.4em; font-size: 0.75em; color: var(--muted); text-align: right; }
+.map-attribution a { color: inherit; }

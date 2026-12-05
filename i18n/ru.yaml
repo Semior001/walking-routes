@@ -23,3 +23,5 @@ mode_tram: трамвай
 mode_metro: метро
 mode_bus: автобус
 mode_funicular: фуникулёр
+mapLabel: Карта маршрута
+mapAttribution: © участники OpenStreetMap

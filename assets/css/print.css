@@ -61,6 +61,11 @@ h2, h3 { break-inside: avoid; }
 .toc-list a { color: var(--ink); text-decoration: none; }
 .toc-extra { margin-top: 0.8em; font-style: italic; }
 
+/* route page: map and segment list after the TOC, which ends its page; the map is not split */
+.print-route .route-title { margin-top: 0; }
+.route-map { break-inside: avoid; }
+.route-list li { break-inside: avoid; }
+
 /* figures, asides and timeline items stay whole; the width cap from --ar keeps an image below the page height */
 .figure, .aside, .timeline li { break-inside: avoid; }
 .figure { max-width: calc(55vh * var(--ar, 1)); }

@@ -1,4 +1,4 @@
-{{- /* Print layout for the PDF: cover, TOC, body and image credits, no site navigation. */ -}}
+{{- /* Print layout for the PDF: cover, TOC, route with map, body and image credits, no site navigation. */ -}}
 {{- $format := partial "guide/pdf-format.html" . -}}
 <!doctype html>
 <html lang="{{ site.Language.Locale }}">
@@ -15,6 +15,11 @@
 <section class="print-toc" aria-labelledby="toc-title">
 <h2 class="toc-title" id="toc-title">{{ T "toc" }}</h2>
 {{ partial "guide/toc.html" . }}
+</section>
+<section class="print-route" aria-labelledby="route-title">
+<h2 class="route-title" id="route-title">{{ T "route" }}</h2>
+{{ partial "guide/map.html" . }}
+{{ partial "guide/route.html" . }}
 </section>
 <div class="guide-body">
 {{ .Content }}

@@ -2,10 +2,6 @@
 Totals need the walk meters, so they show only when the guide has map.json. */ -}}
 {{- $p := . -}}
 {{- $last := sub (len $p.Params.stops) 1 -}}
-{{- $meters := 0 -}}
-{{- $plain := 0 -}}
-{{- $overrides := 0 -}}
-{{- $transit := 0 -}}
 <ol class="route-list">
 {{- range $i, $s := $p.Params.stops }}
   {{- $h := index $p.Fragments.HeadingsMap $s.id }}
@@ -13,16 +9,17 @@ Totals need the walk meters, so they show only when the guide has map.json. */ -
     {{- with (partial "guide/stop.html" (dict "page" $p "id" $s.id)).subtitle }} <span class="route-local">{{ . }}</span>{{ end }}
     {{- if lt $i $last }}
       {{- $leg := partial "guide/leg.html" (dict "page" $p "i" $i) }}
-      {{- $meters = add $meters $leg.meters }}
-      {{- if $leg.override }}{{ $overrides = add $overrides $leg.minutes }}{{ else if eq $leg.mode "walk" }}{{ $plain = add $plain $leg.meters }}{{ end }}
-      {{- if not (in (slice "walk" "none") $leg.mode) }}{{ $transit = add $transit $leg.minutes }}{{ end }}
-      {{- with $leg.text }} <span class="route-leg">→ {{ . }}</span>{{ end }}
+      {{- /* the arrow is drawn: the font subsets have no U+2192, and print allows only the bundled fonts */}}
+      {{- with $leg.text }} <span class="route-leg"><svg class="route-arrow" viewBox="0 0 14 10" aria-hidden="true"><path d="M1 5h11M8 1l4 4-4 4"/></svg>{{ . }}</span>{{ end }}
     {{- end }}</li>
 {{- end }}
 </ol>
 {{- if $p.Resources.Get "map.json" }}
-  {{- $walk := add (int (math.Ceil (div (float $plain) 75))) $overrides }}
-  {{- $totals := slice (T "routeWalkTotal" (dict "km" (replace (printf "%.1f" (div (float $meters) 1000)) "." ",") "minutes" $walk)) }}
-  {{- if $transit }}{{ $totals = $totals | append (T "routeTransitTotal" (dict "n" $transit)) }}{{ end }}
-<p class="route-totals">{{ delimit $totals "; " }}</p>
+  {{- $t := partial "guide/totals.html" $p }}
+  {{- $totals := slice }}
+  {{- if or $t.meters $t.walk }}{{ $totals = $totals | append (T "routeWalkTotal" (dict "km" $t.km "minutes" $t.walk)) }}{{ end }}
+  {{- if $t.transit }}{{ $totals = $totals | append (T "routeTransitTotal" (dict "n" $t.transit)) }}{{ end }}
+  {{- with $totals }}
+<p class="route-totals">{{ delimit . "; " }}</p>
+  {{- end }}
 {{- end }}
