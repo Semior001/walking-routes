@@ -2,8 +2,7 @@ name: build
 
 on:
   push:
-    branches: [main]
-  pull_request:
+    branches: ['**']
   workflow_dispatch:
 
 jobs:
@@ -49,7 +48,9 @@ jobs:
       - run: task publish
 
       # Everything outside the published entries is git-ignored build output, so the diff is the site.
-      # PDFs and resized images are byte-identical across builds, so an unchanged site commits nothing.
+      # The build is reproducible, so if this publish commit starts a run, that run commits nothing.
+      # The lease on the commit that started the run rejects the push when the branch moved, so the run
+      # for the newer push publishes, and when it was deleted, so a merged branch does not come back.
       - name: Commit the published site
         if: github.event_name == 'push'
         run: |
@@ -59,5 +60,14 @@ jobs:
             exit 0
           fi
           git -c user.name="gitea-actions" -c user.email="gitea-actions@noreply.gitea.semior.dev" \
-            commit -m "chore: publish site [skip ci]"
-          git push
+            commit -m "chore: publish site"
+          if out=$(git push --force-with-lease="${GITHUB_REF}:${GITHUB_SHA}" origin "HEAD:${GITHUB_REF}" 2>&1); then
+            echo "$out"
+            exit 0
+          fi
+          echo "$out"
+          if echo "$out" | grep -qE '\[rejected\].*\((fetch first|non-fast-forward|stale info)\)'; then
+            echo "branch moved or was deleted during the run, not publishing"
+            exit 0
+          fi
+          exit 1
