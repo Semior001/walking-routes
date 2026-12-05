@@ -2,8 +2,8 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { parse } from 'yaml';
 import { root } from '../lib/hugo.mjs';
+import { guideBundle, sharedGuideChecks } from '../lib/guide-content.mjs';
 
 const read = (...p) => readFileSync(join(root, ...p), 'utf8');
 const norm = (s) => s.replace(/\s+/g, ' ').trim();
@@ -37,22 +37,13 @@ function manuscript() {
 // a corrected paragraph is quoted verbatim in a fenced corrected block of factcheck.md
 const correctedBlocks = (md) => [...md.matchAll(/^```corrected\n([\s\S]*?)\n```$/gm)].map(([, p]) => norm(p));
 
-function bundle() {
-  const src = read('content', 'guides', 'castle-hill', 'index.md');
-  const [, fm, body] = src.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
-  const headings = [...body.matchAll(/^## (.+?) \{#([a-z0-9-]+)\}$/gm)].map(([, title, id]) => ({ title, id }));
-  return { fm: parse(fm), body, headings };
-}
-
 describe('castle-hill guide', () => {
   const ms = manuscript();
-  const { fm, body, headings } = bundle();
-  const factcheck = read('content', 'guides', 'castle-hill', 'factcheck.md');
-  const sections = factcheck.split(/^## /m).slice(1).map((s) => {
-    const [id, ...rest] = s.split('\n');
-    return { id, text: rest.join('\n') };
-  });
+  const g = guideBundle('castle-hill');
+  const { fm, body, headings, factcheck, sections } = g;
   const corrected = correctedBlocks(factcheck);
+
+  sharedGuideChecks(g);
 
   test('manuscript has 19 stops and 2 timeline sections', () => {
     assert.equal(ms.sections.filter((s) => s.stop).length, 19);
@@ -70,15 +61,6 @@ describe('castle-hill guide', () => {
       assert.equal(s.name_local, stops[i].name_local, `stop ${s.id} name_local`);
       assert.equal(s.dates, stops[i].dates, `stop ${s.id} dates`);
     });
-  });
-
-  test('cover is set and every manifest image is embedded in the text', () => {
-    const images = parse(read('content', 'guides', 'castle-hill', 'images.yaml'));
-    assert.ok(fm.cover, 'cover is set');
-    assert.ok(images.some((e) => e.file === fm.cover), `cover ${fm.cover} is listed in images.yaml`);
-    for (const e of images) {
-      assert.ok(body.includes(`![](${e.file})`), `${e.file} is embedded in index.md`);
-    }
   });
 
   test('all sections are present in manuscript order', () => {
@@ -123,27 +105,12 @@ describe('castle-hill guide', () => {
     assert.ok(factcheck.includes(`> ${ms.note}`), 'editorial note in factcheck.md');
   });
 
-  test('factcheck.md has a section per stop and timeline with its image candidates', () => {
-    assert.deepEqual(sections.map((s) => s.id), headings.map((h) => h.id));
+  test('factcheck.md keeps the manuscript image candidates', () => {
     ms.sections.forEach((s, i) => {
       for (const c of s.candidates) {
         assert.ok(sections[i].text.includes(c), `candidate ${c} in factcheck ${sections[i].id}`);
       }
     });
-  });
-
-  test('every factcheck section has at least one classified claim', () => {
-    for (const s of sections) {
-      assert.match(s.text, /^- \*\*(confirmed|corrected|legend|disputed|unverified)\*\* \S/m, `claim in factcheck ${s.id}`);
-    }
-  });
-
-  test('every claim except an unverified one cites a source URL', () => {
-    for (const s of sections) {
-      for (const [line, status] of s.text.matchAll(/^- \*\*(confirmed|corrected|legend|disputed|unverified)\*\* .*$/gm)) {
-        if (status !== 'unverified') assert.match(line, /https?:\/\//, `source in factcheck ${s.id}: ${line.slice(0, 80)}`);
-      }
-    }
   });
 
   test('corrected blocks are read from factcheck.md', () => {
@@ -162,15 +129,6 @@ describe('castle-hill guide', () => {
     const text = norm(body);
     for (const start of ['Легенда рассказывает, что скульптор', 'Легенда: прекрасная Илонка']) {
       assert.ok(text.includes(`{{< aside type="legend" >}} ${start}`), start);
-    }
-  });
-
-  test('stop coordinates are lat, lon pairs inside Budapest', () => {
-    for (const s of fm.stops) {
-      if (s.coords === undefined) continue;
-      assert.equal(s.coords.length, 2, `coords of ${s.id}`);
-      const [lat, lon] = s.coords;
-      assert.ok(lat > 47.35 && lat < 47.62 && lon > 18.92 && lon < 19.34, `coords of ${s.id} outside Budapest: ${s.coords}`);
     }
   });
 });
