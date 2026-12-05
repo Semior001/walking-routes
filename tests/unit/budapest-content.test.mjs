@@ -130,6 +130,14 @@ describe('budapest guide', () => {
     }
   });
 
+  test('every claim except an unverified one cites a source URL', () => {
+    for (const s of sections) {
+      for (const [line, status] of s.text.matchAll(/^- \*\*(confirmed|corrected|legend|disputed|unverified)\*\* .*$/gm)) {
+        if (status !== 'unverified') assert.match(line, /https?:\/\//, `source in factcheck ${s.id}: ${line.slice(0, 80)}`);
+      }
+    }
+  });
+
   test('corrected blocks are read from factcheck.md', () => {
     const md = '## a\n\n- **corrected** x\n\n```corrected\nПервая  строка\nвторая\n```\n\n```\nnot a correction\n```\n';
     assert.deepEqual(correctedBlocks(md), ['Первая строка вторая']);
