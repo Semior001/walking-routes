@@ -76,7 +76,7 @@ The build validates every guide and fails with the file and the problem, for exa
 Use only images that are free to republish in print and online:
 
 - Allowed licenses: Public domain, CC0, CC BY, CC BY-SA, with an optional version (`CC BY-SA 3.0`, `CC BY 2.5`) and port (`CC BY-SA 3.0 DE`). The build rejects any other value.
-- Prefer authentic archive photographs and period artworks. Fortepan and Wikimedia Commons are the main sources for the Budapest guide.
+- Prefer authentic archive photographs and period artworks. Fortepan and Wikimedia Commons are the main sources for the Budapest guides.
 - Record the archive page in `source_url` and the credit line the archive asks for in `attribution`. Use an empty `creator` or `date` when it is not known. Never guess.
 - A caption describes only what the image shows. Do not claim that an old photo shows a place as it is today.
 - When no suitable licensed image exists for a stop, add the stop id to `image_exempt`.

@@ -11,7 +11,7 @@ const norm = (s) => s.replace(/\s+/g, ' ').trim();
 // splits the manuscript into the parts the guide bundle keeps: front matter values, stop and
 // timeline sections with their narrative paragraphs, observe notes, source links and image candidates
 function manuscript() {
-  const blocks = read('docs', 'budapest_guide_source.md').trim().split(/\n\s*\n/);
+  const blocks = read('docs', 'castle-hill_guide_source.md').trim().split(/\n\s*\n/);
   const ms = { sections: [] };
   let cur = null;
   const links = (b) => b.split('\n').slice(1).map((l) => l.replace(/^- /, ''));
@@ -38,16 +38,16 @@ function manuscript() {
 const correctedBlocks = (md) => [...md.matchAll(/^```corrected\n([\s\S]*?)\n```$/gm)].map(([, p]) => norm(p));
 
 function bundle() {
-  const src = read('content', 'guides', 'budapest', 'index.md');
+  const src = read('content', 'guides', 'castle-hill', 'index.md');
   const [, fm, body] = src.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   const headings = [...body.matchAll(/^## (.+?) \{#([a-z0-9-]+)\}$/gm)].map(([, title, id]) => ({ title, id }));
   return { fm: parse(fm), body, headings };
 }
 
-describe('budapest guide', () => {
+describe('castle-hill guide', () => {
   const ms = manuscript();
   const { fm, body, headings } = bundle();
-  const factcheck = read('content', 'guides', 'budapest', 'factcheck.md');
+  const factcheck = read('content', 'guides', 'castle-hill', 'factcheck.md');
   const sections = factcheck.split(/^## /m).slice(1).map((s) => {
     const [id, ...rest] = s.split('\n');
     return { id, text: rest.join('\n') };
@@ -59,8 +59,8 @@ describe('budapest guide', () => {
     assert.deepEqual(ms.sections.filter((s) => !s.stop).map((s) => s.title), ['От племён до королевства', 'От империи до наших дней']);
   });
 
-  test('front matter comes from the manuscript', () => {
-    assert.equal(fm.title, ms.title);
+  test('front matter has the guide title and the manuscript values', () => {
+    assert.equal(fm.title, 'Будапешт: Замковый холм');
     assert.equal(`${fm.subtitle}. ${fm.description}`, ms.intro);
     assert.equal(fm.city, 'Будапешт');
     assert.equal(fm.country, 'Венгрия');
@@ -73,7 +73,7 @@ describe('budapest guide', () => {
   });
 
   test('cover is set and every manifest image is embedded in the text', () => {
-    const images = parse(read('content', 'guides', 'budapest', 'images.yaml'));
+    const images = parse(read('content', 'guides', 'castle-hill', 'images.yaml'));
     assert.ok(fm.cover, 'cover is set');
     assert.ok(images.some((e) => e.file === fm.cover), `cover ${fm.cover} is listed in images.yaml`);
     for (const e of images) {

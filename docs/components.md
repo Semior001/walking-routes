@@ -164,7 +164,7 @@ An editorial note at the top, then one `## <id>` section per stop and per timeli
 - `images/nyugati-construction.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=230624), 1875-1877, CC BY-SA 3.0
 ```
 
-Status is one of `confirmed`, `corrected`, `legend`, `disputed`, `unverified`. Every claim except an `unverified` one links a source. Source links records whether each manuscript source resolves and supports the text. Image candidates records each archive link with its outcome: used, not used or dropped, and why. The Budapest content test reads the claim lines, the candidate links and the `corrected` blocks. A corrected paragraph keeps the original manuscript text in a fenced `corrected` block:
+Status is one of `confirmed`, `corrected`, `legend`, `disputed`, `unverified`. Every claim except an `unverified` one links a source. Source links records whether each manuscript source resolves and supports the text. Image candidates records each archive link with its outcome: used, not used or dropped, and why. The Castle Hill content test reads the claim lines, the candidate links and the `corrected` blocks. A corrected paragraph keeps the original manuscript text in a fenced `corrected` block:
 
 ````markdown
 ```corrected
