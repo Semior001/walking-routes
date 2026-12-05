@@ -1,4 +1,6 @@
 baseURL = "/"
+# Every URL in the HTML is page-relative, so one build works under any path on the pages server.
+relativeURLs = true
 title = "Исторические прогулки"
 locale = "ru"
 defaultContentLanguage = "ru"

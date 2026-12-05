@@ -1,4 +1,4 @@
-// Static file server for a built site: serves root under basePath with correct MIME types.
+// Static file server for a built site: serves root under a subpath with correct MIME types.
 // Used by the PDF generator and the Playwright web server.
 import { createServer } from 'node:http';
 import { createReadStream, statSync } from 'node:fs';
@@ -17,11 +17,13 @@ const types = {
   '.pdf': 'application/pdf',
 };
 const host = '127.0.0.1';
+// subPath is where tooling serves a build, as the pages server does: a root-relative URL in the output then 404s
+export const subPath = '/sub/';
 // localHosts are the hostnames that reach this server; a request to any other host leaves the machine
 export const localHosts = new Set([host, 'localhost']);
 
-// serve starts the server and resolves to { url, close }; url is the site root including basePath.
-export function serve(root, { basePath = '/', port = 0 } = {}) {
+// serve starts the server and resolves to { url, close }; url is the site root including the subpath.
+export function serve(root, { subPath: sub = subPath, port = 0 } = {}) {
   const dir = resolve(root);
   const server = createServer((req, res) => {
     const notFound = () => {
@@ -29,10 +31,10 @@ export function serve(root, { basePath = '/', port = 0 } = {}) {
       res.end('not found');
     };
     const { pathname } = new URL(req.url, 'http://localhost');
-    if (!pathname.startsWith(basePath)) return notFound();
+    if (!pathname.startsWith(sub)) return notFound();
     let file;
     try {
-      file = join(dir, decodeURIComponent(pathname.slice(basePath.length)));
+      file = join(dir, decodeURIComponent(pathname.slice(sub.length)));
     } catch {
       // malformed percent-encoding must not crash the server for every later request
       res.writeHead(400, { 'content-type': 'text/plain; charset=utf-8' });
@@ -61,20 +63,20 @@ export function serve(root, { basePath = '/', port = 0 } = {}) {
     server.once('error', fail);
     server.listen(port, host, () => {
       ok({
-        url: `http://${host}:${server.address().port}${basePath}`,
+        url: `http://${host}:${server.address().port}${sub}`,
         close: () => new Promise((done) => server.close(done)),
       });
     });
   });
 }
 
-// CLI: node scripts/lib/serve.mjs <root> [basePath] [port]
+// CLI: node scripts/lib/serve.mjs <root> [subPath] [port]
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [root, basePath = '/', port = '8080'] = process.argv.slice(2);
+  const [root, sub = subPath, port = '8080'] = process.argv.slice(2);
   if (!root) {
-    console.error('usage: serve.mjs <root> [basePath] [port]');
+    console.error('usage: serve.mjs <root> [subPath] [port]');
     process.exit(2);
   }
-  const { url } = await serve(root, { basePath, port: Number(port) });
+  const { url } = await serve(root, { subPath: sub, port: Number(port) });
   console.log(`serving ${root} at ${url}`);
 }

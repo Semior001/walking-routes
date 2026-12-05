@@ -1,0 +1,3 @@
+/* root-relative, so it resolves outside the subpath the site is served under */
+@font-face { font-family: "F"; src: url("/fonts/f.woff2") format("woff2"); }
+body { font-family: "F", serif; }

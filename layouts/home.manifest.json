@@ -1,15 +1,15 @@
+{{- /* Paths are relative to the site root, so tooling can serve the build under any path. */ -}}
 {{- $guides := slice -}}
-{{- $basePath := (urls.Parse site.BaseURL).Path | default "/" -}}
 {{- range where site.RegularPages "Section" "guides" -}}
   {{- $slug := .File.ContentBaseName -}}
-  {{- $dir := strings.TrimPrefix $basePath .RelPermalink -}}
+  {{- $dir := strings.TrimPrefix "/" .RelPermalink -}}
   {{- $guides = $guides | append (dict
     "slug" $slug
     "title" .Title
-    "url" .RelPermalink
-    "printURL" (.OutputFormats.Get "print").RelPermalink
+    "url" $dir
+    "printURL" (strings.TrimPrefix "/" (.OutputFormats.Get "print").RelPermalink)
     "pdfPath" (printf "%s%s.pdf" $dir $slug)
     "format" (partial "guide/pdf-format.html" .)
   ) -}}
 {{- end -}}
-{{- dict "basePath" $basePath "guides" $guides | jsonify (dict "indent" "  ") -}}
+{{- dict "guides" $guides | jsonify (dict "indent" "  ") -}}

@@ -65,7 +65,7 @@ test('route map is visible after the route list', async ({ page }) => {
   expect(box.width).toBeGreaterThan(0);
 });
 
-test('download link points to the guide PDF under the base path', async ({ page }) => {
+test('download link points to the guide PDF under a subpath', async ({ page }) => {
   await page.goto('guides/alpha/');
   const link = page.locator('a.download-link');
   await expect(link).toHaveAttribute('download', '');

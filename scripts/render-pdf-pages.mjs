@@ -27,8 +27,7 @@ for (const sub of ['pdf', 'web']) {
   await mkdir(join(out, sub), { recursive: true });
 }
 
-const server = await serve(dir, { basePath: manifest.basePath });
-const site = new URL(server.url).origin;
+const server = await serve(dir);
 const browser = await chromium.launch();
 try {
   for (const guide of manifest.guides) {
@@ -75,7 +74,7 @@ async function selectPages(guide) {
   };
 
   const browserPage = await browser.newPage();
-  await browserPage.goto(site + guide.printURL, { waitUntil: 'load' });
+  await browserPage.goto(server.url + guide.printURL, { waitUntil: 'load' });
   const { timelines, credits } = await browserPage.evaluate(() => {
     const heading = (el) => {
       for (let e = el.previousElementSibling; e; e = e.previousElementSibling) if (e.tagName === 'H2') return e.textContent;
@@ -136,7 +135,7 @@ async function renderPdf(guide, pages) {
 
 async function screenshotWeb(guide, name, opts) {
   const page = await browser.newPage(opts);
-  await page.goto(site + guide.url, { waitUntil: 'load' });
+  await page.goto(server.url + guide.url, { waitUntil: 'load' });
   await settle(page);
   const shot = (label) => page.screenshot({ path: join(out, 'web', `${guide.slug}-${name}-${label}.png`) });
   await page.evaluate(() => window.scrollTo(0, 0));

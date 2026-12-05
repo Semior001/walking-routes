@@ -40,7 +40,7 @@ describe('components in the fixture site', () => {
     for (const img of all) {
       assert.equal(img.srcset, undefined);
       assert.equal(img.loading, undefined);
-      assert.match(img.src, /^\/guides\/alpha\/images\/./);
+      assert.match(img.src, /^\.\.\/\.\.\/guides\/alpha\/images\/./);
     }
     const wide = all.find((i) => i.alt === 'Синий прямоугольник');
     assert.deepEqual([wide.width, wide.height], ['1600', '800']);

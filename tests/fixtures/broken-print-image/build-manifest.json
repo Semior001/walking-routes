@@ -1,6 +1,5 @@
 {
-  "basePath": "/",
   "guides": [
-    { "slug": "g", "title": "G", "printURL": "/guides/g/print.html", "pdfPath": "guides/g/g.pdf", "format": "A5" }
+    { "slug": "g", "title": "G", "printURL": "guides/g/print.html", "pdfPath": "guides/g/g.pdf", "format": "A5" }
   ]
 }

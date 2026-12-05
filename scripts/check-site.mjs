@@ -3,12 +3,14 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { parse } from 'parse5';
+import { subPath } from './lib/serve.mjs';
 
 const dir = process.argv[2] ?? 'public';
 const manifest = JSON.parse(readFileSync(join(dir, 'build-manifest.json'), 'utf8'));
 // any host works: only links that resolve to it are internal
 const origin = 'http://site.invalid';
-const base = new URL(manifest.basePath, origin);
+// a root-relative URL resolves outside the subpath
+const base = new URL(subPath, origin);
 const problems = [];
 
 // pages maps a path relative to dir (with / separators) to its ids and references
@@ -39,7 +41,7 @@ for (const [path, { refs }] of pages) {
       continue;
     }
     if (!url.pathname.startsWith(base.pathname)) {
-      problems.push(`${where}: outside base path ${base.pathname}`);
+      problems.push(`${where}: outside subpath ${base.pathname}`);
       continue;
     }
     let file, id;
@@ -50,9 +52,9 @@ for (const [path, { refs }] of pages) {
       problems.push(`${where}: malformed percent-encoding`);
       continue;
     }
-    const target = resolveFile(file);
-    if (!target) {
-      problems.push(`${where}: no such file`);
+    const { target, problem } = resolveFile(file);
+    if (problem) {
+      problems.push(`${where}: ${problem}`);
       continue;
     }
     if (id && !pages.get(target)?.ids.has(id)) problems.push(`${where}: no element with id ${id} in ${target}`);
@@ -90,11 +92,16 @@ function scan(doc) {
   return { ids, refs };
 }
 
-// resolveFile maps a URL path below the base path to a file in dir, using index.html for directories
+// resolveFile maps a URL path below the subpath to { target }, a file in dir, or to { problem }
 function resolveFile(path) {
   const file = join(dir, path);
-  if (relative(dir, file).startsWith('..')) return null;
-  const candidates = path === '' || path.endsWith('/') ? [join(file, 'index.html')] : [file, join(file, 'index.html')];
-  const found = candidates.find((f) => existsSync(f) && statSync(f).isFile());
-  return found ? relative(dir, found).split(sep).join('/') : null;
+  if (relative(dir, file).startsWith('..')) return { problem: 'no such file' };
+  const st = statSync(file, { throwIfNoEntry: false });
+  if (st?.isFile()) return { target: relative(dir, file).split(sep).join('/') };
+  if (!st?.isDirectory()) return { problem: 'no such file' };
+  // the server serves the index.html, but the page's relative URLs then resolve one level too high
+  if (path !== '' && !path.endsWith('/')) return { problem: 'directory without trailing slash' };
+  const index = join(file, 'index.html');
+  if (!statSync(index, { throwIfNoEntry: false })?.isFile()) return { problem: 'no such file' };
+  return { target: relative(dir, index).split(sep).join('/') };
 }

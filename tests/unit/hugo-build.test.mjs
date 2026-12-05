@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { build, fixtures, root } from '../lib/hugo.mjs';
 import { attrs, byClass, elements, text } from '../lib/html.mjs';
+import { subPath } from '../../scripts/lib/serve.mjs';
 
 function files(dir, prefix = '') {
   return readdirSync(join(dir, prefix), { withFileTypes: true }).flatMap((e) =>
@@ -33,10 +34,9 @@ describe('fixture site', () => {
   test('manifest lists both guides with paths and formats', () => {
     const manifest = JSON.parse(readFileSync(join(site.dest, 'build-manifest.json'), 'utf8'));
     assert.deepEqual(manifest, {
-      basePath: '/',
       guides: [
-        { slug: 'alpha', title: 'Альфа - тестовая прогулка', url: '/guides/alpha/', printURL: '/guides/alpha/print.html', pdfPath: 'guides/alpha/alpha.pdf', format: 'A5' },
-        { slug: 'beta', title: 'Бета - тестовая прогулка', url: '/guides/beta/', printURL: '/guides/beta/print.html', pdfPath: 'guides/beta/beta.pdf', format: 'A4' },
+        { slug: 'alpha', title: 'Альфа - тестовая прогулка', url: 'guides/alpha/', printURL: 'guides/alpha/print.html', pdfPath: 'guides/alpha/alpha.pdf', format: 'A5' },
+        { slug: 'beta', title: 'Бета - тестовая прогулка', url: 'guides/beta/', printURL: 'guides/beta/print.html', pdfPath: 'guides/beta/beta.pdf', format: 'A4' },
       ],
     });
   });
@@ -49,7 +49,7 @@ describe('fixture site', () => {
 
   test('web page links to the guide PDF', () => {
     const html = readFileSync(join(site.dest, 'guides', 'alpha', 'index.html'), 'utf8');
-    assert.ok(elements(html, 'a').some((a) => attrs(a).href === '/guides/alpha/alpha.pdf'));
+    assert.ok(elements(html, 'a').some((a) => attrs(a).href === '../../guides/alpha/alpha.pdf'));
   });
 
   test('factcheck, image manifest and full-size originals are not published', () => {
@@ -65,20 +65,29 @@ describe('fixture site', () => {
   });
 });
 
-test('build under a subpath prefixes all URLs', (t) => {
-  const site = build('site', '--baseURL', 'https://example.org/sub/');
+test("the stylesheet's font url() resolves relative to the stylesheet to a published font", (t) => {
+  const site = build('site', '--minify');
   t.after(() => rmSync(site.dest, { recursive: true, force: true }));
   assert.equal(site.status, 0, site.stderr);
 
-  const manifest = JSON.parse(readFileSync(join(site.dest, 'build-manifest.json'), 'utf8'));
-  assert.equal(manifest.basePath, '/sub/');
-  assert.equal(manifest.guides[0].url, '/sub/guides/alpha/');
-  assert.equal(manifest.guides[0].printURL, '/sub/guides/alpha/print.html');
-  assert.equal(manifest.guides[0].pdfPath, 'guides/alpha/alpha.pdf');
-
-  const html = readFileSync(join(site.dest, 'guides', 'alpha', 'index.html'), 'utf8');
-  assert.ok(elements(html, 'a').some((a) => attrs(a).href === '/sub/guides/alpha/alpha.pdf'));
-  assert.ok(elements(html, 'img').some((img) => /^\/sub\/guides\/alpha\/images\/alpha_[^/]+\.jpg$/.test(attrs(img).src)));
+  // the pages are resolved under a subpath, so a root-relative url() would land outside it
+  const base = new URL(subPath, 'http://site.invalid');
+  for (const page of ['guides/alpha/index.html', 'guides/alpha/print.html']) {
+    const html = readFileSync(join(site.dest, page), 'utf8');
+    const link = elements(html, 'link').find((l) => attrs(l).rel === 'stylesheet');
+    assert.ok(link, `${page}: stylesheet link`);
+    const sheet = new URL(attrs(link).href, new URL(page, base));
+    assert.ok(sheet.pathname.startsWith(`${subPath}css/`), `${page}: stylesheet ${sheet.pathname}`);
+    const css = readFileSync(join(site.dest, sheet.pathname.slice(subPath.length)), 'utf8');
+    const urls = [...css.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)].map((m) => m[1]);
+    assert.ok(urls.some((u) => u.endsWith('.woff2')), `${page}: font url() in ${sheet.pathname}`);
+    for (const u of urls) {
+      assert.ok(!u.startsWith('/'), `${page}: root-relative url(${u})`);
+      const font = new URL(u, sheet);
+      assert.ok(font.pathname.startsWith(`${subPath}fonts/`), `${page}: url(${u}) resolves to ${font.pathname}`);
+      assert.ok(existsSync(join(site.dest, font.pathname.slice(subPath.length))), `${page}: url(${u}) is not published`);
+    }
+  }
 });
 
 describe('broken guides fail the build', () => {

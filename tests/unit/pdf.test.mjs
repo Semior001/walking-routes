@@ -5,6 +5,7 @@ import { copyFileSync, cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { subPath } from '../../scripts/lib/serve.mjs';
 import { build, fixtures, root } from '../lib/hugo.mjs';
 
 const script = (name, dir) => spawnSync('node', [join(root, 'scripts', name), dir], { encoding: 'utf8' });
@@ -25,8 +26,8 @@ describe('generated fixture PDFs', () => {
   let site;
   let gen;
   before(() => {
-    // a subpath build checks that the generator serves the site under the manifest base path
-    site = build('site', '--minify', '--baseURL', '/sub/');
+    // the generator serves the site under a subpath, so a root-relative URL in the output fails as a 404
+    site = build('site', '--minify');
     assert.equal(site.status, 0, site.stderr);
     gen = script('generate-pdfs.mjs', site.dest);
     assert.equal(gen.status, 0, gen.stderr);
@@ -173,9 +174,10 @@ describe('generated fixture PDFs', () => {
 
 describe('generator fails on a broken print page', () => {
   for (const [name, cause] of [
-    ['broken-print-image', /broken image: http:\/\/127\.0\.0\.1:\d+\/guides\/g\/missing\.jpg/],
+    ['broken-print-image', new RegExp(`broken image: http://127\\.0\\.0\\.1:\\d+${subPath}guides/g/missing\\.jpg`)],
     ['broken-print-external', /external request: https:\/\/fonts\.example\.com\/font\.css/],
     ['broken-print-console', /console error: boom from print page/],
+    ['broken-print-font', /failed request: 404 http:\/\/127\.0\.0\.1:\d+\/fonts\/f\.woff2/],
   ]) {
     test(name, (t) => {
       const dir = mkdtempSync(join(tmpdir(), `${name}-`));

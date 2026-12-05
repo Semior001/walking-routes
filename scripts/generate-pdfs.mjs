@@ -8,8 +8,7 @@ import { localHosts, serve } from './lib/serve.mjs';
 const dir = process.argv[2] ?? 'public';
 const manifest = JSON.parse(await readFile(join(dir, 'build-manifest.json'), 'utf8'));
 
-const server = await serve(dir, { basePath: manifest.basePath });
-const origin = new URL(server.url).origin;
+const server = await serve(dir);
 const browser = await chromium.launch();
 let failed = false;
 try {
@@ -46,10 +45,11 @@ async function render(guide) {
   });
   try {
     await page.emulateMedia({ media: 'print' });
-    await page.goto(origin + guide.printURL, { waitUntil: 'load' });
+    await page.goto(server.url + guide.printURL, { waitUntil: 'load' });
     // Chromium loads a font face only when body text uses it, not for @page margin boxes,
     // so a header in a face unused elsewhere would fall back to a system font.
-    await page.evaluate(() => Promise.all([...document.fonts].map((f) => f.load())).then(() => document.fonts.ready));
+    // A face that fails to load is reported by its failed request, so the rejection is dropped here.
+    await page.evaluate(() => Promise.all([...document.fonts].map((f) => f.load().catch(() => {}))).then(() => document.fonts.ready));
     const broken = await page.$$eval('img', (imgs) => Promise.all(imgs.map(async (img) => {
       // decode() waits for images still loading and rejects for broken ones
       await img.decode().catch(() => {});

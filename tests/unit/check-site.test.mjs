@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { subPath } from '../../scripts/lib/serve.mjs';
 import { build, root } from '../lib/hugo.mjs';
 
 const check = (dir) => spawnSync('node', [join(root, 'scripts', 'check-site.mjs'), dir], { encoding: 'utf8' });
@@ -11,8 +12,8 @@ const check = (dir) => spawnSync('node', [join(root, 'scripts', 'check-site.mjs'
 describe('check-site', () => {
   let site;
   before(() => {
-    // minified under a subpath: attribute quotes are dropped and every internal URL carries /sub/
-    site = build('site', '--minify', '--baseURL', '/sub/');
+    // minified, so attribute quotes are dropped; check-site resolves the relative URLs under /sub/
+    site = build('site', '--minify');
     assert.equal(site.status, 0, site.stderr);
     // the check only needs the PDFs to exist, so placeholders save a Chromium run
     for (const slug of ['alpha', 'beta']) writeFileSync(join(site.dest, 'guides', slug, `${slug}.pdf`), '%PDF-1.7');
@@ -43,13 +44,19 @@ describe('check-site', () => {
   const cases = [
     {
       name: 'broken internal link',
-      html: '<a href=/sub/guides/missing/>x</a>',
-      want: /guides\/alpha\/index\.html: <a href="\/sub\/guides\/missing\/">: no such file/,
+      html: '<a href=../missing/>x</a>',
+      want: /guides\/alpha\/index\.html: <a href="\.\.\/missing\/">: no such file/,
     },
     {
-      name: 'link outside the base path',
+      name: 'link outside the subpath',
       html: '<a href=/guides/alpha/>x</a>',
-      want: /<a href="\/guides\/alpha\/">: outside base path \/sub\//,
+      want: new RegExp(`<a href="/guides/alpha/">: outside subpath ${subPath}`),
+    },
+    {
+      // the server serves beta's index.html at ../beta, where its relative URLs resolve one level too high
+      name: 'directory without a trailing slash',
+      html: '<a href=../beta>b</a>',
+      want: /<a href="\.\.\/beta">: directory without trailing slash/,
     },
     {
       name: 'broken anchor on the same page',
@@ -58,7 +65,7 @@ describe('check-site', () => {
     },
     {
       name: 'broken anchor on another page',
-      html: '<a href="/sub/guides/beta/#nowhere">x</a>',
+      html: '<a href="../beta/#nowhere">x</a>',
       want: /no element with id nowhere in guides\/beta\/index\.html/,
     },
     {
@@ -68,7 +75,7 @@ describe('check-site', () => {
     },
     {
       name: 'remote image in srcset',
-      html: '<img src=/sub/css/x.jpg srcset="https://example.com/a.jpg 480w" alt=x>',
+      html: '<img src=../../css/x.jpg srcset="https://example.com/a.jpg 480w" alt=x>',
       want: /<img srcset="https:\/\/example\.com\/a\.jpg">: remote image/,
     },
     {
@@ -83,8 +90,8 @@ describe('check-site', () => {
     },
     {
       name: 'malformed percent-encoding',
-      html: '<a href=/sub/guides/%zz/>x</a>',
-      want: /<a href="\/sub\/guides\/%zz\/">: malformed percent-encoding/,
+      html: '<a href=../%zz/>x</a>',
+      want: /<a href="\.\.\/%zz\/">: malformed percent-encoding/,
     },
     {
       name: 'invalid URL',
@@ -93,8 +100,8 @@ describe('check-site', () => {
     },
     {
       name: 'missing srcset candidate',
-      html: '<picture><source srcset="/sub/missing-1.jpg 1x, /sub/missing-2.jpg 2x"></picture>',
-      want: /<source srcset="\/sub\/missing-2\.jpg">: no such file/,
+      html: '<picture><source srcset="../../missing-1.jpg 1x, ../../missing-2.jpg 2x"></picture>',
+      want: /<source srcset="\.\.\/\.\.\/missing-2\.jpg">: no such file/,
     },
   ];
   for (const c of cases) {
@@ -103,13 +110,13 @@ describe('check-site', () => {
     });
   }
 
-  test('external links, named anchors and directories without a slash are allowed', (t) => {
+  test('external links, named anchors and directories with a slash are allowed', (t) => {
     const copy = mkdtempSync(join(tmpdir(), 'check-site-'));
     t.after(() => rmSync(copy, { recursive: true, force: true }));
     cpSync(site.dest, copy, { recursive: true });
     inject(copy, [
       '<a href=https://example.com/#x>x</a><a href=mailto:a@example.com>m</a>',
-      '<a name=named></a><a href=#named>n</a><a href=/sub/guides/beta>b</a>',
+      '<a name=named></a><a href=#named>n</a><a href=../beta/>b</a>',
     ].join(''));
     const res = check(copy);
     assert.equal(res.status, 0, res.stderr);
@@ -122,10 +129,10 @@ describe('check-site', () => {
     const copy = join(parent, 'public');
     cpSync(site.dest, copy, { recursive: true });
     writeFileSync(join(parent, 'outside.html'), '<p>outside</p>');
-    inject(copy, '<a href=/sub/..%2foutside.html>x</a>');
+    inject(copy, '<a href=../../..%2foutside.html>x</a>');
     const res = check(copy);
     assert.equal(res.status, 1, res.stdout);
-    assert.match(res.stderr, /<a href="\/sub\/\.\.%2foutside\.html">: no such file/);
+    assert.match(res.stderr, /<a href="\.\.\/\.\.\/\.\.%2foutside\.html">: no such file/);
   });
 
   test('missing PDF', (t) => {

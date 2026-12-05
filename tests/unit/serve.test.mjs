@@ -19,18 +19,18 @@ describe('serve', () => {
     writeFileSync(join(dir, 'guides', 'a', 'a.pdf'), '%PDF-1.7');
     writeFileSync(join(dir, 'font.woff2'), 'wOF2');
     writeFileSync(join(dir, 'data.bin'), 'bin');
-    srv = await serve(dir, { basePath: '/sub/' });
+    srv = await serve(dir);
   });
   after(async () => {
     await srv.close();
     rmSync(parent, { recursive: true, force: true });
   });
 
-  test('url includes the base path', () => {
+  test('url includes the subpath', () => {
     assert.match(srv.url, /^http:\/\/127\.0\.0\.1:\d+\/sub\/$/);
   });
 
-  test('serves files under the base path with their MIME type', async () => {
+  test('serves files under the subpath with their MIME type', async () => {
     const cases = [
       ['', 'text/html; charset=utf-8', '<p>home</p>'],
       ['guides/a/', 'text/html; charset=utf-8', '<p>guide</p>'],
@@ -74,7 +74,7 @@ describe('serve', () => {
     await ok.body?.cancel();
   });
 
-  test('returns 404 outside the base path, for missing files, for a dir without index.html and for traversal', async () => {
+  test('returns 404 outside the subpath, for missing files, for a dir without index.html and for traversal', async () => {
     const origin = new URL(srv.url).origin;
     // %2f survives URL normalization, so only the traversal guard stops ../secret.txt
     for (const url of [`${origin}/index.html`, `${srv.url}missing.html`, `${srv.url}empty/`, `${srv.url}..%2fsecret.txt`]) {

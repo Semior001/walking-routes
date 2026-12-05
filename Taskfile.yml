@@ -2,8 +2,6 @@ version: '3'
 
 vars:
   HUGO_VERSION: 0.171.0
-  BASE_URL: /
-  PAGES_URL: http://semior.pages.gitea.semior.dev/routes/
   # Top-level entries of public/. The pages server serves the repository root, so publish copies them there.
   PUBLISHED: index.html build-manifest.json css fonts guides
 
@@ -27,7 +25,7 @@ tasks:
   build:
     desc: Build the site into public/ and render a PDF per guide
     cmds:
-      - hugo --gc --minify --cleanDestinationDir --baseURL "{{.BASE_URL}}"
+      - hugo --gc --minify --cleanDestinationDir
       - task: pdf
 
   pdf:
@@ -43,10 +41,9 @@ tasks:
       - npx playwright test
 
   publish:
-    desc: Build and check the site for the pages URL, then copy it to the repository root
+    desc: Build and check the site, then copy it to the repository root for the pages server
     cmds:
       - task: build
-        vars: { BASE_URL: '{{.PAGES_URL}}' }
       - task: check
       - |
         for entry in public/*; do

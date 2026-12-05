@@ -1,28 +1,24 @@
 // Web and print checks for the real site in public/, driven by its build manifest so every guide is covered.
 import { readFileSync } from 'node:fs';
+import { subPath } from '../../scripts/lib/serve.mjs';
 import { test, expect, expectFitsAndReadable, expectFontsLoaded, expectImagesLoaded, expectMapFits, expectPageRule, expectRouteAfterTOC, expectTargets, iphone, pageBox } from './fixtures.mjs';
 
 const manifest = JSON.parse(readFileSync(new URL('../../public/build-manifest.json', import.meta.url), 'utf8'));
 
-// relative strips the base path, so page.goto resolves the URL against the project baseURL
-const relative = (url) => url.slice(manifest.basePath.length);
-
 test('homepage links every guide', async ({ page }) => {
   await page.goto('');
   const hrefs = await page.locator('.card a').evaluateAll((as) => as.map((a) => new URL(a.href).pathname));
-  for (const g of manifest.guides) expect(hrefs).toContain(g.url);
+  for (const g of manifest.guides) expect(hrefs).toContain(subPath + g.url);
   await expectImagesLoaded(page);
 });
 
 for (const g of manifest.guides) {
-  const web = relative(g.url);
-
   test.describe(`${g.slug} web`, () => {
     test.describe('iPhone 13', () => {
       test.use(iphone);
 
       test('no horizontal overflow and readable text', async ({ page }) => {
-        await page.goto(web);
+        await page.goto(g.url);
         await expectFitsAndReadable(page, '.guide-body p');
       });
     });
@@ -31,7 +27,7 @@ for (const g of manifest.guides) {
       test.use({ viewport: { width: 1280, height: 900 } });
 
       test('a figure fits the viewport with its caption', async ({ page }) => {
-        await page.goto(web);
+        await page.goto(g.url);
         const bottoms = await page.locator('.guide-body .figure').evaluateAll((fs) => fs.map((f) => {
           const img = f.querySelector('img').getBoundingClientRect();
           return f.querySelector('figcaption').getBoundingClientRect().bottom - img.top;
@@ -42,20 +38,20 @@ for (const g of manifest.guides) {
     });
 
     test('all images load', async ({ page }) => {
-      await page.goto(web);
+      await page.goto(g.url);
       await expectImagesLoaded(page);
     });
 
     test('TOC and route list links resolve', async ({ page }) => {
-      await page.goto(web);
+      await page.goto(g.url);
       await expectTargets(page, 'nav.toc a');
       await expectTargets(page, '.route-list a');
     });
 
     test('download link fetches the PDF', async ({ page }) => {
-      await page.goto(web);
+      await page.goto(g.url);
       const href = await page.locator('a.download-link').evaluate((a) => a.href);
-      expect(new URL(href).pathname).toBe(`${manifest.basePath}${g.pdfPath}`);
+      expect(new URL(href).pathname).toBe(subPath + g.pdfPath);
       const res = await page.request.get(href);
       expect(res.status()).toBe(200);
       expect(res.headers()['content-type']).toBe('application/pdf');
@@ -63,7 +59,7 @@ for (const g of manifest.guides) {
     });
 
     test('both font families are loaded', async ({ page }) => {
-      await page.goto(web);
+      await page.goto(g.url);
       await expectFontsLoaded(page);
     });
   });
@@ -71,7 +67,7 @@ for (const g of manifest.guides) {
   test.describe(`${g.slug} print`, () => {
     test.beforeEach(async ({ page }) => {
       await page.emulateMedia({ media: 'print' });
-      await page.goto(relative(g.printURL));
+      await page.goto(g.printURL);
     });
 
     test('starts with the cover and has no site navigation', async ({ page }) => {
