@@ -3,6 +3,7 @@ title: "Бета - тестовая прогулка"
 description: "Тестовый путеводитель формата A4."
 city: Бета
 country: Тестовая страна
+cover: images/beta.jpg
 pdf:
   format: A4
 stops:

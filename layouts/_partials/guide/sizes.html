@@ -1,0 +1,10 @@
+{{- /* Returns resized copies of an image for srcset: 480, 800 and 1200px below the cap, then the original width capped at 1600px. */ -}}
+{{- $max := cond (gt .Width 1600) 1600 .Width -}}
+{{- $images := slice -}}
+{{- range slice 480 800 1200 -}}
+  {{- if lt . $max -}}
+    {{- $images = $images | append ($.Resize (printf "%dx" .)) -}}
+  {{- end -}}
+{{- end -}}
+{{- $images = $images | append (.Resize (printf "%dx" $max)) -}}
+{{- return $images -}}

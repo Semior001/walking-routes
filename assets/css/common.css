@@ -1,0 +1,104 @@
+/* Typography tokens and components shared by the web and print layouts. */
+:root {
+  --paper: #fbf7ee;
+  --ink: #2b2420;
+  --muted: #6e6259;
+  --accent: #7b1e2c;
+  --accent-soft: #f3e6e2;
+  --rule: #e2d6c3;
+  --font-body: "Literata", Georgia, serif;
+  --font-display: "Playfair Display", "Literata", Georgia, serif;
+  --measure: 34em;
+}
+
+html {
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--font-body);
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink);
+  hyphens: manual;
+}
+
+h1 { font-size: 2.1em; margin: 0 0 0.4em; }
+h2 { font-size: 1.55em; margin: 2em 0 0.3em; }
+h3 { font-size: 1.2em; margin: 1.6em 0 0.4em; }
+
+a { color: var(--accent); text-decoration-thickness: 0.06em; text-underline-offset: 0.15em; }
+
+img { max-width: 100%; height: auto; }
+
+.stop-number { color: var(--accent); }
+
+.stop-subtitle {
+  margin: 0 0 1.2em;
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* figures */
+.figure { margin: 1.5em 0; }
+.figure img { display: block; width: 100%; background: var(--rule); }
+.figure figcaption {
+  margin-top: 0.5em;
+  font-size: 0.85em;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.credit { display: block; font-size: 0.9em; }
+.credit a { color: inherit; }
+
+/* asides */
+.aside {
+  margin: 1.5em 0;
+  padding: 0.9em 1.1em;
+  background: var(--accent-soft);
+  border-left: 0.25em solid var(--accent);
+}
+.aside > :last-child { margin-bottom: 0; }
+.aside-label {
+  margin: 0 0 0.4em;
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--accent);
+}
+.aside-legend { background: transparent; border-left-style: dashed; font-style: italic; }
+.aside-legend .aside-label { font-style: normal; }
+
+/* timeline: a vertical rule with a dot per item */
+.timeline ul { list-style: none; margin: 1.5em 0; padding: 0 0 0 1.4em; border-left: 0.15em solid var(--rule); }
+.timeline li { position: relative; margin: 0 0 0.9em; }
+.timeline li::before {
+  content: "";
+  position: absolute;
+  left: -1.83em;
+  top: 0.55em;
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.timeline strong { color: var(--accent); }
+
+/* galleries */
+.gallery { display: grid; gap: 1em; margin: 1.5em 0; }
+.gallery .figure { margin: 0; }
+
+/* sources */
+.sources { font-size: 0.9em; }
+.sources ul { padding-left: 1.2em; }
+.source-url { color: var(--muted); font-size: 0.9em; }

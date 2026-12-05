@@ -1,0 +1,12 @@
+{{- /* Route overview: every stop with its local name and dates, linked to its heading. */ -}}
+{{- $p := . -}}
+<ol class="route-list">
+{{- range $p.Params.stops }}
+  {{- $h := index $p.Fragments.HeadingsMap .id }}
+  <li><a href="#{{ .id }}">{{ $h.Title }}</a>
+    {{- $sub := slice }}
+    {{- with .name_local }}{{ $sub = $sub | append . }}{{ end }}
+    {{- with .dates }}{{ $sub = $sub | append . }}{{ end }}
+    {{- with $sub }} <span class="route-local">{{ delimit . " · " }}</span>{{ end }}</li>
+{{- end }}
+</ol>

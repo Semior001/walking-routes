@@ -1,0 +1,8 @@
+{{- /* Shared <head> content; .css is the output-specific stylesheet in assets/css. */ -}}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ if .page.IsHome }}{{ site.Title }}{{ else }}{{ .page.Title }} | {{ site.Title }}{{ end }}</title>
+{{ with .page.Description }}<meta name="description" content="{{ . }}">{{ end }}
+{{- $fonts := resources.Get "css/fonts.css" | resources.ExecuteAsTemplate "css/fonts.css" site }}
+{{- $css := slice $fonts (resources.Get "css/common.css") (resources.Get .css) | resources.Concat .css | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">

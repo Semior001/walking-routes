@@ -4,6 +4,9 @@ subtitle: "Первый тестовый маршрут"
 description: "Тестовый путеводитель с форматом по умолчанию."
 city: Альфа
 country: Тестовая страна
+route:
+  distance_km: 2.5
+  duration: "1-2 часа"
 stops:
   - id: first
     name_local: "Első megálló"

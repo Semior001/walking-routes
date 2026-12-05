@@ -1,14 +1,12 @@
 <!doctype html>
 <html lang="{{ site.Language.Locale }}">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} | {{ site.Title }}{{ end }}</title>
-{{ with .Description }}<meta name="description" content="{{ . }}">{{ end }}
+{{ partial "head.html" (dict "page" . "css" "css/web.css") }}
 </head>
 <body>
-<header><a href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a></header>
-<main>
+<a class="skip-link" href="#main">{{ T "skipToContent" }}</a>
+<header class="site-header"><a href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a></header>
+<main id="main">
 {{ block "main" . }}{{ end }}
 </main>
 </body>

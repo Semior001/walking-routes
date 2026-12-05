@@ -1,0 +1,27 @@
+{{- /* Guide cover: optional cover photo, title, subtitle, place and route facts. Shared by the web hero and the print cover; .web selects the image variant. */ -}}
+{{- $p := .page -}}
+<header class="cover">
+{{- with $p.Params.cover }}
+  {{- $res := $p.Resources.Get . }}
+  {{- $entry := index (where (partialCached "guide/images.html" $p $p.RelPermalink) "file" .) 0 }}
+  {{- $images := slice ($res.Resize (printf "%dx" (cond (gt $res.Width 1600) 1600 $res.Width))) }}
+  {{- if $.web }}{{ $images = partial "guide/sizes.html" $res }}{{ end }}
+  {{- partial "figure.html" (dict "entry" $entry "images" $images "web" $.web) }}
+{{- end }}
+<p class="cover-place">{{ $p.Params.city }}, {{ $p.Params.country }}</p>
+<h1 class="cover-title">{{ $p.Title }}</h1>
+{{- with $p.Params.subtitle }}
+<p class="cover-subtitle">{{ . }}</p>
+{{- end }}
+<ul class="cover-facts">
+{{- with $p.Params.route }}
+  {{- with .distance_km }}
+  <li>{{ replace (printf "%v" .) "." "," }} {{ T "km" }}</li>
+  {{- end }}
+  {{- with .duration }}
+  <li>{{ . }}</li>
+  {{- end }}
+{{- end }}
+  <li>{{ T "stops" (len $p.Params.stops) }}</li>
+</ul>
+</header>

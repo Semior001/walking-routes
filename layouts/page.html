@@ -1,9 +1,27 @@
 {{ define "main" }}
-{{ if eq .Section "guides" }}{{ partial "guide/validate.html" . }}{{ end }}
+{{- if eq .Section "guides" }}
+{{ partial "guide/validate.html" . }}
+<article class="guide">
+{{ partial "guide/cover.html" (dict "page" . "web" true) }}
+<p class="download"><a class="download-link" href="{{ .RelPermalink }}{{ .File.ContentBaseName }}.pdf" download>{{ T "downloadPDF" }}</a></p>
+<nav class="toc" aria-label="{{ T "toc" }}">
+<details>
+<summary>{{ T "toc" }}</summary>
+{{ partial "guide/toc.html" . }}
+</details>
+</nav>
+<section class="route" aria-labelledby="route-title">
+<h2 class="route-title" id="route-title">{{ T "route" }}</h2>
+{{ partial "guide/route.html" . }}
+</section>
+<div class="guide-body">
+{{ .Content }}
+</div>
+</article>
+{{- else }}
 <article>
 <h1>{{ .Title }}</h1>
-{{ with .Params.subtitle }}<p>{{ . }}</p>{{ end }}
-{{ if eq .Section "guides" }}<p><a href="{{ .RelPermalink }}{{ .File.ContentBaseName }}.pdf" download>{{ T "downloadPDF" }}</a></p>{{ end }}
 {{ .Content }}
 </article>
+{{- end }}
 {{ end }}
