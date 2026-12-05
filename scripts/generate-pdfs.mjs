@@ -2,7 +2,7 @@
 // Usage: node scripts/generate-pdfs.mjs [publicDir]
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { chromium } from 'playwright';
+import { chromium } from '@playwright/test';
 import { serve } from './lib/serve.mjs';
 
 const dir = process.argv[2] ?? 'public';
