@@ -1,9 +1,28 @@
-{{- /* Route overview: every stop with its local name and dates, linked to its heading. */ -}}
+{{- /* Route overview: every stop with its local name and dates, linked to its heading, and the leg to the next stop.
+Totals need the walk meters, so they show only when the guide has map.json. */ -}}
 {{- $p := . -}}
+{{- $last := sub (len $p.Params.stops) 1 -}}
+{{- $meters := 0 -}}
+{{- $plain := 0 -}}
+{{- $overrides := 0 -}}
+{{- $transit := 0 -}}
 <ol class="route-list">
-{{- range $p.Params.stops }}
-  {{- $h := index $p.Fragments.HeadingsMap .id }}
-  <li><a href="#{{ .id }}">{{ $h.Title }}</a>
-    {{- with (partial "guide/stop.html" (dict "page" $p "id" .id)).subtitle }} <span class="route-local">{{ . }}</span>{{ end }}</li>
+{{- range $i, $s := $p.Params.stops }}
+  {{- $h := index $p.Fragments.HeadingsMap $s.id }}
+  <li><a href="#{{ $s.id }}">{{ $h.Title }}</a>
+    {{- with (partial "guide/stop.html" (dict "page" $p "id" $s.id)).subtitle }} <span class="route-local">{{ . }}</span>{{ end }}
+    {{- if lt $i $last }}
+      {{- $leg := partial "guide/leg.html" (dict "page" $p "i" $i) }}
+      {{- $meters = add $meters $leg.meters }}
+      {{- if $leg.override }}{{ $overrides = add $overrides $leg.minutes }}{{ else if eq $leg.mode "walk" }}{{ $plain = add $plain $leg.meters }}{{ end }}
+      {{- if not (in (slice "walk" "none") $leg.mode) }}{{ $transit = add $transit $leg.minutes }}{{ end }}
+      {{- with $leg.text }} <span class="route-leg">→ {{ . }}</span>{{ end }}
+    {{- end }}</li>
 {{- end }}
 </ol>
+{{- if $p.Resources.Get "map.json" }}
+  {{- $walk := add (int (math.Ceil (div (float $plain) 75))) $overrides }}
+  {{- $totals := slice (T "routeWalkTotal" (dict "km" (replace (printf "%.1f" (div (float $meters) 1000)) "." ",") "minutes" $walk)) }}
+  {{- if $transit }}{{ $totals = $totals | append (T "routeTransitTotal" (dict "n" $transit)) }}{{ end }}
+<p class="route-totals">{{ delimit $totals "; " }}</p>
+{{- end }}

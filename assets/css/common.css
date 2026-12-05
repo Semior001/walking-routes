@@ -50,6 +50,14 @@ img { max-width: 100%; height: auto; }
   font-style: italic;
 }
 
+/* the leg line follows the subtitle, so the subtitle's bottom margin moves below the leg line */
+.stop-subtitle:has(+ .stop-leg) { margin-bottom: 0.2em; }
+.stop-leg {
+  margin: 0 0 1.2em;
+  color: var(--muted);
+  font-size: 0.9em;
+}
+
 /* figures are centered, so one capped by height keeps its caption under the image */
 .figure { margin: 1.5em auto; }
 .figure img { display: block; width: 100%; background: var(--rule); }

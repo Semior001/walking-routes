@@ -1,11 +1,11 @@
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { build, fixtures, root } from '../lib/hugo.mjs';
-import { attrs, elements } from '../lib/html.mjs';
+import { attrs, byClass, elements, text } from '../lib/html.mjs';
 
 function files(dir, prefix = '') {
   return readdirSync(join(dir, prefix), { withFileTypes: true }).flatMap((e) =>
@@ -51,6 +51,7 @@ describe('fixture site', () => {
     for (const slug of ['alpha', 'beta']) {
       assert.ok(!out.includes(join('guides', slug, 'factcheck.md')), `${slug} factcheck.md`);
       assert.ok(!out.includes(join('guides', slug, 'images.yaml')), `${slug} images.yaml`);
+      assert.ok(!out.includes(join('guides', slug, 'map.json')), `${slug} map.json`);
       assert.ok(!out.includes(join('guides', slug, 'images', `${slug}.jpg`)), `${slug} original image`);
       assert.ok(!out.includes(join('guides', slug, 'images', 'wide.jpg')), `${slug} original wide image`);
       assert.ok(out.some((f) => f.startsWith(join('guides', slug, 'images', `${slug}_`))), `${slug} processed image`);
@@ -117,10 +118,118 @@ const buildVariant = (t, change, base = 'broken-bad-license') => {
   return res;
 };
 
-test('legs fixture builds', (t) => {
-  const res = build('legs');
-  t.after(() => rmSync(res.dest, { recursive: true, force: true }));
+// items returns the li children of a list element
+const items = (list) => list.childNodes.filter((n) => n.tagName === 'li');
+
+// the legs guide: s1 walk 600 m, s2 walk 900 m with a 15 min override, s3 none, s4 tram 2 for 10 min, s5 none
+describe('legs fixture', () => {
+  let site;
+  const page = (name) => readFileSync(join(site.dest, 'guides', 'g', name), 'utf8');
+  before(() => {
+    site = build('legs');
+    assert.equal(site.status, 0, site.stderr);
+  });
+  after(() => rmSync(site.dest, { recursive: true, force: true }));
+
+  test('route list shows the leg to the next stop', () => {
+    const legs = items(byClass(page('index.html'), 'ol', 'route-list')[0]).map((li) => li.childNodes.filter((n) => n.tagName === 'span' && attrs(n).class === 'route-leg').map(text).join(''));
+    assert.deepEqual(legs, ['→ 8 мин пешком', '→ 15 мин пешком', '', '→ 10 мин, трамвай 2', '', '']);
+  });
+
+  test('route totals sum walk meters and minutes, transit apart', () => {
+    assert.deepEqual(byClass(page('index.html'), 'p', 'route-totals').map(text), ['Пешком: 1,5 км, 23 мин; на транспорте: 10 мин']);
+  });
+
+  test('stop headings show the leg from the previous stop, except the first and after none', () => {
+    for (const name of ['index.html', 'print.html']) {
+      const html = page(name);
+      // the leg line, when present, is the second element after the heading, after the subtitle
+      const legs = elements(html, 'h2').filter((h) => /^s\d$/.test(attrs(h).id)).map((h) => {
+        const siblings = h.parentNode.childNodes.filter((n) => n.tagName);
+        const leg = siblings[siblings.indexOf(h) + 2];
+        return attrs(leg).class === 'stop-leg' ? text(leg) : '';
+      });
+      assert.deepEqual(legs, [
+        '',
+        'от предыдущей точки: 8 мин пешком',
+        'от предыдущей точки: 15 мин пешком',
+        '',
+        'от предыдущей точки: 10 мин, трамвай 2',
+        '',
+      ], name);
+    }
+  });
+
+  test('cover shows the distance computed from map.json', () => {
+    for (const name of ['index.html', 'print.html']) {
+      const facts = items(byClass(page(name), 'ul', 'cover-facts')[0]).map(text);
+      assert.deepEqual(facts, ['1,5 км', '6 остановок'], name);
+    }
+  });
+
+  test('map.json is not published', () => {
+    assert.ok(!files(site.dest).includes(join('guides', 'g', 'map.json')));
+  });
+});
+
+// rewrite replaces from with to in file name of the bundle g, asserting the fixture has from
+const rewrite = (g, name, from, to) => {
+  const path = join(g, name);
+  const src = readFileSync(path, 'utf8');
+  assert.ok(src.includes(from), `${name} has ${from}`);
+  writeFileSync(path, src.replace(from, to));
+};
+
+test('total walk time rounds the sum of meters, not each leg', (t) => {
+  const res = buildVariant(t, (g) => {
+    rewrite(g, 'index.md', '    next: { mode: walk, minutes: 15 }\n', '');
+    rewrite(g, 'map.json', '"meters": 600', '"meters": 610');
+    rewrite(g, 'map.json', '"meters": 900', '"meters": 910');
+  }, 'legs');
   assert.equal(res.status, 0, res.stderr);
+  const html = readFileSync(join(res.dest, 'guides', 'g', 'index.html'), 'utf8');
+  // legs: ceil(610 / 75) = 9 and ceil(910 / 75) = 13; total: ceil(1520 / 75) = 21
+  assert.deepEqual(byClass(html, 'span', 'route-leg').map(text), ['→ 9 мин пешком', '→ 13 мин пешком', '→ 10 мин, трамвай 2']);
+  assert.deepEqual(byClass(html, 'p', 'route-totals').map(text), ['Пешком: 1,5 км, 21 мин; на транспорте: 10 мин']);
+});
+
+test('a guide without map.json shows walk legs without time and no totals', (t) => {
+  const res = buildVariant(t, (g) => rmSync(join(g, 'map.json')), 'legs');
+  assert.equal(res.status, 0, res.stderr);
+  const html = readFileSync(join(res.dest, 'guides', 'g', 'index.html'), 'utf8');
+  assert.deepEqual(byClass(html, 'span', 'route-leg').map(text), ['→ пешком', '→ 15 мин пешком', '→ 10 мин, трамвай 2']);
+  assert.deepEqual(byClass(html, 'p', 'stop-leg').map(text), ['от предыдущей точки: пешком', 'от предыдущей точки: 15 мин пешком', 'от предыдущей точки: 10 мин, трамвай 2']);
+  assert.deepEqual(byClass(html, 'p', 'route-totals'), []);
+  assert.deepEqual(items(byClass(html, 'ul', 'cover-facts')[0]).map(text), ['6 остановок']);
+});
+
+describe('stale map.json fails the build', () => {
+  const cases = [
+    ['moved stop', '    coords: [47.5070, 19.0460]', '    coords: [47.5071, 19.0460]',
+      /map\.json is stale at stop 6 \(s6 \[47\.5071 19\.046\] walk, map\.json has s6 \[47\.507 19\.046\] walk\), run task map/],
+    ['changed mode', '    next: { mode: none }\n  - id: s4', '    next: { mode: walk }\n  - id: s4',
+      /map\.json is stale at stop 3 \(s3 \[47\.487 19\.047\] walk, map\.json has s3 \[47\.487 19\.047\] none\), run task map/],
+    ['renamed stop', '  - id: s1\n', '  - id: s0\n', /map\.json is stale at stop 1 \(s0 /],
+    ['added stop', '    coords: [47.5070, 19.0460]', '    coords: [47.5070, 19.0460]\n    next: { mode: walk }\n  - id: s7\n    coords: [47.5080, 19.0460]',
+      /map\.json is stale: it has 6 stops, the guide 7, run task map/],
+  ];
+  for (const [name, from, to, message] of cases) {
+    test(name, (t) => {
+      const res = buildVariant(t, (g) => {
+        rewrite(g, 'index.md', from, to);
+        if (name === 'renamed stop') rewrite(g, 'index.md', '{#s1}', '{#s0}');
+        if (name === 'added stop') appendFileSync(join(g, 'index.md'), '\n## Седьмая {#s7}\n\nТекст.\n');
+      }, 'legs');
+      assert.notEqual(res.status, 0, 'build must fail');
+      assert.match(res.stderr, message);
+    });
+  }
+});
+
+test('route.distance_km with map.json fails the build', (t) => {
+  const res = buildVariant(t, (g) => rewrite(g, 'index.md', 'country: Страна\n', 'country: Страна\nroute:\n  distance_km: 2.5\n'), 'legs');
+  assert.notEqual(res.status, 0, 'build must fail');
+  assert.match(res.stderr, /route\.distance_km is not allowed with map\.json/);
 });
 
 describe('invalid next fails the build', () => {
