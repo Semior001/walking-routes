@@ -1,6 +1,6 @@
 // Renders the print page of every guide in build-manifest.json to a PDF with Chromium.
 // Usage: node scripts/generate-pdfs.mjs [publicDir]
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 import { localHosts, serve } from './lib/serve.mjs';
@@ -59,7 +59,11 @@ async function render(guide) {
     if (problems.length) return problems;
 
     const path = join(dir, guide.pdfPath);
-    const pdf = await page.pdf({ path, preferCSSPageSize: true, printBackground: true, outline: true, tagged: true });
+    const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true, outline: true, tagged: true });
+    // The built site is committed, so an unchanged guide must give the same bytes. The creation and
+    // modification dates are the only varying part; blanking them with spaces keeps the xref offsets valid.
+    const text = pdf.toString('latin1').replace(/\/(CreationDate|ModDate) \(D:[^)]*\)/g, (m) => ' '.repeat(m.length));
+    await writeFile(path, Buffer.from(text, 'latin1'));
     const pages = pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length ?? 0;
     console.log(`${guide.slug}: ${path}, ${pages} pages, ${guide.format}, ${(pdf.length / 1024).toFixed(0)} KiB`);
     return problems;

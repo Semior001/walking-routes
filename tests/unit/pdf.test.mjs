@@ -42,6 +42,17 @@ describe('generated fixture PDFs', () => {
     assert.match(gen.stdout, /beta: .*beta\.pdf, \d+ pages, A4, \d+ KiB/);
   });
 
+  test('generator output is byte-identical across runs', async () => {
+    const path = join(site.dest, 'guides', 'alpha', 'alpha.pdf');
+    const first = readFileSync(path);
+    assert.doesNotMatch(first.toString('latin1'), /\/(CreationDate|ModDate)/);
+    // Chromium stamps dates with second precision, so a later second would show in an unblanked PDF.
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+    const again = script('generate-pdfs.mjs', site.dest);
+    assert.equal(again.status, 0, again.stderr);
+    assert.ok(readFileSync(path).equals(first), 'regenerated PDF differs');
+  });
+
   test('validation passes for A5 and A4 guides', () => {
     const res = script('validate-pdfs.mjs', site.dest);
     assert.equal(res.status, 0, res.stderr);
