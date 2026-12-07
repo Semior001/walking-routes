@@ -31,7 +31,13 @@ task setup
 | `task publish` | Builds the site, runs `task check`, then copies `public/` to the repository root. |
 | `task clean` | Removes `public/`, `resources/_gen/`, `test-results/` and `.review/`. The published copy in the root stays. |
 
-The usual loop is `task dev` while writing, then `task build && task check` before a commit. The print layout is a normal page at `/<lang>/guides/<dir>/print.html`, so `task dev` shows it too. Use `hugo server -D` to see draft guides.
+The usual loop is `task dev` while writing, then `task build && task check` before a commit. The print layout is a normal page at `/<lang>/guides/<dir>/print.html`, so `task dev` shows it too.
+
+Draft guides are left out of every build unless `DRAFTS` is set:
+
+- `task dev DRAFTS=1` serves the site with draft guides.
+- `task build DRAFTS=1` builds the site and the PDFs with draft guides. Run `task check` after it to validate them.
+- `task publish` refuses to run with `DRAFTS` set, so a draft never reaches the published root.
 
 ## Authoring a guide
 
@@ -55,10 +61,10 @@ content/guides/<dir>/
 
 `hugo new content` does not create `images/`. Create it when you add the first image.
 
-Fill in `description`, `city`, `country` and `color` before you run `hugo server -D`. The build rejects empty required fields, also in drafts. Remove `draft: true` from `index.md` when the guide is ready.
+Fill in `description`, `city`, `country` and `color` before you run `task dev DRAFTS=1`. The build rejects empty required fields, also in drafts. Remove `draft: true` from `index.md` and `index.en.md` together when the guide is ready. A draft `index.md` with a published `index.en.md` fails the build.
 
-- **Front matter.** `title`, `description`, `city`, `country`, `color` and `stops` are required. `color` is the guide colour as `#rrggbb`, used for the cover, the number discs, the route line, the asides and the map. Each stop `id` must match a level-2 heading id in the body (`## Западный вокзал {#nyugati}`). `pdf.format` is `A4` or `A5`; the default is `A5` from `hugo.toml`.
-- **`next`.** A stop's `next` says how to reach the next stop: walk (the default), `none`, or transit with its minutes.
+- **Front matter.** `title`, `description`, `city`, `country`, `color` and `stops` are required. `color` is the guide colour as `#rrggbb`, used for the cover, the number discs, the route line, the asides and the map. Each stop `id` must match a level-2 heading id in the body (`## Западный вокзал {#nyugati}`). `pdf.format` is `A4` or `A5`; the default is `A5` from `hugo.toml`. `currency` is `HUF` (the default) or `EUR` and applies to every price.
+- **`next`.** A stop's `next` says how to reach the next stop: walk (the default), `none`, or transit with its minutes. Transit modes are `tram`, `metro`, `bus`, `funicular` and `taxi`; `taxi` takes no `line`.
 - **`images.yaml`.** One entry per file in `images/`, with source, license, attribution, caption and alt text.
 - **`factcheck.md`.** One `## <id>` section per stop and per timeline section. Each checked claim has a status: `confirmed`, `corrected`, `legend`, `disputed` or `unverified`, with a source.
 - **Components.** Images are plain Markdown images. Shortcodes: `aside`, `gallery`, `timeline`, `sources`, `pagebreak`.
@@ -67,7 +73,7 @@ Fill in `description`, `city`, `country` and `color` before you run `hugo server
 
 The English text is `index.en.md` in the same bundle. It shares `images/`, `images.yaml` and `map.json` with the Russian page.
 
-- **Front matter.** `index.md` holds all route data: `color`, `cover`, `coords`, `next`, `price`, `visit`, `pdf` and the rest. `index.en.md` sets only `title`, `subtitle`, `description`, `city` and `country`, and per stop only `id` and `dates`. `title`, `description`, `city` and `country` are required. A `subtitle` or stop `dates` that `index.md` sets must be translated too.
+- **Front matter.** `index.md` holds all route data: `color`, `cover`, `coords`, `next`, `price`, `visit`, `pdf` and the rest. `index.en.md` sets only `title`, `subtitle`, `description`, `city`, `country` and `draft`, and per stop only `id` and `dates`. `title`, `description`, `city` and `country` are required. A `subtitle` or stop `dates` that `index.md` sets must be translated too.
 - **Stops.** `index.en.md` lists the same stop ids in the same order as `index.md`.
 - **Headings.** Each `h2` keeps the Russian heading id: `## Nyugati Railway Station {#nyugati}`. `factcheck.md` and the stop sections are keyed by it.
 - **Captions.** Each `images.yaml` entry gets an `en:` block with `caption` and `alt`. Source, license and attribution stay shared.
@@ -87,7 +93,7 @@ The build validates every guide and fails with the file and the problem, for exa
 - `index.en.md` sets a field that only `index.md` may set, its stop ids differ from `index.md`, an image has no `en:` caption or alt, or the bundle has no `index.md`;
 - an `aside` type is unknown, or a `compare` gallery does not have exactly 2 images;
 - a stop's `next` is invalid: on the last stop, empty, an unknown mode, transit without `minutes`, `minutes` or `line` where the mode forbids them, `price` on a mode that is not transit, or `up` or `down` on a mode that is not walk or without `map.json` (see docs/components.md);
-- a stop's `visit` or `price`, a `next.price`, `next.up` or `next.down` is not a non-negative integer, or a `price` or `next.price` is not divisible by 10;
+- a stop's `visit`, a `next.up` or `next.down` is not a non-negative integer, `currency` is not `HUF` or `EUR`, or a `price` or `next.price` breaks the currency rule: HUF is a non-negative integer divisible by 10, EUR is a non-negative number with at most 2 decimals (see docs/components.md);
 - `map.json` is stale (also when a walk leg has no `up` or `down`), or `route.distance_km` or `route.duration` is set together with `map.json`.
 
 ## Images
