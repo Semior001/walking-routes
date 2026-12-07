@@ -161,9 +161,9 @@ Gitea is the origin. CI builds the site and commits it to the repository root: `
 The site is served in two places:
 
 - A Gitea pages server serves the root of `main` at http://semior.pages.gitea.semior.dev/routes/ and the root of every other branch at `http://semior.pages.gitea.semior.dev/routes/@<branch>/`. Branch previews exist only here.
-- GitHub Pages serves `main` at `https://semior001.github.io/<repo>/`. Gitea push-mirrors the repository to GitHub. GitHub Pages has one deployment per repository, so it has no branch previews.
+- GitHub Pages serves `main` at `https://semior001.github.io/walking-routes/`. Gitea push-mirrors the repository to GitHub. GitHub Pages has one deployment per repository, so it has no branch previews.
 
-The build has no base URL. Hugo writes every URL in the HTML relative to the page (`relativeURLs`), and the font URLs in the CSS are relative to the stylesheet. So the same build works at `/routes/`, at `/routes/@<branch>/` and at `/<repo>/` on GitHub Pages.
+The build has no base URL. Hugo writes every URL in the HTML relative to the page (`relativeURLs`), and the font URLs in the CSS are relative to the stylesheet. So the same build works at `/routes/`, at `/routes/@<branch>/` and at `/walking-routes/` on GitHub Pages.
 
 ### URLs
 
