@@ -1,7 +1,8 @@
 {{- /* Guide cover: optional cover photo, title, subtitle, place and route facts. Shared by the web hero and the print cover; .web selects the image variant, .download (web only) is the PDF link. */ -}}
 {{- $p := .page -}}
+{{- $d := partialCached "guide/data.html" $p $p.RelPermalink -}}
 <header class="cover">
-{{- with $p.Params.cover }}
+{{- with $d.cover }}
   {{- $res := $p.Resources.Get . }}
   {{- $entry := partial "guide/entry.html" (dict "page" $p "file" .) }}
   {{- $images := partial "guide/sizes.html" $res }}
@@ -9,14 +10,14 @@
   {{- partial "figure.html" (dict "entry" $entry "images" $images "web" $.web) }}
 {{- end }}
 <div class="cover-text">
-<p class="cover-place">{{ $p.Params.city }}, {{ $p.Params.country }}</p>
+<p class="cover-place">{{ $d.city }}, {{ $d.country }}</p>
 <h1 class="cover-title">{{ $p.Title }}</h1>
-{{- with $p.Params.subtitle }}
+{{- with $d.subtitle }}
 <p class="cover-subtitle">{{ . }}</p>
 {{- end }}
 <ul class="cover-facts">
 {{- partial "guide/facts.html" (dict "page" $p) }}
-  <li>{{ T "stops" (len $p.Params.stops) }}</li>
+  <li>{{ T "stops" (len $d.stops) }}</li>
 </ul>
 {{- with $.download }}
 <p class="download"><a class="download-link" href="{{ . }}" download>{{ T "downloadPDF" }}</a></p>

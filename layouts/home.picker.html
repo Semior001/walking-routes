@@ -1,0 +1,37 @@
+{{- /* The root page: a link to the home page of each language. The script follows the link of the
+first browser language that has one, else English; without JS the links stay. */ -}}
+<!doctype html>
+<html lang="{{ site.Language.Locale }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{{- $titles := slice }}
+{{- range hugo.Sites }}{{ $titles = $titles | append .Title }}{{ end }}
+<title>{{ delimit $titles " | " }}</title>
+{{- partial "stylesheet.html" "css/web.css" }}
+</head>
+<body>
+<main id="main">
+<ul class="languages">
+{{- range hugo.Sites }}
+<li lang="{{ .Language.Locale }}">
+  <a class="home-title" href="{{ .Home.RelPermalink }}" hreflang="{{ .Language.Lang }}">{{ .Title }}</a>
+  {{- with .Params.description }}
+  <p class="home-lead">{{ . }}</p>
+  {{- end }}
+</li>
+{{- end }}
+</ul>
+</main>
+<script>
+(function () {
+  var links = {};
+  document.querySelectorAll('.languages a[hreflang]').forEach(function (a) { links[a.hreflang] = a.href; });
+  var lang = navigator.languages
+    .map(function (l) { return l.toLowerCase().split('-')[0]; })
+    .find(function (l) { return links[l]; });
+  location.replace(links[lang] || links.en);
+})();
+</script>
+</body>
+</html>

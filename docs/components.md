@@ -1,10 +1,11 @@
 # Guide components
 
-A guide is a page bundle under `content/guides/<dir>/`. The directory name is the guide slug and the PDF name. Create one with `hugo new content guides/<dir>`.
+A guide is a page bundle under `content/guides/<dir>/`. The directory name is the guide slug. The PDF of each language is `<dir>-<lang>.pdf`. Create one with `hugo new content guides/<dir>`.
 
 ```
 content/guides/<dir>/
-  index.md        guide text and front matter
+  index.md        guide text and front matter, Russian
+  index.en.md     English translation, optional
   factcheck.md    fact-check notes, never published
   images.yaml     image manifest, never published
   images/*.jpg    original photos; only resized copies are published
@@ -21,6 +22,7 @@ city: Будапешт
 country: Венгрия
 color: "#e0703a"                 # guide colour: cover, number discs, route line, asides, map route
 cover: images/cover.jpg          # optional; must be listed in images.yaml
+aliases: ["../../guides/<dir>/"] # optional; old URL, relative to ru/guides/
 route:                           # optional; from research, never invented
   distance_km: 4.5               # not allowed with map.json, which gives the computed distance
   duration: "3-4 часа"           # not allowed with map.json, which gives the computed total time
@@ -38,6 +40,26 @@ image_exempt: [mcdonalds]        # optional; stops without a suitable licensed i
 ```
 
 Required: `title`, `description`, `city`, `country`, `color`, `stops`. The build fails when a required field is missing, `color` is not `#rrggbb`, a stop id has no heading or is listed twice, `visit` or `price` is not a non-negative integer, `price` is not divisible by 10, or `image_exempt` names an unknown stop.
+
+### Translation
+
+`index.en.md` holds only translated text. Every other field comes from `index.md`, so a price or a coordinate has one source and `map.json` is checked against one front matter.
+
+```yaml
+title: "Budapest: Gellért Hill"
+subtitle: "From the Great Market Hall to the Citadella"
+description: "..."
+city: Budapest
+country: Hungary
+stops:
+  - id: customs-house            # same ids, same order as index.md
+    dates: "1870-1874"
+```
+
+- Page fields: `title`, `subtitle`, `description`, `city`, `country`. Required: `title`, `description`, `city`, `country`, and `subtitle` when `index.md` sets it.
+- Stop fields: `id` and `dates`. `dates` is required on a stop whose `index.md` entry sets it.
+
+The build fails when `index.en.md` sets any other field, when its stop ids differ from `index.md`, or when the bundle has no `index.md`. `factcheck.md` stays Russian; the checks that read it run on the Russian page only.
 
 ### Segment to the next stop
 
@@ -100,6 +122,12 @@ A stop with `visit` or `price` gets one more line. The visit time is written lik
 ```
 
 Other headings keep their ids and get no number.
+
+In `index.en.md` every level-2 heading keeps the id of the Russian heading, because `factcheck.md`, the stop list and `images.yaml` `section` are keyed by it:
+
+```markdown
+## Nyugati Railway Station {#nyugati}
+```
 
 ## Images
 
@@ -185,9 +213,12 @@ One entry per file under `images/`. Unlisted files fail the build.
   attribution: "Fortepan / <donor>"
   caption: "..."                 # Russian
   alt: "..."                     # Russian
+  en:                            # required when the bundle has index.en.md
+    caption: "..."
+    alt: "..."
 ```
 
-Required: `file`, `section`, `archive`, `source_url`, `license`, `attribution`, `caption`, `alt`. `section` must be a heading id, and every entry except the cover must be used in the text. Allowed licenses: Public domain, CC0, CC BY, CC BY-SA, with an optional version (1.0 to 4.0, 2.5) and port (`CC BY-SA 3.0 DE`). When a guide has images, every stop needs at least one image or an `image_exempt` entry.
+Required: `file`, `section`, `archive`, `source_url`, `license`, `attribution`, `caption`, `alt`, and `en.caption` and `en.alt` when the bundle has `index.en.md`. English pages read the caption and alt from `en:`; the other fields are shared. `section` must be a heading id, and every entry except the cover must be used in the text. Allowed licenses: Public domain, CC0, CC BY, CC BY-SA, with an optional version (1.0 to 4.0, 2.5) and port (`CC BY-SA 3.0 DE`). When a guide has images, every stop needs at least one image or an `image_exempt` entry.
 
 ## factcheck.md
 

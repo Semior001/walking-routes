@@ -5,6 +5,8 @@ description: "Русскоязычный карманный путеводите
 city: Будапешт
 country: Венгрия
 color: "#4fb3b0"
+# the old URL before /ru/; a relative alias starts at ru/guides/, so ../../ is the site root
+aliases: ["../../guides/gellert-hill/"]
 cover: images/saros-furdo-1894.jpg
 stops:
   - id: customs-house

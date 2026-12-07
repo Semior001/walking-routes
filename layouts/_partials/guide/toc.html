@@ -5,7 +5,7 @@
   {{- range .Headings }}
     {{- if eq .Level 2 }}
       {{- $n := (partial "guide/stop.html" (dict "page" $p "id" .ID)).n }}
-  <li{{ if not $n }} class="toc-extra"{{ end }}><a href="#{{ .ID }}">{{ with $n }}{{ partial "guide/stop-number.html" . }} {{ end }}{{ .Title }}</a></li>
+  <li{{ if not $n }} class="toc-extra"{{ end }}><a href="#{{ .ID }}">{{ with $n }}{{ partial "guide/stop-number.html" . }} {{ end }}{{ .Title | htmlUnescape }}</a></li>
     {{- end }}
   {{- end }}
 {{- end }}

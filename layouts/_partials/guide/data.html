@@ -1,0 +1,31 @@
+{{- /* Returns the guide front matter of page .: the params of its default language page, with the translatable fields
+taken from . itself, stop fields matched by stop id. So route data, prices, colour and PDF format have one source, and
+map.json is checked against one front matter. */ -}}
+{{- $p := . -}}
+{{- $t := partial "guide/translatable.html" -}}
+{{- $base := partialCached "guide/base.html" $p $p.RelPermalink -}}
+{{- $d := dict -}}
+{{- range $k, $v := $base.Params -}}
+  {{- if not (or (in $t.page $k) (eq $k "stops")) }}{{ $d = merge $d (dict $k $v) }}{{ end -}}
+{{- end -}}
+{{- range $k := $t.page -}}
+  {{- with index $p.Params $k }}{{ $d = merge $d (dict $k .) }}{{ end -}}
+{{- end -}}
+{{- with $base.Params.stops -}}
+  {{- $stops := slice -}}
+  {{- range $s := . -}}
+    {{- $m := dict -}}
+    {{- range $k, $v := $s -}}
+      {{- if not (in $t.stop $k) }}{{ $m = merge $m (dict $k $v) }}{{ end -}}
+    {{- end -}}
+    {{- range first 1 (where ($p.Params.stops | default slice) "id" $s.id) -}}
+      {{- $own := . -}}
+      {{- range $k := $t.stop -}}
+        {{- with index $own $k }}{{ $m = merge $m (dict $k .) }}{{ end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $stops = $stops | append $m -}}
+  {{- end -}}
+  {{- $d = merge $d (dict "stops" $stops) -}}
+{{- end -}}
+{{- return $d -}}

@@ -17,11 +17,11 @@ for (const guide of manifest.guides) {
   const problems = await validate(path, guide).catch((err) => [`read pdf: ${err.message}`]);
   if (problems.length) {
     failed = true;
-    console.error(`${guide.slug}: ${path}`);
+    console.error(`${guide.lang}/${guide.slug}: ${path}`);
     for (const p of problems) console.error(`  ${p}`);
     continue;
   }
-  console.log(`${guide.slug}: ok`);
+  console.log(`${guide.lang}/${guide.slug}: ok`);
 }
 if (failed) process.exit(1);
 

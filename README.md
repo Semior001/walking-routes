@@ -1,6 +1,6 @@
 # Illustrated historical walks
 
-A static site and PDF pipeline for illustrated historical walking guides. Guides are written in Russian. The site is built with Hugo, and each guide also gets a PDF rendered by Chromium through Playwright. The guides so far are walks through Budapest.
+A static site and PDF pipeline for illustrated historical walking guides. Guides are written in Russian and translated into English. The site is built with Hugo, and each guide also gets a PDF per language rendered by Chromium through Playwright. The guides so far are walks through Budapest.
 
 ## Requirements
 
@@ -31,11 +31,11 @@ task setup
 | `task publish` | Builds the site, runs `task check`, then copies `public/` to the repository root. |
 | `task clean` | Removes `public/`, `resources/_gen/`, `test-results/` and `.review/`. The published copy in the root stays. |
 
-The usual loop is `task dev` while writing, then `task build && task check` before a commit. The print layout is a normal page at `/guides/<dir>/print.html`, so `task dev` shows it too. Use `hugo server -D` to see draft guides.
+The usual loop is `task dev` while writing, then `task build && task check` before a commit. The print layout is a normal page at `/<lang>/guides/<dir>/print.html`, so `task dev` shows it too. Use `hugo server -D` to see draft guides.
 
 ## Authoring a guide
 
-A guide is a page bundle under `content/guides/<dir>/`. The directory name is the slug and the PDF file name. Guides are found from the build manifest, so a new guide needs no template, script or config change.
+A guide is a page bundle under `content/guides/<dir>/`. The directory name is the slug. The PDF of each language is `<dir>-<lang>.pdf`. Guides are found from the build manifest, so a new guide needs no template, script or config change.
 
 ```sh
 hugo new content guides/<dir>
@@ -45,7 +45,8 @@ This creates a draft bundle from `archetypes/guides/`:
 
 ```
 content/guides/<dir>/
-  index.md        front matter and guide text
+  index.md        front matter and guide text, Russian
+  index.en.md     English translation, optional
   factcheck.md    fact-check notes, never published
   images.yaml     image manifest, never published
   images/         original images; only resized copies are published
@@ -62,6 +63,18 @@ Fill in `description`, `city`, `country` and `color` before you run `hugo server
 - **`factcheck.md`.** One `## <id>` section per stop and per timeline section. Each checked claim has a status: `confirmed`, `corrected`, `legend`, `disputed` or `unverified`, with a source.
 - **Components.** Images are plain Markdown images. Shortcodes: `aside`, `gallery`, `timeline`, `sources`, `pagebreak`.
 
+### English translation
+
+The English text is `index.en.md` in the same bundle. It shares `images/`, `images.yaml` and `map.json` with the Russian page.
+
+- **Front matter.** `index.md` holds all route data: `color`, `cover`, `coords`, `next`, `price`, `visit`, `pdf` and the rest. `index.en.md` sets only `title`, `subtitle`, `description`, `city` and `country`, and per stop only `id` and `dates`. `title`, `description`, `city` and `country` are required. A `subtitle` or stop `dates` that `index.md` sets must be translated too.
+- **Stops.** `index.en.md` lists the same stop ids in the same order as `index.md`.
+- **Headings.** Each `h2` keeps the Russian heading id: `## Nyugati Railway Station {#nyugati}`. `factcheck.md` and the stop sections are keyed by it.
+- **Captions.** Each `images.yaml` entry gets an `en:` block with `caption` and `alt`. Source, license and attribution stay shared.
+- **UI strings.** `i18n/ru.yaml` and `i18n/en.yaml` hold the same keys.
+
+`factcheck.md` stays Russian. A guide without `index.en.md` builds in Russian only; its language switch goes to the English home page.
+
 [docs/components.md](docs/components.md) is the full reference for front matter, components, `images.yaml` and `factcheck.md`.
 
 The build validates every guide and fails with the file and the problem, for example:
@@ -71,6 +84,7 @@ The build validates every guide and fails with the file and the problem, for exa
 - `factcheck.md` is missing;
 - an image is missing, not listed in `images.yaml`, not used in the text, has an unknown `section`, or has a license that is not allowed;
 - a stop has no image and is not in `image_exempt` (only when the guide has images), or `image_exempt` names an unknown stop;
+- `index.en.md` sets a field that only `index.md` may set, its stop ids differ from `index.md`, an image has no `en:` caption or alt, or the bundle has no `index.md`;
 - an `aside` type is unknown, or a `compare` gallery does not have exactly 2 images;
 - a stop's `next` is invalid: on the last stop, empty, an unknown mode, transit without `minutes`, `minutes` or `line` where the mode forbids them, `price` on a mode that is not transit, or `up` or `down` on a mode that is not walk or without `map.json` (see docs/components.md);
 - a stop's `visit` or `price`, a `next.price`, `next.up` or `next.down` is not a non-negative integer, or a `price` or `next.price` is not divisible by 10;
@@ -86,7 +100,7 @@ Use only images that are free to republish in print and online:
 - A caption describes only what the image shows. Do not claim that an old photo shows a place as it is today.
 - When no suitable licensed image exists for a stop, add the stop id to `image_exempt`.
 
-Every figure shows its attribution and license under the caption. The PDF also ends with an "Иллюстрации" list of all images.
+Every figure shows its attribution and license under the caption. The PDF also ends with a list of all images ("Иллюстрации" / "Illustrations").
 
 Images are committed to the repository. `task images` downloads every `images.yaml` entry whose file is missing, from its `download_url`. It checks that the file is a JPEG or PNG and caps the long side at 2000 px. Existing files are skipped. The build itself never uses the network.
 
@@ -119,10 +133,10 @@ The basemap layers are limited to 150 KB per guide; the script fails above it.
 
 `task build` runs `hugo` and then `scripts/generate-pdfs.mjs`:
 
-1. Hugo writes `public/build-manifest.json` with the print page URL, PDF path, page format and colour of every guide.
+1. Hugo writes `public/build-manifest.json` with the language, print page URL, PDF path, page format and colour of every guide in every language.
 2. The script serves `public/` locally under the subpath `/sub/`, as the pages server does, and opens each print page in headless Chromium with print media. A root-relative URL then fails the build.
 3. It fails the build on a console error, a failed or external request, or a broken image.
-4. It writes `public/guides/<dir>/<dir>.pdf` with an outline and tagged content.
+4. It writes `public/<lang>/guides/<dir>/<dir>-<lang>.pdf` with an outline and tagged content.
 
 `task check` then runs `scripts/validate-pdfs.mjs`. It checks page size, header and footer, outline, internal links and embedded fonts.
 
@@ -131,15 +145,36 @@ The PDF has a cover page in the guide colour, without margins, header or footer,
 Limits:
 
 - The table of contents has no page numbers. Chromium does not support `target-counter()`, so entries are links only.
-- The site and PDF text are Russian only: `hugo.toml` sets `locale = "ru"` and `i18n/` has only `ru.yaml`.
 - Supported page formats are A4 and A5.
 - `task review-pdf` does not render the route page or the web map; check them by hand after a map or route change.
 
 ## Deployment
 
-The site is served by a Gitea pages server. It serves the root of `main` at http://semior.pages.gitea.semior.dev/routes/ and the root of every other branch at `http://semior.pages.gitea.semior.dev/routes/@<branch>/`. The built site is committed to the repository root: `index.html`, `build-manifest.json`, `css/`, `fonts/` and `guides/`. Do not edit these by hand; `task publish` replaces them.
+Gitea is the origin. CI builds the site and commits it to the repository root: `index.html`, `build-manifest.json`, `css/`, `fonts/`, `ru/`, `en/` and `guides/`. `PUBLISHED` in `Taskfile.yml` lists these entries. Do not edit them by hand; `task publish` replaces them.
 
-The build has no base URL. Hugo writes every URL in the HTML relative to the page (`relativeURLs`), and the font URLs in the CSS are relative to the stylesheet. So the same build works at `/routes/` and at `/routes/@<branch>/`.
+The site is served in two places:
+
+- A Gitea pages server serves the root of `main` at http://semior.pages.gitea.semior.dev/routes/ and the root of every other branch at `http://semior.pages.gitea.semior.dev/routes/@<branch>/`. Branch previews exist only here.
+- GitHub Pages serves `main` at `https://semior001.github.io/<repo>/`. Gitea push-mirrors the repository to GitHub. GitHub Pages has one deployment per repository, so it has no branch previews.
+
+The build has no base URL. Hugo writes every URL in the HTML relative to the page (`relativeURLs`), and the font URLs in the CSS are relative to the stylesheet. So the same build works at `/routes/`, at `/routes/@<branch>/` and at `/<repo>/` on GitHub Pages.
+
+### URLs
+
+- `/` is a language picker. A script follows the first browser language that has a page, else `en/`. Without JS it shows two links.
+- `ru/` and `en/` are the home pages. A guide is at `<lang>/guides/<dir>/`, its PDF at `<lang>/guides/<dir>/<dir>-<lang>.pdf`.
+- Each page header links to the same page in the other language, or to the other home page when the page has no translation.
+- The old URLs `guides/` and `guides/<dir>/` redirect to `ru/guides/` and `ru/guides/<dir>/` through Hugo `aliases`. The old PDF URLs `guides/<dir>/<dir>.pdf` are gone.
+
+### GitHub Pages
+
+`.github/workflows/pages.yml` deploys the committed root. It does not build: Gitea CI already built and checked it. It copies only the `PUBLISHED` entries, read from `Taskfile.yml`, into `_site/`, and fails when an entry is missing. Sources such as `content/` stay off GitHub Pages.
+
+The workflow runs on manual dispatch and on a push to `main` that changes a `PUBLISHED` entry. The `paths` filter repeats `PUBLISHED`, because YAML cannot read the Taskfile; a unit test keeps them equal. A source push does not change these paths, so it does not deploy a stale site. The mirrored `chore: publish site` commit does.
+
+Gitea runs `.github/workflows/` only when `.gitea/workflows/` does not exist. Keep `.gitea/workflows/`, or Gitea runs `pages.yml` too.
+
+### Gitea CI
 
 `.gitea/workflows/build.yml` runs on a push to any branch and on manual dispatch. It installs the pinned Hugo and Task, then runs `task publish`. On a push it commits the changed site as `chore: publish site` and pushes it to the same branch with the workflow token, so that token needs write access to the repository. PDFs and resized images are byte-identical across builds, so a push that does not change the site commits nothing. If the publish commit starts a run, that run commits nothing. The push has a lease on the commit that started the run. If the branch moved during the run, the push is rejected and the step passes; the run for the newer push publishes. If the branch was deleted during the run, for example on merge, the push is rejected as well, so the branch does not come back.
 
@@ -159,4 +194,8 @@ git push --force-with-lease
 
 A publish commit changes only the published files, so skipping it loses no source change. Do not take one side with `git checkout --ours`: it fails on a file that `main` deleted, and an empty commit stops the rebase. You do not need to run `task publish` locally.
 
-The pages server serves the whole repository root, not only the built site. Sources such as `content/` with `factcheck.md` and the original images are reachable through it as well.
+The Gitea pages server serves the whole repository root, not only the built site. Sources such as `content/` with `factcheck.md` and the original images are reachable through it as well.
+
+## License
+
+The code and the guide text are under the MIT license, see [LICENSE](LICENSE). Images, fonts and map data have their own licenses, see [NOTICE.md](NOTICE.md).

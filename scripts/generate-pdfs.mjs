@@ -16,7 +16,7 @@ try {
     const problems = await render(guide);
     if (problems.length) {
       failed = true;
-      console.error(`${guide.slug}: ${problems.length} problem(s) in ${guide.printURL}`);
+      console.error(`${guide.lang}/${guide.slug}: ${problems.length} problem(s) in ${guide.printURL}`);
       for (const p of problems) console.error(`  ${p}`);
     }
   }
@@ -65,7 +65,7 @@ async function render(guide) {
     const text = pdf.toString('latin1').replace(/\/(CreationDate|ModDate) \(D:[^)]*\)/g, (m) => ' '.repeat(m.length));
     await writeFile(path, Buffer.from(text, 'latin1'));
     const pages = pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length ?? 0;
-    console.log(`${guide.slug}: ${path}, ${pages} pages, ${guide.format}, ${(pdf.length / 1024).toFixed(0)} KiB`);
+    console.log(`${guide.lang}/${guide.slug}: ${path}, ${pages} pages, ${guide.format}, ${(pdf.length / 1024).toFixed(0)} KiB`);
     return problems;
   } finally {
     await page.close();

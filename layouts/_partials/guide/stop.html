@@ -3,7 +3,7 @@
 {{- $sub := slice -}}
 {{- $visit := 0 -}}
 {{- $price := 0 -}}
-{{- range $i, $s := .page.Params.stops -}}
+{{- range $i, $s := (partialCached "guide/data.html" .page .page.RelPermalink).stops -}}
   {{- if eq $s.id $.id -}}
     {{- $n = add $i 1 -}}
     {{- with $s.name_local }}{{ $sub = $sub | append . }}{{ end -}}

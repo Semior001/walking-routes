@@ -35,12 +35,15 @@ try {
     await renderPdf(guide, pages);
     for (const [name, opts] of Object.entries(viewports)) await screenshotWeb(guide, name, opts);
   }
-  for (const [name, opts] of Object.entries(viewports)) {
-    const page = await browser.newPage(opts);
-    await page.goto(server.url, { waitUntil: 'load' });
-    await settle(page);
-    await page.screenshot({ path: join(out, 'web', `home-${name}.png`), fullPage: true });
-    await page.close();
+  // each language has its own home; the root only sends the reader to one of them
+  for (const lang of new Set(manifest.guides.map((g) => g.lang))) {
+    for (const [name, opts] of Object.entries(viewports)) {
+      const page = await browser.newPage(opts);
+      await page.goto(`${server.url}${lang}/`, { waitUntil: 'load' });
+      await settle(page);
+      await page.screenshot({ path: join(out, 'web', `home-${lang}-${name}.png`), fullPage: true });
+      await page.close();
+    }
   }
 } finally {
   await browser.close();
@@ -126,18 +129,18 @@ async function renderPdf(guide, pages) {
       document.body.replaceChildren(canvas);
       await p.render({ canvas, viewport: vp }).promise;
     }, i);
-    const file = join(out, 'pdf', `${guide.slug}-p${String(i).padStart(3, '0')}-${label}.png`);
+    const file = join(out, 'pdf', `${guide.slug}-${guide.lang}-p${String(i).padStart(3, '0')}-${label}.png`);
     await page.locator('canvas').screenshot({ path: file });
   }
   await page.close();
-  console.log(`${guide.slug}: pdf pages ${pages.map(([i, l]) => `${i} (${l})`).join(', ')}`);
+  console.log(`${guide.lang}/${guide.slug}: pdf pages ${pages.map(([i, l]) => `${i} (${l})`).join(', ')}`);
 }
 
 async function screenshotWeb(guide, name, opts) {
   const page = await browser.newPage(opts);
   await page.goto(server.url + guide.url, { waitUntil: 'load' });
   await settle(page);
-  const shot = (label) => page.screenshot({ path: join(out, 'web', `${guide.slug}-${name}-${label}.png`) });
+  const shot = (label) => page.screenshot({ path: join(out, 'web', `${guide.slug}-${guide.lang}-${name}-${label}.png`) });
   await page.evaluate(() => window.scrollTo(0, 0));
   await shot('top');
   await page.evaluate(() => document.querySelector('nav.toc details')?.setAttribute('open', ''));

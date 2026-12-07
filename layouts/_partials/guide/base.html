@@ -1,0 +1,12 @@
+{{- /* Returns the default language page of the bundle of page ., or . itself when it is in the default language. A
+translation takes its route data from that page. The only place that reads .Translations for guide data. */ -}}
+{{- $base := . -}}
+{{- $lang := hugo.Sites.Default.Language.Lang -}}
+{{- if ne .Language.Lang $lang -}}
+  {{- $base = index (where .Translations "Language.Lang" $lang) 0 -}}
+  {{- if not $base -}}
+    {{- errorf "guide %s: no %s page in the bundle, a translation takes its route data from it" .File.Path $lang -}}
+    {{- $base = . -}}
+  {{- end -}}
+{{- end -}}
+{{- return $base -}}

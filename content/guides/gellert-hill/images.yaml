@@ -10,6 +10,9 @@
   attribution: "Fortepan / Budapest Főváros Levéltára. Levéltári jelzet: HU.BFL.XV.19.d.1.05.019"
   caption: Главная таможня со стороны набережной, около 1874
   alt: Длинное здание с арочными окнами на углу немощёной набережной, на переднем плане кучи брусчатки
+  en:
+    caption: "Main Customs House from the embankment, around 1874"
+    alt: "A long building with arched windows on the corner of an unpaved embankment, heaps of paving stones in the foreground"
 - file: images/customs-house-courtyard-c1874.jpg
   section: customs-house
   subject: Fővám tér, a Fővámpalota díszudvara (később a Corvinus Egyetem aulája). A felvétel az 1874 körül készült.
@@ -22,6 +25,9 @@
   attribution: "Fortepan / Budapest Főváros Levéltára. Levéltári jelzet: HU.BFL.XV.19.d.1.05.024"
   caption: Парадный двор таможни, сегодня аула Университета Корвина, около 1874
   alt: Двор в несколько ярусов арок и колонн, в глубине сквозной проезд
+  en:
+    caption: "The main courtyard of the customs house, today the aula of Corvinus University, around 1874"
+    alt: "A courtyard with several tiers of arches and columns, a passage through to the street at the back"
 - file: images/market-hall-1904.jpg
   section: market-hall
   subject: Fővám tér, szemben a Központi Vásárcsarnok.
@@ -34,6 +40,9 @@
   attribution: Fortepan / Deutsche Fotothek / Brück und Sohn
   caption: Площадь Фёвам и Центральный рынок, 1904
   alt: Кирпичный фасад рынка с высоким порталом и угловыми башнями, перед ним пустая мощёная площадь
+  en:
+    caption: "Fővám Square and the Great Market Hall, 1904"
+    alt: "The brick facade of the market hall with a tall portal and corner towers, an empty paved square in front of it"
 - file: images/market-hall-1970.jpg
   section: market-hall
   subject: Fővám (Dimitrov) tér, Központi Vásárcsarnok.
@@ -46,6 +55,9 @@
   attribution: Fortepan / Ferencvárosi Helytörténeti Gyűjtemény
   caption: Главный неф Центрального рынка, 1970
   alt: Вид с галереи на центральный проход между рядами лавок под металлическими фермами крыши
+  en:
+    caption: "The main nave of the Great Market Hall, 1970"
+    alt: "A view from the gallery of the central aisle between rows of stalls under the metal roof trusses"
 - file: images/liberty-bridge-1896.jpg
   section: liberty-bridge
   subject: a Szabadság (Ferenc József) híd építése. A felvétel 1896-ban készült.
@@ -58,6 +70,9 @@
   attribution: Fortepan / Plohn József
   caption: Строительство моста Франца Иосифа, 1896
   alt: Недостроенный ферменный мост с лесами на опорах, за рекой скалистая гора с крепостью на вершине, на переднем плане баржи
+  en:
+    caption: "Construction of Franz Joseph Bridge, 1896"
+    alt: "An unfinished truss bridge with scaffolding on the piers, a rocky hill with a fortress on top across the river, barges in the foreground"
 - file: images/liberty-bridge-1945.jpg
   section: liberty-bridge
   subject: a lerombolt Szabadság (Ferenc József) híd a pesti alsó rakpart felől nézve, háttérben a Gellért-hegy, fenn a Citadella.
@@ -70,6 +85,9 @@
   attribution: Fortepan
   caption: Взорванный мост Франца Иосифа с пештской набережной, на заднем плане гора Геллерт и Цитадель, 1945
   alt: Мост с обрушенным пролётом, за рекой гора с крепостью, на набережной сложены фермы
+  en:
+    caption: "The blown-up Franz Joseph Bridge from the Pest embankment, with Gellért Hill and the Citadella behind, 1945"
+    alt: "A bridge with a collapsed span, a hill with a fortress across the river, trusses stacked on the embankment"
 - file: images/liberty-bridge-1946.jpg
   section: liberty-bridge
   subject: kilátás a Só utca 2-es számú ház erkélyéről a Fővám tér felé. A felvétel a lerombolt Ferenc József híd újjáépítése után, 1946. augusztus 20-án, az átnevezés napján, a Szabadság híd átadásakor készült.
@@ -82,6 +100,9 @@
   attribution: Fortepan / Gara család
   caption: Площадь Фёвам в день открытия моста Свободы, 20 августа 1946
   alt: Толпа заполняет площадь перед въездом на мост, за рекой здания Буды
+  en:
+    caption: "Fővám Square on the day Liberty Bridge opened, 20 August 1946"
+    alt: "A crowd fills the square in front of the bridge approach, the buildings of Buda across the river"
 - file: images/saros-furdo-1894.jpg
   section: gellert-baths
   subject: a Gellért-hegy a Fővámpalota előtti rakpartról nézve. Fenn a Citadella, a hegy lábánál a Sáros fürdő. A felvétel 1894-ben készült.
@@ -94,6 +115,9 @@
   attribution: "Fortepan / Budapest Főváros Levéltára. Levéltári jelzet: HU.BFL.XV.19.d.1.07.129"
   caption: Гора Геллерт с набережной у таможни, наверху Цитадель, у подножия «Грязевая купальня», 1894
   alt: Скалистая гора за Дунаем, на вершине крепость, у подножия низкие постройки купальни
+  en:
+    caption: "Gellért Hill from the embankment by the customs house, the Citadella on top, the “Mud Bath” at its foot, 1894"
+    alt: "A rocky hill across the Danube, a fortress on the top, the low buildings of the baths at its foot"
 - file: images/gellert-baths-1928.jpg
   section: gellert-baths
   subject: Gellért Gyógyfürdő, hullámmedence.
@@ -106,6 +130,9 @@
   attribution: Fortepan / Album020
   caption: Волновой бассейн купальни Геллерт, 1928
   alt: Купальщики в бассейне с волнами, вокруг терраса с зонтиками
+  en:
+    caption: "The wave pool of the Gellért Baths, 1928"
+    alt: "Bathers in a pool with waves, a terrace with parasols around it"
 - file: images/cave-church-1937.jpg
   section: cave-church
   subject: Szent Gellért tér, Sziklatemplom.
@@ -118,6 +145,9 @@
   attribution: Fortepan / Saly Noémi
   caption: Пещерная церковь, 1937
   alt: Вход в пещеру в скале за кованой решёткой, внизу набережная с трамваем и мост через Дунай
+  en:
+    caption: "The Cave Church, 1937"
+    alt: "A cave entrance in the rock behind a wrought-iron grille, below it an embankment with a tram and a bridge over the Danube"
 - file: images/cave-church-1969.jpg
   section: cave-church
   subject: kilátás a Gellért Szállóból, a Gellért-hegy oldalában a befalazott Sziklatemplom.
@@ -130,6 +160,9 @@
   attribution: Fortepan / FŐMTERV
   caption: Замурованная пещерная церковь, вид из отеля Геллерт, 1969
   alt: Скала с замурованным входом в пещеру, перед ней сквер, за рекой дома Пешта
+  en:
+    caption: "The walled-up Cave Church seen from the Hotel Gellért, 1969"
+    alt: "A rock with a walled-up cave entrance, a small park in front of it, the houses of Pest across the river"
 - file: images/citadella-1903.jpg
   section: citadella
   subject: Citadella.
@@ -142,6 +175,9 @@
   attribution: Fortepan / Deutsche Fotothek / Brück und Sohn
   caption: Цитадель, 1903
   alt: Глухая каменная стена крепости с редкими окнами и приставными лестницами
+  en:
+    caption: "The Citadella, 1903"
+    alt: "A blank stone fortress wall with a few windows and ladders leaning against it"
 - file: images/liberty-statue-1947.jpg
   section: liberty-statue
   subject: Felszabadulási Emlékmű (Kisfaludi Strobl Zsigmond).
@@ -154,6 +190,9 @@
   attribution: Fortepan / Somlói Miklós dr.
   caption: Памятник освобождения, 1947
   alt: Фигура женщины с пальмовой ветвью над головой на высоком постаменте, вокруг склон с тропинками
+  en:
+    caption: "The Liberation Monument, 1947"
+    alt: "A figure of a woman holding a palm branch above her head on a tall pedestal, a slope with paths around it"
 - file: images/liberty-statue-1956.jpg
   section: liberty-statue
   subject: a Felszabadulási Emlékmű (Kisfaludi Strobl Zsigmond) ledöntött "Felszabadító szovjet katona" mellékalakjának darabolása.
@@ -166,6 +205,9 @@
   attribution: Fortepan / Klausz Ádám
   caption: Обломки сваленной фигуры советского солдата у постамента, 1956
   alt: Мальчики у подножия памятника среди металлических обломков большой статуи
+  en:
+    caption: "Pieces of the toppled Soviet soldier figure by the pedestal, 1956"
+    alt: "Boys at the foot of the monument among the metal fragments of a large statue"
 - file: images/saint-gellert-1905.jpg
   section: saint-gellert
   subject: park a Döbrentei téren, szemben a Gellért-hegy, a Szent Gellért emlékmű (Jankovits Gyula, 1904.) és a Szent Gellért lépcső.
@@ -178,6 +220,9 @@
   attribution: Fortepan / Deutsche Fotothek / Brück und Sohn
   caption: Памятник святому Геллерту и лестница с площади Дёбрентеи, 1905
   alt: Бронзовая фигура святого на фоне полукруглой колоннады над искусственными скалами и лестницей
+  en:
+    caption: "The Saint Gellért Monument and the steps from Döbrentei Square, 1905"
+    alt: "A bronze figure of the saint against a semicircular colonnade above artificial rocks and steps"
 - file: images/saint-gellert-1935.jpg
   section: saint-gellert
   subject: Szent Gellért szobor (Jankovits Gyula, 1904.).
@@ -190,6 +235,9 @@
   attribution: Fortepan / Gara család
   caption: Статуя святого Геллерта работы Дьюлы Янковича, 1935
   alt: Бронзовая фигура святого с поднятым крестом, у её подножия белая каменная фигура, внизу позируют прохожие
+  en:
+    caption: "The statue of Saint Gellért by Gyula Jankovits, 1935"
+    alt: "A bronze figure of the saint holding up a cross, a white stone figure at its foot, passers-by posing below"
 - file: images/citadella-2026.jpg
   section: citadella-exhibition
   subject: Bastion of Hungarian Freedom 2026
@@ -202,3 +250,6 @@
   attribution: Elekes Andor / Wikimedia Commons
   caption: Обновлённая Цитадель в день открытия, 5 апреля 2026 года
   alt: Посетители поднимаются по светлой лестнице к каменным стенам крепости, в стену врезан белый угловатый объём, над крепостью венгерский флаг
+  en:
+    caption: "The renewed Citadella on its opening day, 5 April 2026"
+    alt: "Visitors climb a light-coloured staircase to the stone walls of the fortress, a white angular block is set into the wall, a Hungarian flag flies above the fortress"

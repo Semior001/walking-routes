@@ -3,7 +3,8 @@ walk minutes as the sum of the walk leg minutes the route list shows, so the tot
 minutes, the climb and descent of the walk legs as display text, a part of 0 left out, the total time
 of walks, transit and visits (5 min per stop without visit) as display text, and the price: stop tickets plus transit
 fares. The total is rounded to the nearest 15 min, at least 15, since the visit times are guesses. */ -}}
-{{- $last := sub (len .Params.stops) 1 -}}
+{{- $d := partialCached "guide/data.html" . .RelPermalink -}}
+{{- $last := sub (len $d.stops) 1 -}}
 {{- $meters := 0 -}}
 {{- $walk := 0 -}}
 {{- $transit := 0 -}}
@@ -13,7 +14,7 @@ fares. The total is rounded to the nearest 15 min, at least 15, since the visit 
 {{- $price := 0 -}}
 {{- /* minutes counted for a stop without visit, a short look on the way */ -}}
 {{- $defaultVisit := 5 -}}
-{{- range $i, $s := .Params.stops -}}
+{{- range $i, $s := $d.stops -}}
   {{- $visit = add $visit (cond (isset $s "visit") (int $s.visit) $defaultVisit) -}}
   {{- $price = add $price (int ($s.price | default 0)) -}}
   {{- if lt $i $last -}}
@@ -25,7 +26,7 @@ fares. The total is rounded to the nearest 15 min, at least 15, since the visit 
     {{- if eq $leg.mode "walk" }}{{ $walk = add $walk $leg.minutes }}{{ else if ne $leg.mode "none" }}{{ $transit = add $transit $leg.minutes }}{{ end -}}
   {{- end -}}
 {{- end -}}
-{{- $km := replace (printf "%.1f" (div (float $meters) 1000)) "." "," -}}
+{{- $km := replace (printf "%.1f" (div (float $meters) 1000)) "." (T "decimalSeparator") -}}
 {{- $total := math.Max 15 (mul 15 (math.Round (div (float (add $walk $transit $visit)) 15))) | int -}}
 {{- $climb := slice -}}
 {{- with $up }}{{ $climb = $climb | append (T "routeClimb" (dict "n" .)) }}{{ end -}}

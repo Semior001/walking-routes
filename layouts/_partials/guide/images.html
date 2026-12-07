@@ -1,8 +1,18 @@
-{{- /* Returns the entries of the bundle's images.yaml, or an empty list without one. */ -}}
+{{- /* Returns the entries of the bundle's images.yaml, or an empty list without one. A page in another language than
+the default gets caption and alt from the entry's block for its language, such as en:, and the rest of the entry as is;
+without that block both are empty, which validate.html reports. */ -}}
 {{- $entries := slice -}}
+{{- $lang := .Language.Lang -}}
 {{- with .Resources.Get "images.yaml" -}}
   {{- with transform.Unmarshal . -}}
     {{- $entries = . -}}
+    {{- if ne $lang hugo.Sites.Default.Language.Lang -}}
+      {{- $entries = slice -}}
+      {{- range . -}}
+        {{- $l := index . $lang | default dict -}}
+        {{- $entries = $entries | append (merge . (dict "caption" ($l.caption | default "") "alt" ($l.alt | default ""))) -}}
+      {{- end -}}
+    {{- end -}}
   {{- end -}}
 {{- end -}}
 {{- return $entries -}}

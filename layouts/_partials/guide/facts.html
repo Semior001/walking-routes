@@ -1,9 +1,9 @@
-{{- /* Route facts as list items: distance with a decimal comma, climb, total time and price. The distance is the sum
-of the walk legs in map.json when the guide has one, else route.distance_km from front matter; the climb and the
-total time need map.json, else route.duration stands for the time. The home card (.card) shows the distance and the
-time only, so the cards keep their size. */ -}}
+{{- /* Route facts as list items: distance with the decimal separator of the language, climb, total time and price. The
+distance is the sum of the walk legs in map.json when the guide has one, else route.distance_km from front matter; the
+climb and the total time need map.json, else route.duration stands for the time. The home card (.card) shows the
+distance and the time only, so the cards keep their size. */ -}}
 {{- $p := .page -}}
-{{- $route := $p.Params.route | default dict -}}
+{{- $route := (partialCached "guide/data.html" $p $p.RelPermalink).route | default dict -}}
 {{- $t := partial "guide/totals.html" $p -}}
 {{- $km := $route.distance_km -}}
 {{- $climb := "" -}}
@@ -14,7 +14,7 @@ time only, so the cards keep their size. */ -}}
   {{- $time = $t.time -}}
 {{- end -}}
 {{- with $km }}
-<li>{{ replace (printf "%v" .) "." "," }} {{ T "km" }}</li>
+<li>{{ replace (printf "%v" .) "." (T "decimalSeparator") }} {{ T "km" }}</li>
 {{- end }}
 {{- if not .card }}
   {{- with $climb }}

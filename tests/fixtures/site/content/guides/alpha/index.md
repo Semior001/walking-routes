@@ -5,6 +5,8 @@ description: "Тестовый путеводитель с форматом по
 city: Альфа
 country: Тестовая страна
 color: "#3a7ae0"
+# the old URL before /ru/; a relative alias starts at ru/guides/, so ../../ is the site root
+aliases: ["../../guides/alpha/"]
 stops:
   - id: first
     name_local: "Első megálló"

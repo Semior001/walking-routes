@@ -5,6 +5,8 @@ description: "Русскоязычный карманный путеводите
 city: Будапешт
 country: Венгрия
 color: "#e0703a"
+# the old URL before /ru/; a relative alias starts at ru/guides/, so ../../ is the site root
+aliases: ["../../guides/castle-hill/"]
 cover: images/chain-bridge-c1898.jpg
 stops:
   - id: nyugati

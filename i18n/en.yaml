@@ -1,0 +1,38 @@
+downloadPDF: Download PDF
+aside_observe: What to look at
+aside_context: Context
+aside_legend: Legend
+aside_practical: Practical information
+skipToContent: Skip to content
+toc: Contents
+route: Route
+stops:
+  one: "{{ .Count }} stop"
+  other: "{{ .Count }} stops"
+km: km
+imageCredits: Illustrations
+legWalk: on foot
+legWalkMinutes: "{{ .n }} min on foot"
+legMinutes: "{{ .n }} min"
+legClimb: "{{ .n }} m up"
+legFromPrevious: "from the previous stop: {{ .leg }}"
+routeWalkTotal: "On foot: {{ .km }} km, {{ .minutes }} min"
+routeTransitTotal: "by transit: {{ .n }} min"
+routeClimb: "{{ .n }} m up"
+routeDescent: "{{ .n }} m down"
+routeTotal: "total {{ .time }}"
+routePrice: "tickets and fares: {{ .price }}"
+durationHM: "about {{ .h }} h {{ .m }} min"
+durationH: "about {{ .h }} h"
+durationM: "about {{ .m }} min"
+price: "about {{ .n }} forints"
+stopPrice: "ticket {{ .n }} forints"
+mode_tram: tram
+mode_metro: metro
+mode_bus: bus
+mode_funicular: funicular
+mapLabel: Route map
+mapAttribution: © OpenStreetMap contributors
+elevationAttribution: "elevation: Open-Meteo"
+copernicusAttribution: "produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved"
+decimalSeparator: "."

@@ -16,14 +16,15 @@ describe('check-site', () => {
     site = build('site', '--minify');
     assert.equal(site.status, 0, site.stderr);
     // the check only needs the PDFs to exist, so placeholders save a Chromium run
-    for (const slug of ['alpha', 'beta']) writeFileSync(join(site.dest, 'guides', slug, `${slug}.pdf`), '%PDF-1.7');
+    const { guides } = JSON.parse(readFileSync(join(site.dest, 'build-manifest.json'), 'utf8'));
+    for (const g of guides) writeFileSync(join(site.dest, g.pdfPath), '%PDF-1.7');
   });
   after(() => rmSync(site.dest, { recursive: true, force: true }));
 
   test('passes on the fixture site', () => {
     const res = check(site.dest);
     assert.equal(res.status, 0, res.stderr);
-    assert.match(res.stdout, /2 PDFs: ok/);
+    assert.match(res.stdout, /3 PDFs: ok/);
   });
 
   // broken copies the site, applies change and returns the check result
@@ -37,7 +38,7 @@ describe('check-site', () => {
     return res.stderr;
   };
   const inject = (copy, html) => {
-    const path = join(copy, 'guides', 'alpha', 'index.html');
+    const path = join(copy, 'ru', 'guides', 'alpha', 'index.html');
     writeFileSync(path, readFileSync(path, 'utf8').replace('</main>', `${html}</main>`));
   };
 
@@ -53,6 +54,17 @@ describe('check-site', () => {
       want: new RegExp(`<a href="/guides/alpha/">: outside subpath ${subPath}`),
     },
     {
+      // an alias page that redirects to a root-relative URL leaves the subpath
+      name: 'root-relative meta refresh target',
+      html: '<meta http-equiv=refresh content="0; url=/ru/guides/alpha/">',
+      want: new RegExp(`<meta content="/ru/guides/alpha/">: outside subpath ${subPath}`),
+    },
+    {
+      name: 'broken meta refresh target',
+      html: '<meta http-equiv=Refresh content="0; URL=../missing/">',
+      want: /<meta content="\.\.\/missing\/">: no such file/,
+    },
+    {
       // the server serves beta's index.html at ../beta, where its relative URLs resolve one level too high
       name: 'directory without a trailing slash',
       html: '<a href=../beta>b</a>',
@@ -61,12 +73,12 @@ describe('check-site', () => {
     {
       name: 'broken anchor on the same page',
       html: '<a href=#nowhere>x</a>',
-      want: /<a href="#nowhere">: no element with id nowhere in guides\/alpha\/index\.html/,
+      want: /<a href="#nowhere">: no element with id nowhere in ru\/guides\/alpha\/index\.html/,
     },
     {
       name: 'broken anchor on another page',
       html: '<a href="../beta/#nowhere">x</a>',
-      want: /no element with id nowhere in guides\/beta\/index\.html/,
+      want: /no element with id nowhere in ru\/guides\/beta\/index\.html/,
     },
     {
       name: 'remote image src',
@@ -136,7 +148,7 @@ describe('check-site', () => {
   });
 
   test('missing PDF', (t) => {
-    const stderr = broken(t, (copy) => rmSync(join(copy, 'guides', 'beta', 'beta.pdf')));
-    assert.match(stderr, /build-manifest\.json: beta: missing PDF guides\/beta\/beta\.pdf/);
+    const stderr = broken(t, (copy) => rmSync(join(copy, 'ru', 'guides', 'beta', 'beta-ru.pdf')));
+    assert.match(stderr, /build-manifest\.json: ru\/beta: missing PDF ru\/guides\/beta\/beta-ru\.pdf/);
   });
 });

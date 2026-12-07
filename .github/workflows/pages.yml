@@ -1,0 +1,62 @@
+name: pages
+
+# Gitea CI builds, checks and commits the site to the repository root; this workflow only deploys that
+# committed copy. A source push without a publish commit leaves these paths unchanged, so it does not
+# deploy a stale site. The paths list repeats PUBLISHED from Taskfile.yml; a unit test keeps them in sync.
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - build-manifest.json
+      - css/**
+      - fonts/**
+      - ru/**
+      - en/**
+      - guides/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # the job pushes nothing, so the token is not kept in .git/config
+          persist-credentials: false
+
+      # Only the published entries go into the artifact, so sources never reach GitHub Pages.
+      - name: Stage the published site
+        run: |
+          published=$(sed -n 's/^  PUBLISHED: //p' Taskfile.yml)
+          if [ -z "$published" ]; then
+            echo "PUBLISHED not found in Taskfile.yml" >&2
+            exit 1
+          fi
+          mkdir _site
+          for entry in $published; do
+            if [ ! -e "$entry" ]; then
+              echo "published entry ${entry} is missing" >&2
+              exit 1
+            fi
+            cp -R "$entry" _site/
+          done
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

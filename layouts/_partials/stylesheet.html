@@ -1,0 +1,4 @@
+{{- /* The <link> to the stylesheet . in assets/css, with the fonts and the common rules put before it. */ -}}
+{{- $fonts := resources.Get "css/fonts.css" | resources.ExecuteAsTemplate "css/fonts.css" site }}
+{{- $css := slice $fonts (resources.Get "css/common.css") (resources.Get .) | resources.Concat . | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">

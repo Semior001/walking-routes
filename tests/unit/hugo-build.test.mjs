@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { build, fixtures, root } from '../lib/hugo.mjs';
 import { attrs, byClass, elements, text } from '../lib/html.mjs';
 import { subPath } from '../../scripts/lib/serve.mjs';
@@ -21,46 +21,160 @@ describe('fixture site', () => {
   });
   after(() => rmSync(site.dest, { recursive: true, force: true }));
 
-  test('renders web and print output for each guide', () => {
+  test('renders web and print output for each guide under ru/, and an English home under en/', () => {
     for (const slug of ['alpha', 'beta']) {
-      assert.ok(existsSync(join(site.dest, 'guides', slug, 'index.html')), `${slug} index.html`);
-      assert.ok(existsSync(join(site.dest, 'guides', slug, 'print.html')), `${slug} print.html`);
+      assert.ok(existsSync(join(site.dest, 'ru', 'guides', slug, 'index.html')), `${slug} index.html`);
+      assert.ok(existsSync(join(site.dest, 'ru', 'guides', slug, 'print.html')), `${slug} print.html`);
+      assert.ok(!existsSync(join(site.dest, 'guides', slug, 'print.html')), `${slug} print.html outside ru/`);
     }
-    const home = readFileSync(join(site.dest, 'index.html'), 'utf8');
+    const home = readFileSync(join(site.dest, 'ru', 'index.html'), 'utf8');
     assert.match(home, /Альфа - тестовая прогулка/);
     assert.match(home, /Бета - тестовая прогулка/);
+    assert.equal(elements(readFileSync(join(site.dest, 'en', 'index.html'), 'utf8'), 'html').map((h) => attrs(h).lang)[0], 'en');
   });
 
-  test('manifest lists both guides with paths, formats and colours', () => {
+  test('the manifest is written once, at the site root', () => {
+    assert.ok(existsSync(join(site.dest, 'build-manifest.json')));
+    assert.deepEqual(files(site.dest).filter((f) => f.endsWith('build-manifest.json')), ['build-manifest.json']);
+  });
+
+  test('the root index.html is the language picker, not a Hugo redirect', () => {
+    const html = readFileSync(join(site.dest, 'index.html'), 'utf8');
+    const links = Object.fromEntries(elements(html, 'a').map(attrs).map((a) => [a.hreflang, a.href]));
+    assert.deepEqual(links, { ru: './ru/', en: './en/' });
+    assert.equal(elements(html, 'script').length, 1);
+    assert.ok(!elements(html, 'meta').some((m) => attrs(m)['http-equiv'] !== undefined), 'no meta refresh');
+    const urls = ['a', 'link', 'script', 'img'].flatMap((tag) => elements(html, tag).map(attrs).flatMap((a) => [a.href, a.src]))
+      .filter(Boolean);
+    assert.ok(urls.length > 0);
+    for (const url of urls) assert.doesNotMatch(url, /^\//, `root-relative URL ${url}`);
+  });
+
+  test('the old guide URL redirects to the Russian page with a relative target', () => {
+    const html = readFileSync(join(site.dest, 'guides', 'alpha', 'index.html'), 'utf8');
+    const refresh = elements(html, 'meta').map(attrs).find((m) => m['http-equiv'] === 'refresh');
+    assert.equal(refresh?.content, '0; url=../../ru/guides/alpha/');
+  });
+
+  test('the old section URL redirects to the Russian section with a relative target', () => {
+    const html = readFileSync(join(site.dest, 'guides', 'index.html'), 'utf8');
+    const refresh = elements(html, 'meta').map(attrs).find((m) => m['http-equiv'] === 'refresh');
+    assert.equal(refresh?.content, '0; url=../ru/guides/');
+  });
+
+  test('manifest lists every guide of every language with paths, formats and colours', () => {
     const manifest = JSON.parse(readFileSync(join(site.dest, 'build-manifest.json'), 'utf8'));
     assert.deepEqual(manifest, {
       guides: [
-        { slug: 'alpha', title: 'Альфа - тестовая прогулка', url: 'guides/alpha/', printURL: 'guides/alpha/print.html', pdfPath: 'guides/alpha/alpha.pdf', format: 'A5', color: '#3a7ae0' },
-        { slug: 'beta', title: 'Бета - тестовая прогулка', url: 'guides/beta/', printURL: 'guides/beta/print.html', pdfPath: 'guides/beta/beta.pdf', format: 'A4', color: '#2a9d6f' },
+        { lang: 'ru', slug: 'alpha', title: 'Альфа - тестовая прогулка', url: 'ru/guides/alpha/', printURL: 'ru/guides/alpha/print.html', pdfPath: 'ru/guides/alpha/alpha-ru.pdf', format: 'A5', color: '#3a7ae0' },
+        { lang: 'ru', slug: 'beta', title: 'Бета - тестовая прогулка', url: 'ru/guides/beta/', printURL: 'ru/guides/beta/print.html', pdfPath: 'ru/guides/beta/beta-ru.pdf', format: 'A4', color: '#2a9d6f' },
+        { lang: 'en', slug: 'alpha', title: 'Alpha - a test walk', url: 'en/guides/alpha/', printURL: 'en/guides/alpha/print.html', pdfPath: 'en/guides/alpha/alpha-en.pdf', format: 'A5', color: '#3a7ae0' },
       ],
     });
   });
 
+  // alpha has index.en.md with text only: route data, prices, colour and format come from index.md
+  describe('English translation', () => {
+    const page = (lang, name) => readFileSync(join(site.dest, lang, 'guides', 'alpha', name), 'utf8');
+    // the UI strings and the decimal separator of a language may differ, the numbers may not
+    const numbers = (html, tag, cls) => byClass(html, tag, cls).map((e) => text(e).match(/\d+([.,]\d+)?/g).map((n) => n.replace(',', '.')));
+
+    test('shows the price and walk times from the Russian front matter', () => {
+      for (const [tag, cls] of [['p', 'route-totals'], ['p', 'stop-meta'], ['span', 'route-leg'], ['ul', 'cover-facts']]) {
+        const want = numbers(page('ru', 'index.html'), tag, cls);
+        assert.ok(want.length > 0, `${cls} in ru`);
+        assert.deepEqual(numbers(page('en', 'index.html'), tag, cls), want, cls);
+      }
+      assert.match(text(byClass(page('en', 'index.html'), 'p', 'route-totals')[0]), /1400/);
+    });
+
+    test('carries the Russian colour and PDF format', () => {
+      for (const name of ['index.html', 'print.html']) {
+        assert.deepEqual(byClass(page('en', name), 'article', 'guide').map((a) => attrs(a).style), ['--c: #3a7ae0'], name);
+      }
+      assert.deepEqual(byClass(readFileSync(join(site.dest, 'en', 'index.html'), 'utf8'), 'li', 'card').map((c) => attrs(c).style), ['--c: #3a7ae0']);
+      const { guides } = JSON.parse(readFileSync(join(site.dest, 'build-manifest.json'), 'utf8'));
+      const pick = (lang) => guides.filter((g) => g.lang === lang && g.slug === 'alpha').map(({ color, format }) => ({ color, format }));
+      assert.deepEqual(pick('en'), pick('ru'));
+    });
+
+    test('renders its own text fields and stop dates, with the Russian local name', () => {
+      const html = page('en', 'index.html');
+      assert.deepEqual(byClass(html, 'p', 'cover-place').map(text), ['Alpha, Test country']);
+      assert.deepEqual(byClass(html, 'p', 'cover-subtitle').map(text), ['The first test route']);
+      assert.deepEqual(byClass(html, 'p', 'stop-subtitle').map(text), ['Első megálló · AD 1900', 'Második megálló · AD 1950']);
+    });
+
+    test('writes English quotes and a decimal point; Russian keeps guillemets and a decimal comma', () => {
+      const para = (lang) => elements(page(lang, 'index.html'), 'p').map(text).find((t) => /^(The text of|Текст) /.test(t));
+      assert.equal(para('en'), 'The text of the \u201cfirst\u201d stop.');
+      assert.equal(para('ru'), 'Текст \u00abпервой\u00bb остановки.');
+      assert.match(text(byClass(page('en', 'index.html'), 'p', 'route-totals')[0]), /^On foot: 1\.2 km, 19 min;/);
+      assert.match(text(byClass(page('ru', 'index.html'), 'p', 'route-totals')[0]), /^Пешком: 1,2 км, 19 мин;/);
+    });
+
+    test('the TOC and the route list show a typographer apostrophe in a heading once escaped', () => {
+      for (const name of ['index.html', 'print.html']) {
+        const links = [...byClass(page('en', name), 'ol', 'toc-list'), ...byClass(page('en', name), 'ol', 'route-list')].flatMap((l) => elements(l, 'a')).map(text);
+        assert.ok(links.filter((t) => t.includes('keeper')).length >= 2, `${name}: ${links.join('; ')}`);
+        for (const t of links.filter((l) => l.includes('keeper'))) assert.match(t, /keeper\u2019s stop$/, name);
+      }
+    });
+
+    test('renders the English caption and alt, with the shared attribution', () => {
+      const html = page('en', 'index.html');
+      const figure = elements(html, 'figure').find((f) => elements(f, 'img').some((i) => /alpha_/.test(attrs(i).src)));
+      assert.equal(attrs(elements(figure, 'img')[0]).alt, 'A red rectangle');
+      assert.equal(text(elements(figure, 'figcaption')[0]), 'A test square Fortepan / Test, CC BY-SA 3.0');
+      const credits = byClass(page('en', 'print.html'), 'ol', 'credits-list').flatMap((l) => elements(l, 'li')).map(text);
+      assert.deepEqual(credits, ['A test square. Fortepan / Test, CC BY-SA 3.0', 'A wide image. Wikimedia Commons, CC0']);
+    });
+  });
+
+  describe('language switch in the header', () => {
+    const switchLink = (path) => {
+      const links = byClass(readFileSync(join(site.dest, ...path, 'index.html'), 'utf8'), 'a', 'language-switch').map(attrs);
+      assert.equal(links.length, 1, path.join('/'));
+      return links[0];
+    };
+    const cases = [
+      ['the Russian guide links to its English page', ['ru', 'guides', 'alpha'], { href: '../../../en/guides/alpha/', hreflang: 'en', lang: 'en' }],
+      ['the English guide links back to its Russian page', ['en', 'guides', 'alpha'], { href: '../../../ru/guides/alpha/', hreflang: 'ru', lang: 'ru' }],
+      ['an untranslated guide links to the other home', ['ru', 'guides', 'beta'], { href: '../../../en/', hreflang: 'en', lang: 'en' }],
+      ['the Russian home links to the English home', ['ru'], { href: '../en/', hreflang: 'en', lang: 'en' }],
+      ['the English home links to the Russian home', ['en'], { href: '../ru/', hreflang: 'ru', lang: 'ru' }],
+    ];
+    for (const [name, path, want] of cases) {
+      test(name, () => {
+        const { href, hreflang, lang } = switchLink(path);
+        assert.deepEqual({ href, hreflang, lang }, want);
+      });
+    }
+  });
+
   test('route totals of a guide without transit show the walk only', () => {
-    const html = readFileSync(join(site.dest, 'guides', 'alpha', 'index.html'), 'utf8');
+    const html = readFileSync(join(site.dest, 'ru', 'guides', 'alpha', 'index.html'), 'utf8');
     // 1200 m up 30 m: ceil(1200 / 75 + 30 / 10) = 19; with 2 stops of 5 min: 29, rounded to 30
     assert.deepEqual(byClass(html, 'p', 'route-totals').map(text), ['Пешком: 1,2 км, 19 мин; подъём 30 м, спуск 10 м; всего около 30 мин; билеты и проезд: около 1400 форинтов']);
   });
 
-  test('web page links to the guide PDF', () => {
-    const html = readFileSync(join(site.dest, 'guides', 'alpha', 'index.html'), 'utf8');
-    assert.ok(elements(html, 'a').some((a) => attrs(a).href === '../../guides/alpha/alpha.pdf'));
+  test('web page links to the guide PDF of its language', () => {
+    for (const lang of ['ru', 'en']) {
+      const html = readFileSync(join(site.dest, lang, 'guides', 'alpha', 'index.html'), 'utf8');
+      const want = `../../../${lang}/guides/alpha/alpha-${lang}.pdf`;
+      assert.ok(elements(html, 'a').some((a) => attrs(a).href === want), `${lang} links ${want}`);
+    }
   });
 
   test('the guide colour is set as --c on the guide article and on each home card', () => {
     const colours = { alpha: '#3a7ae0', beta: '#2a9d6f' };
     for (const [slug, colour] of Object.entries(colours)) {
       for (const page of ['index.html', 'print.html']) {
-        const html = readFileSync(join(site.dest, 'guides', slug, page), 'utf8');
+        const html = readFileSync(join(site.dest, 'ru', 'guides', slug, page), 'utf8');
         assert.deepEqual(byClass(html, 'article', 'guide').map((a) => attrs(a).style), [`--c: ${colour}`], `${slug} ${page}`);
       }
     }
-    const home = readFileSync(join(site.dest, 'index.html'), 'utf8');
+    const home = readFileSync(join(site.dest, 'ru', 'index.html'), 'utf8');
     // the cards and their titles come in the same order
     const titles = byClass(home, 'h2', 'card-title').map(text);
     const cards = byClass(home, 'li', 'card').map((c, i) => [titles[i], attrs(c).style]);
@@ -70,15 +184,18 @@ describe('fixture site', () => {
     ]);
   });
 
-  test('factcheck, image manifest and full-size originals are not published', () => {
+  test('factcheck, image manifest and full-size originals are not published in any language', () => {
     const out = files(site.dest);
     for (const slug of ['alpha', 'beta']) {
-      assert.ok(!out.includes(join('guides', slug, 'factcheck.md')), `${slug} factcheck.md`);
-      assert.ok(!out.includes(join('guides', slug, 'images.yaml')), `${slug} images.yaml`);
-      assert.ok(!out.includes(join('guides', slug, 'map.json')), `${slug} map.json`);
-      assert.ok(!out.includes(join('guides', slug, 'images', `${slug}.jpg`)), `${slug} original image`);
-      assert.ok(!out.includes(join('guides', slug, 'images', 'wide.jpg')), `${slug} original wide image`);
-      assert.ok(out.some((f) => f.startsWith(join('guides', slug, 'images', `${slug}_`))), `${slug} processed image`);
+      const originals = readdirSync(join(fixtures, 'site', 'content', 'guides', slug, 'images'));
+      for (const lang of ['ru', 'en']) {
+        for (const name of ['factcheck.md', 'images.yaml', 'map.json']) {
+          assert.ok(!out.includes(join(lang, 'guides', slug, name)), `${lang} ${slug} ${name}`);
+        }
+      }
+      // an original keeps its file name; a processed copy gets a hash suffix
+      assert.deepEqual(out.filter((f) => originals.includes(basename(f))), [], `${slug} original images`);
+      assert.ok(out.some((f) => f.startsWith(join('ru', 'guides', slug, 'images', `${slug}_`))), `${slug} processed image`);
     }
   });
 });
@@ -90,7 +207,7 @@ test("the stylesheet's font url() resolves relative to the stylesheet to a publi
 
   // the pages are resolved under a subpath, so a root-relative url() would land outside it
   const base = new URL(subPath, 'http://site.invalid');
-  for (const page of ['guides/alpha/index.html', 'guides/alpha/print.html']) {
+  for (const page of ['ru/guides/alpha/index.html', 'ru/guides/alpha/print.html']) {
     const html = readFileSync(join(site.dest, page), 'utf8');
     const link = elements(html, 'link').find((l) => attrs(l).rel === 'stylesheet');
     assert.ok(link, `${page}: stylesheet link`);
@@ -158,7 +275,7 @@ const items = (list) => list.childNodes.filter((n) => n.tagName === 'li');
 // override, s3 none, s4 tram 2 for 10 min with a 450 fare, s5 none; the other stops take the default 5 min visit
 describe('legs fixture', () => {
   let site;
-  const page = (name) => readFileSync(join(site.dest, 'guides', 'g', name), 'utf8');
+  const page = (name) => readFileSync(join(site.dest, 'ru', 'guides', 'g', name), 'utf8');
   before(() => {
     site = build('legs');
     assert.equal(site.status, 0, site.stderr);
@@ -196,7 +313,7 @@ describe('legs fixture', () => {
   });
 
   test('home card facts show the distance and the total time only', () => {
-    const html = readFileSync(join(site.dest, 'index.html'), 'utf8');
+    const html = readFileSync(join(site.dest, 'ru', 'index.html'), 'utf8');
     assert.deepEqual(items(byClass(html, 'ul', 'card-facts')[0]).map(text), ['Город', '1,5 км', 'около 2 ч']);
   });
 
@@ -271,7 +388,7 @@ test('total walk time is the sum of the leg minutes shown', (t) => {
     rewrite(g, 'map.json', '"meters": 900', '"meters": 910');
   }, 'legs');
   assert.equal(res.status, 0, res.stderr);
-  const html = readFileSync(join(res.dest, 'guides', 'g', 'index.html'), 'utf8');
+  const html = readFileSync(join(res.dest, 'ru', 'guides', 'g', 'index.html'), 'utf8');
   // legs: ceil(610 / 75 + 30 / 10) = 12 and ceil(910 / 75 + 4 / 10) = 13; total: 25, while one leg of 1520 m up 34 m
   // would give ceil(1520 / 75 + 34 / 10) = 24
   assert.deepEqual(byClass(html, 'span', 'route-leg').map(text), ['12 мин пешком, подъём 30 м', '13 мин пешком', '10 мин, трамвай 2']);
@@ -290,7 +407,7 @@ describe('walk leg time adds 1 min per 10 m of climb, the text names a climb fro
     test(name, (t) => {
       const res = buildVariant(t, (g) => rewrite(g, 'map.json', from, to), 'legs');
       assert.equal(res.status, 0, res.stderr);
-      const html = readFileSync(join(res.dest, 'guides', 'g', 'index.html'), 'utf8');
+      const html = readFileSync(join(res.dest, 'ru', 'guides', 'g', 'index.html'), 'utf8');
       assert.equal(byClass(html, 'span', 'route-leg').map(text)[i], want);
     });
   }
@@ -299,7 +416,7 @@ describe('walk leg time adds 1 min per 10 m of climb, the text names a climb fro
 test('next.up and next.down replace the map.json climb in the leg text, the leg time and the totals', (t) => {
   const res = buildVariant(t, (g) => rewrite(g, 'index.md', '    next: { mode: walk, minutes: 15 }', '    next: { mode: walk, up: 20, down: 0 }'), 'legs');
   assert.equal(res.status, 0, res.stderr);
-  const html = readFileSync(join(res.dest, 'guides', 'g', 'index.html'), 'utf8');
+  const html = readFileSync(join(res.dest, 'ru', 'guides', 'g', 'index.html'), 'utf8');
   // s2: ceil(900 / 75 + 20 / 10) = 14, map.json has up 4 and down 12
   assert.deepEqual(byClass(html, 'span', 'route-leg').map(text), ['11 мин пешком, подъём 30 м', '14 мин пешком, подъём 20 м', '10 мин, трамвай 2']);
   assert.deepEqual(byClass(html, 'p', 'route-totals').map(text)[0].split('; ').slice(0, 3), ['Пешком: 1,5 км, 25 мин', 'на транспорте: 10 мин', 'подъём 50 м']);
@@ -363,7 +480,7 @@ describe('total time adds visits to the walk and transit minutes and rounds to t
     test(name, (t) => {
       const res = buildVariant(t, change, 'legs');
       assert.equal(res.status, 0, res.stderr);
-      const html = readFileSync(join(res.dest, 'guides', 'g', 'index.html'), 'utf8');
+      const html = readFileSync(join(res.dest, 'ru', 'guides', 'g', 'index.html'), 'utf8');
       // the facts end with the time, the price and the stop count
       assert.equal(items(byClass(html, 'ul', 'cover-facts')[0]).map(text).at(-3), want);
     });
@@ -380,7 +497,7 @@ test('a climb of 0 and a price of 0 are hidden', (t) => {
   }, 'legs');
   assert.equal(res.status, 0, res.stderr);
   for (const name of ['index.html', 'print.html']) {
-    const html = readFileSync(join(res.dest, 'guides', 'g', name), 'utf8');
+    const html = readFileSync(join(res.dest, 'ru', 'guides', 'g', name), 'utf8');
     // total: 23 + 10 + 85 = 118, rounded to 120
     assert.deepEqual(items(byClass(html, 'ul', 'cover-facts')[0]).map(text), ['1,5 км', 'около 2 ч', '6 остановок'], name);
     assert.deepEqual(byClass(html, 'p', 'route-totals').map(text), ['Пешком: 1,5 км, 23 мин; на транспорте: 10 мин; всего около 2 ч'], name);
@@ -395,7 +512,7 @@ test('a climb of 0 with a descent shows the descent alone', (t) => {
   }, 'legs');
   assert.equal(res.status, 0, res.stderr);
   for (const name of ['index.html', 'print.html']) {
-    const html = readFileSync(join(res.dest, 'guides', 'g', name), 'utf8');
+    const html = readFileSync(join(res.dest, 'ru', 'guides', 'g', name), 'utf8');
     assert.equal(items(byClass(html, 'ul', 'cover-facts')[0]).map(text)[1], 'спуск 12 м', name);
     assert.equal(byClass(html, 'p', 'route-totals').map(text)[0].split('; ')[2], 'спуск 12 м', name);
   }
@@ -412,7 +529,7 @@ describe('stop meta writes the visit time like the total time', () => {
     test(name, (t) => {
       const res = buildVariant(t, (g) => rewrite(g, 'index.md', from, to), 'legs');
       assert.equal(res.status, 0, res.stderr);
-      const html = readFileSync(join(res.dest, 'guides', 'g', 'index.html'), 'utf8');
+      const html = readFileSync(join(res.dest, 'ru', 'guides', 'g', 'index.html'), 'utf8');
       assert.deepEqual(byClass(html, 'p', 'stop-meta').map(text), [want]);
     });
   }
@@ -431,7 +548,7 @@ describe('transit leg text names the mode and the line', () => {
         rewrite(g, 'map.json', '"mode": "tram"', `"mode": "${mode}"`);
       }, 'legs');
       assert.equal(res.status, 0, res.stderr);
-      const html = readFileSync(join(res.dest, 'guides', 'g', 'index.html'), 'utf8');
+      const html = readFileSync(join(res.dest, 'ru', 'guides', 'g', 'index.html'), 'utf8');
       assert.equal(byClass(html, 'span', 'route-leg').map(text)[2], want);
     });
   }
@@ -443,7 +560,7 @@ test('a walk of 0 meters shows no time and adds nothing to the total', (t) => {
     rewrite(g, 'map.json', '"up": 30', '"up": 0');
   }, 'legs');
   assert.equal(res.status, 0, res.stderr);
-  const html = readFileSync(join(res.dest, 'guides', 'g', 'index.html'), 'utf8');
+  const html = readFileSync(join(res.dest, 'ru', 'guides', 'g', 'index.html'), 'utf8');
   assert.deepEqual(byClass(html, 'span', 'route-leg').map(text), ['пешком', '15 мин пешком', '10 мин, трамвай 2']);
   // total: 15 + 10 + 85 = 110, rounded to 105
   assert.deepEqual(byClass(html, 'p', 'route-totals').map(text), ['Пешком: 0,9 км, 15 мин; на транспорте: 10 мин; подъём 4 м, спуск 12 м; всего около 1 ч 45 мин; билеты и проезд: около 1850 форинтов']);
@@ -457,7 +574,7 @@ test('a map.json without walk meters shows no distance on the cover and no walk 
   }, 'legs');
   assert.equal(res.status, 0, res.stderr);
   for (const name of ['index.html', 'print.html']) {
-    const html = readFileSync(join(res.dest, 'guides', 'g', name), 'utf8');
+    const html = readFileSync(join(res.dest, 'ru', 'guides', 'g', name), 'utf8');
     // total: 0 + 10 + 85 = 95, rounded to 90
     assert.deepEqual(items(byClass(html, 'ul', 'cover-facts')[0]).map(text), ['подъём 34 м, спуск 12 м', 'около 1 ч 30 мин', 'около 1850 форинтов', '6 остановок'], name);
     assert.deepEqual(byClass(html, 'p', 'route-totals').map(text), ['на транспорте: 10 мин; подъём 34 м, спуск 12 м; всего около 1 ч 30 мин; билеты и проезд: около 1850 форинтов'], name);
@@ -470,20 +587,20 @@ test('a guide without map.json shows walk legs without time, route.duration and 
     rewrite(g, 'index.md', 'country: Страна\n', 'country: Страна\nroute:\n  duration: "1-2 часа"\n');
   }, 'legs');
   assert.equal(res.status, 0, res.stderr);
-  const html = readFileSync(join(res.dest, 'guides', 'g', 'index.html'), 'utf8');
+  const html = readFileSync(join(res.dest, 'ru', 'guides', 'g', 'index.html'), 'utf8');
   assert.deepEqual(byClass(html, 'span', 'route-leg').map(text), ['пешком', '15 мин пешком', '10 мин, трамвай 2']);
   assert.deepEqual(byClass(html, 'p', 'stop-leg').map(text), ['от предыдущей точки: пешком', 'от предыдущей точки: 15 мин пешком', 'от предыдущей точки: 10 мин, трамвай 2']);
   assert.deepEqual(byClass(html, 'p', 'route-totals').map(text), ['билеты и проезд: около 1850 форинтов']);
   assert.deepEqual(items(byClass(html, 'ul', 'cover-facts')[0]).map(text), ['1-2 часа', 'около 1850 форинтов', '6 остановок']);
-  const home = readFileSync(join(res.dest, 'index.html'), 'utf8');
+  const home = readFileSync(join(res.dest, 'ru', 'index.html'), 'utf8');
   assert.deepEqual(items(byClass(home, 'ul', 'card-facts')[0]).map(text), ['Город', '1-2 часа']);
   for (const name of ['index.html', 'print.html']) {
-    const out = readFileSync(join(res.dest, 'guides', 'g', name), 'utf8');
+    const out = readFileSync(join(res.dest, 'ru', 'guides', 'g', name), 'utf8');
     assert.deepEqual(byClass(out, 'svg', 'route-map-svg'), [], name);
     assert.deepEqual(byClass(out, 'figure', 'route-map'), [], name);
   }
   // the print route page stays, with the route list and the price alone
-  const print = readFileSync(join(res.dest, 'guides', 'g', 'print.html'), 'utf8');
+  const print = readFileSync(join(res.dest, 'ru', 'guides', 'g', 'print.html'), 'utf8');
   assert.deepEqual(byClass(print, 'section', 'print-route')[0].childNodes.filter((n) => n.tagName).map((n) => attrs(n).class), ['route-title', 'route-list', 'route-totals']);
 });
 
@@ -641,7 +758,7 @@ describe('image license allowlist', () => {
 
 describe('guide colour', () => {
   const cases = [
-    ['missing', '', /guide guides\/g\/index\.md: missing required front matter field "color"/],
+    ['missing', '', /guide guides\/g\/index\.md: missing required route field "color"/],
     ['without #', 'color: "e0703a"\n', /guide guides\/g\/index\.md: color "e0703a" must be #rrggbb/],
     ['short', 'color: "#e07"\n', /color "#e07" must be #rrggbb/],
     ['a CSS expression', 'color: "#e0703a; background: red"\n', /color "#e0703a; background: red" must be #rrggbb/],
@@ -704,7 +821,7 @@ test('the home page has no lead without params.description', (t) => {
   const res = build('site', '--config', config);
   t.after(() => rmSync(res.dest, { recursive: true, force: true }));
   assert.equal(res.status, 0, res.stderr);
-  const html = readFileSync(join(res.dest, 'index.html'), 'utf8');
+  const html = readFileSync(join(res.dest, 'ru', 'index.html'), 'utf8');
   assert.equal(byClass(html, 'h1', 'home-title').length, 1);
   assert.deepEqual(byClass(html, 'p', 'home-lead'), []);
 });
@@ -727,7 +844,7 @@ test('print running title keeps a title with ":", quotes and "<" as a CSS string
     writeFileSync(images, readFileSync(images, 'utf8').replace('All rights reserved', 'CC0'));
   });
   assert.equal(res.status, 0, res.stderr);
-  const html = readFileSync(join(res.dest, 'guides', 'g', 'print.html'), 'utf8');
+  const html = readFileSync(join(res.dest, 'ru', 'guides', 'g', 'print.html'), 'utf8');
   const style = elements(html, 'style').map((e) => e.childNodes.map((n) => n.value).join('')).find((s) => s.includes('@page'));
   assert.ok(style, 'print.html has the @page style');
   assert.ok(style.includes('content: "Город: \\"холм\\" \\3c \\\\ b"'), style);
@@ -744,4 +861,53 @@ test('guide archetype creates a complete bundle', (t) => {
   const bundle = join(dir, 'content', 'guides', 'test-walk');
   assert.deepEqual(readdirSync(bundle).sort(), ['factcheck.md', 'images.yaml', 'index.md']);
   assert.match(readFileSync(join(bundle, 'index.md'), 'utf8'), /^title: "Test Walk"$/m);
+});
+
+// a translation sets text only; the fixture site's alpha has index.en.md
+describe('English translation', () => {
+  const alpha = (g) => join(g, '..', 'alpha');
+  const cases = [
+    ['a ticket price', (a) => rewrite(a, 'index.en.md', '    dates: "AD 1900"\n', '    dates: "AD 1900"\n    price: 100\n'),
+      /guide guides\/alpha\/index\.en\.md: stop "first": field "price" is not translatable/],
+    ['a colour', (a) => rewrite(a, 'index.en.md', 'city: Alpha\n', 'city: Alpha\ncolor: "#000000"\n'),
+      /guide guides\/alpha\/index\.en\.md: front matter field "color" is not translatable/],
+    ['an extra stop id', (a) => rewrite(a, 'index.en.md', '    dates: "AD 1950"\n', '    dates: "AD 1950"\n  - id: third\n'),
+      /guide guides\/alpha\/index\.en\.md: stop ids \[first second third\] differ from the default language page \[first second\]/],
+    ['the stop ids in another order', (a) => rewrite(a, 'index.en.md', '  - id: first\n    dates: "AD 1900"\n  - id: second\n    dates: "AD 1950"\n',
+      '  - id: second\n    dates: "AD 1950"\n  - id: first\n    dates: "AD 1900"\n'),
+      /guide guides\/alpha\/index\.en\.md: stop ids \[second first\] differ from the default language page \[first second\]/],
+    ['a missing title', (a) => rewrite(a, 'index.en.md', 'title: "Alpha - a test walk"\n', ''),
+      /guide guides\/alpha\/index\.en\.md: missing required front matter field "title"/],
+    ['a missing subtitle the Russian page sets', (a) => rewrite(a, 'index.en.md', 'subtitle: "The first test route"\n', ''),
+      /guide guides\/alpha\/index\.en\.md: missing front matter field "subtitle", the default language page sets it/],
+    ['missing stop dates the Russian page sets', (a) => rewrite(a, 'index.en.md', '    dates: "AD 1950"\n', ''),
+      /guide guides\/alpha\/index\.en\.md: stop "second": missing field "dates", the default language page sets it/],
+    ['a heading without the stop id', (a) => rewrite(a, 'index.en.md', "## The keeper's stop {#second}", "## The keeper's stop"),
+      /guide guides\/alpha\/index\.en\.md: stop "second" has no heading with that id/],
+    ['an image the English text does not show', (a) => {
+      const path = join(a, 'index.en.md');
+      writeFileSync(path, readFileSync(path, 'utf8').replaceAll('![](images/wide.jpg)', ''));
+    }, /guide guides\/alpha\/index\.en\.md: images\.yaml entry "images\/wide\.jpg": not used in the guide text or as the cover/],
+    ['a missing en: caption', (a) => rewrite(a, 'images.yaml', '    caption: "A wide image"\n', ''),
+      /guide guides\/alpha\/index\.en\.md: images\.yaml entry "images\/wide\.jpg": missing required field "en\.caption"/],
+    ['a missing en: alt', (a) => rewrite(a, 'images.yaml', '    alt: "A blue rectangle"\n', ''),
+      /guide guides\/alpha\/index\.en\.md: images\.yaml entry "images\/wide\.jpg": missing required field "en\.alt"/],
+    ['no Russian page', (a) => rmSync(join(a, 'index.md')),
+      /guide guides\/alpha\/index\.en\.md: no ru page in the bundle/],
+  ];
+  for (const [name, change, message] of cases) {
+    test(`${name} fails the build`, (t) => {
+      const res = buildVariant(t, (g) => change(alpha(g)), 'site');
+      assert.notEqual(res.status, 0, 'build must fail');
+      assert.match(res.stderr, message);
+    });
+  }
+
+  test('takes the PDF format from the Russian front matter', (t) => {
+    const res = buildVariant(t, (g) => rewrite(alpha(g), 'index.md', 'color: "#3a7ae0"\n', 'color: "#3a7ae0"\npdf:\n  format: A4\n'), 'site');
+    assert.equal(res.status, 0, res.stderr);
+    const { guides } = JSON.parse(readFileSync(join(res.dest, 'build-manifest.json'), 'utf8'));
+    assert.deepEqual(guides.filter((g) => g.slug === 'alpha').map((g) => [g.lang, g.format]), [['ru', 'A4'], ['en', 'A4']]);
+    assert.match(readFileSync(join(res.dest, 'en', 'guides', 'alpha', 'print.html'), 'utf8'), /@page \{ size: A4;/);
+  });
 });

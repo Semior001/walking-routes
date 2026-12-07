@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { assertStopAfter, guideBundle, sharedGuideChecks } from '../lib/guide-content.mjs';
+import { assertStopAfter, guideBundle, sharedGuideChecks, translationChecks } from '../lib/guide-content.mjs';
 
 describe('gellert-hill guide', () => {
   const g = guideBundle('gellert-hill');
@@ -42,5 +42,24 @@ describe('gellert-hill guide', () => {
 
   test('paid stops carry their price', () => {
     assert.equal(g.fm.stops.find((s) => s.id === 'cave-church').price, 1400);
+  });
+});
+
+describe('gellert-hill guide in English', () => {
+  const ru = guideBundle('gellert-hill');
+  const g = guideBundle('gellert-hill', 'en');
+
+  sharedGuideChecks(g);
+  translationChecks(g, ru);
+
+  test('front matter has the English guide title', () => {
+    assert.equal(g.own.title, 'Budapest: Gellért Hill');
+    assert.equal(g.own.subtitle, 'From the Great Market Hall to the Citadella');
+    assert.equal(g.own.city, 'Budapest');
+    assert.equal(g.own.country, 'Hungary');
+  });
+
+  test('citadella-exhibition keeps its sources list', () => {
+    assertStopAfter(g, 'citadella', { id: 'citadella-exhibition', visit: 60, price: 4900 });
   });
 });

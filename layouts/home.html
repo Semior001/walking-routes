@@ -6,8 +6,9 @@
 <ul class="cards">
 {{- range where site.RegularPages "Section" "guides" }}
 {{- $p := . }}
-<li class="card" style="--c: {{ $p.Params.color }}">
-  {{- with $cover := $p.Params.cover }}
+{{- $d := partialCached "guide/data.html" $p $p.RelPermalink }}
+<li class="card" style="--c: {{ $d.color }}">
+  {{- with $cover := $d.cover }}
     {{- with $p.Resources.Get $cover }}
       {{- $img := .Resize (printf "%dx" (cond (gt .Width 800) 800 .Width)) }}
       {{- $entry := partial "guide/entry.html" (dict "page" $p "file" $cover) }}
@@ -15,11 +16,11 @@
     {{- end }}
   {{- end }}
   <h2 class="card-title"><a href="{{ $p.RelPermalink }}">{{ $p.Title }}</a></h2>
-  {{- with $p.Params.subtitle }}
+  {{- with $d.subtitle }}
   <p class="card-subtitle">{{ . }}</p>
   {{- end }}
   <ul class="card-facts">
-    <li>{{ $p.Params.city }}</li>
+    <li>{{ $d.city }}</li>
     {{- partial "guide/facts.html" (dict "page" $p "card" true) }}
   </ul>
 </li>

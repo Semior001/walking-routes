@@ -17,7 +17,7 @@ a { text-decoration-thickness: 1px; }
 .skip-link { position: absolute; left: 8px; top: -10rem; padding: 8px 14px; background: var(--night); color: #fff; z-index: 2; }
 .skip-link:focus { top: 8px; }
 
-.site-header { background: var(--night); padding: 10px var(--gutter); font: 600 16px var(--font-display); }
+.site-header { display: flex; justify-content: space-between; gap: 16px; background: var(--night); padding: 10px var(--gutter); font: 600 16px var(--font-display); }
 .site-header a { color: var(--on-night); text-decoration: none; }
 .site-header a:hover { color: var(--c); }
 main { display: block; }
@@ -122,6 +122,8 @@ main { display: block; }
 .home-title, .home-lead { background: var(--night); padding-inline: var(--gutter); }
 .home-title { margin: 0; color: var(--on-night); font-size: clamp(36px, 5.4vw, 64px); font-weight: 800; padding-block: clamp(28px, 4vw, 56px) 6px; }
 .home-lead { margin: 0; color: var(--on-night-soft); padding-block: 8px clamp(28px, 4vw, 48px); font-size: 19px; }
+.languages { list-style: none; margin: 0; padding: 0; background: var(--night); }
+.languages .home-title { display: block; text-decoration: none; }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px; list-style: none; margin: 0 auto; padding: clamp(28px, 4vw, 56px) var(--gutter); max-width: calc(var(--wide) + 10vw); }
 /* the DOM keeps image, title, subtitle; order draws the colour title band on top */
 .card { position: relative; display: flex; flex-direction: column; border-radius: 10px; overflow: hidden; background: var(--card); border: 1px solid var(--line); }

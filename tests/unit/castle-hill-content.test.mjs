@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { root } from '../lib/hugo.mjs';
-import { assertStopAfter, guideBundle, sharedGuideChecks } from '../lib/guide-content.mjs';
+import { assertStopAfter, guideBundle, sharedGuideChecks, translationChecks } from '../lib/guide-content.mjs';
 
 const read = (...p) => readFileSync(join(root, ...p), 'utf8');
 const norm = (s) => s.replace(/\s+/g, ' ').trim();
@@ -156,5 +156,31 @@ describe('castle-hill guide', () => {
     const price = (id) => fm.stops.find((s) => s.id === id).price;
     assert.equal(price('matthias-church'), 3400);
     assert.equal(price('fishermans-bastion'), undefined);
+  });
+});
+
+describe('castle-hill guide in English', () => {
+  const ru = guideBundle('castle-hill');
+  const g = guideBundle('castle-hill', 'en');
+
+  sharedGuideChecks(g);
+  translationChecks(g, ru);
+
+  test('front matter has the English guide title', () => {
+    assert.equal(g.own.title, 'Budapest: Castle Hill');
+    assert.equal(g.own.subtitle, 'From Nyugati to Fisherman’s Bastion');
+    assert.equal(g.own.city, 'Budapest');
+    assert.equal(g.own.country, 'Hungary');
+  });
+
+  test('timeline, legend and observe blocks match the Russian ones', () => {
+    const count = (body, re) => (body.match(re) ?? []).length;
+    for (const re of [/\{\{< timeline >\}\}/g, /^- \*\*[^\n]+ · /gm, /type="legend"/g, /type="observe"/g, /\{\{< gallery/g]) {
+      assert.equal(count(g.body, re), count(ru.body, re), String(re));
+    }
+  });
+
+  test('history-museum keeps its sources list', () => {
+    assertStopAfter(g, 'palace-empires', { id: 'history-museum', visit: 90, price: 3800 });
   });
 });

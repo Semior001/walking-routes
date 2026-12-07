@@ -11,7 +11,7 @@ describe('components in the fixture site', () => {
   before(() => {
     site = build('site');
     assert.equal(site.status, 0, site.stderr);
-    const read = (name) => readFileSync(join(site.dest, 'guides', 'alpha', name), 'utf8');
+    const read = (name) => readFileSync(join(site.dest, 'ru', 'guides', 'alpha', name), 'utf8');
     web = read('index.html');
     print = read('print.html');
   });
@@ -41,7 +41,7 @@ describe('components in the fixture site', () => {
     for (const img of all) {
       assert.equal(img.srcset, undefined);
       assert.equal(img.loading, undefined);
-      assert.match(img.src, /^\.\.\/\.\.\/guides\/alpha\/images\/./);
+      assert.match(img.src, /^\.\.\/\.\.\/\.\.\/ru\/guides\/alpha\/images\/./);
     }
     const wide = all.find((i) => i.alt === 'Синий прямоугольник');
     assert.deepEqual([wide.width, wide.height], ['1600', '800']);

@@ -9,6 +9,9 @@
   attribution: "Fortepan / Test"
   caption: "Тестовая площадь"
   alt: "Красный прямоугольник"
+  en:
+    caption: "A test square"
+    alt: "A red rectangle"
 - file: images/wide.jpg
   section: first
   archive: Wikimedia Commons
@@ -17,3 +20,6 @@
   attribution: "Wikimedia Commons"
   caption: "Широкое изображение"
   alt: "Синий прямоугольник"
+  en:
+    caption: "A wide image"
+    alt: "A blue rectangle"

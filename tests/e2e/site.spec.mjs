@@ -5,15 +5,47 @@ import { test, expect, contrast, expectCoverFits, expectFitsAndReadable, expectF
 
 const manifest = JSON.parse(readFileSync(new URL('../../public/build-manifest.json', import.meta.url), 'utf8'));
 
-test('homepage links every guide', async ({ page }) => {
-  await page.goto('');
-  const hrefs = await page.locator('.card a').evaluateAll((as) => as.map((a) => new URL(a.href).pathname));
-  for (const g of manifest.guides) expect(hrefs).toContain(subPath + g.url);
-  await expectImagesLoaded(page);
+for (const lang of new Set(manifest.guides.map((g) => g.lang))) {
+  test(`${lang} homepage links every ${lang} guide`, async ({ page }) => {
+    await page.goto(`${lang}/`);
+    const hrefs = await page.locator('.card a').evaluateAll((as) => as.map((a) => new URL(a.href).pathname));
+    for (const g of manifest.guides.filter((m) => m.lang === lang)) expect(hrefs).toContain(subPath + g.url);
+    await expectImagesLoaded(page);
+  });
+}
+
+for (const g of manifest.guides.filter((m) => m.lang === 'ru')) {
+  // links shared before the language directories still open the guide
+  test(`ru/${g.slug}: the old URL guides/${g.slug}/ redirects to the Russian guide`, async ({ page }) => {
+    await page.goto(`guides/${g.slug}/`);
+    await page.waitForURL((url) => url.pathname === subPath + g.url);
+  });
+}
+
+test('the old section URL guides/ redirects to the Russian section', async ({ page }) => {
+  await page.goto('guides/');
+  await page.waitForURL((url) => url.pathname === `${subPath}ru/guides/`);
+});
+
+test('every guide and translation has its own PDF file name', () => {
+  const names = manifest.guides.map((g) => g.pdfPath.split('/').pop());
+  expect(new Set(names).size).toBe(names.length);
 });
 
 for (const g of manifest.guides) {
-  test.describe(`${g.slug} web`, () => {
+  // index.en.md is optional: the header switch of a translated guide opens the translation, an untranslated one
+  // switches to the other language's home
+  const other = manifest.guides.find((m) => m.slug === g.slug && m.lang !== g.lang);
+  test(`${g.lang}/${g.slug}: the language switch opens the ${other ? 'translation' : 'other home'}`, async ({ page }) => {
+    await page.goto(g.url);
+    const target = other ? subPath + other.url : `${subPath}${await page.locator('.language-switch').getAttribute('hreflang')}/`;
+    await page.locator('.language-switch').click();
+    await page.waitForURL((url) => url.pathname === target);
+  });
+}
+
+for (const g of manifest.guides) {
+  test.describe(`${g.lang}/${g.slug} web`, () => {
     test.describe('iPhone 13', () => {
       test.use(iphone);
 
@@ -42,15 +74,20 @@ for (const g of manifest.guides) {
       // a guide without map.json has no computed totals
       if (await page.locator('.route-map').count() === 0) return;
       // a flat guide has no climb and a guide without walks no distance, so the facts follow the totals, not fixed data
+      // the totals wording of each language, as in i18n/<lang>.yaml
+      const t = {
+        ru: { total: 'всего ', climb: /^(подъём|спуск) \d+ м/, up: /подъём \d+ м/, walk: /^Пешком: (\d+,\d) км/, zero: '0,0', km: 'км' },
+        en: { total: 'total ', climb: /^\d+ m (up|down)/, up: /\d+ m up/, walk: /^On foot: (\d+\.\d) km/, zero: '0.0', km: 'km' },
+      }[g.lang];
       const totals = (await page.locator('.route-totals').textContent()).split('; ');
-      const total = totals.find((p) => p.startsWith('всего около '));
+      const total = totals.find((p) => p.startsWith(t.total));
       expect(total, totals.join('; ')).toBeTruthy();
-      const climb = totals.find((p) => /^(подъём|спуск) \d+ м/.test(p));
+      const climb = totals.find((p) => t.climb.test(p));
       // a rerun of task map that loses the climb drops it from the totals while a leg still names one
       const legs = await page.locator('.route-leg').allTextContents();
-      if (legs.some((l) => /подъём \d+ м/.test(l))) expect(climb, totals.join('; ')).toMatch(/^подъём \d+ м/);
-      const km = totals.map((p) => p.match(/^Пешком: (\d+,\d) км/)?.[1]).find((k) => k && k !== '0,0');
-      const want = [km && `${km} км`, climb, total.replace('всего ', '')].filter(Boolean);
+      if (legs.some((l) => t.up.test(l))) expect(climb, totals.join('; ')).toMatch(t.up);
+      const km = totals.map((p) => p.match(t.walk)?.[1]).find((k) => k && k !== t.zero);
+      const want = [km && `${km} ${t.km}`, climb, total.replace(t.total, '')].filter(Boolean);
       const facts = await page.locator('.cover-facts li').allTextContents();
       expect(facts.slice(0, want.length)).toEqual(want);
     });
@@ -103,7 +140,7 @@ for (const g of manifest.guides) {
     });
   });
 
-  test.describe(`${g.slug} print`, () => {
+  test.describe(`${g.lang}/${g.slug} print`, () => {
     test.beforeEach(async ({ page }) => {
       await page.emulateMedia({ media: 'print' });
       await page.goto(g.printURL);

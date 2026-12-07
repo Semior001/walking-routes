@@ -1,7 +1,7 @@
 {{ define "main" }}
 {{ partial "guide/validate.html" . }}
-<article class="guide" style="--c: {{ .Params.color }}">
-{{ partial "guide/cover.html" (dict "page" . "web" true "download" (printf "%s%s.pdf" .RelPermalink .File.ContentBaseName)) }}
+<article class="guide" style="--c: {{ (partialCached "guide/data.html" . .RelPermalink).color }}">
+{{ partial "guide/cover.html" (dict "page" . "web" true "download" (printf "%s%s" .RelPermalink (partial "guide/pdf-name.html" .))) }}
 <nav class="toc" aria-label="{{ T "toc" }}">
 <details>
 <summary>{{ T "toc" }}</summary>

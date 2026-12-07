@@ -2,13 +2,19 @@ import { test as base, expect, devices } from '@playwright/test';
 import { localHosts } from '../../scripts/lib/serve.mjs';
 
 // Every page must load without console errors, failed requests or requests to other hosts.
+// A test of a page that navigates away on load sets redirects: a request the navigation cancels is no failure.
 export const test = base.extend({
-  page: async ({ page }, use) => {
+  redirects: [false, { option: true }],
+  page: async ({ page, redirects }, use) => {
     const errors = [];
     const external = [];
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     page.on('pageerror', (e) => errors.push(e.message));
-    page.on('requestfailed', (r) => errors.push(`${r.url()}: ${r.failure()?.errorText}`));
+    page.on('requestfailed', (r) => {
+      const reason = r.failure()?.errorText;
+      if (redirects && reason === 'net::ERR_ABORTED') return;
+      errors.push(`${r.url()}: ${reason}`);
+    });
     page.on('response', (r) => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`));
     await page.route((url) => !localHosts.has(url.hostname), (route) => {
       external.push(route.request().url());

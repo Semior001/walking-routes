@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
 for (const g of guides) {
   test.describe(g.slug, () => {
     test.beforeEach(async ({ page }) => {
-      await page.goto(`guides/${g.slug}/print.html`);
+      await page.goto(`ru/guides/${g.slug}/print.html`);
     });
 
     test('starts with the cover', async ({ page }) => {
@@ -102,7 +102,7 @@ for (const g of guides) {
 
 test('a portrait cover photo leaves its caption on the cover page', async ({ page }) => {
   // beta has a landscape cover; the photo is made portrait, and the paper A5 as well as A4
-  await page.goto('guides/beta/print.html');
+  await page.goto('ru/guides/beta/print.html');
   for (const format of ['A4', 'A5']) {
     await page.locator('.cover').evaluate((c, height) => {
       c.style.setProperty('--h', height);
@@ -114,25 +114,25 @@ test('a portrait cover photo leaves its caption on the cover page', async ({ pag
 });
 
 test('cover facts and route totals show climb, total time and price', async ({ page }) => {
-  await page.goto('guides/alpha/print.html');
+  await page.goto('ru/guides/alpha/print.html');
   await expect(page.locator('.cover-facts li')).toHaveText(['1,2 км', 'подъём 30 м, спуск 10 м', 'около 30 мин', 'около 1400 форинтов', '2 остановки']);
   await expect(page.locator('.print-route .route-totals')).toHaveText('Пешком: 1,2 км, 19 мин; подъём 30 м, спуск 10 м; всего около 30 мин; билеты и проезд: около 1400 форинтов');
 });
 
 test('the visit line is styled like the leg line and stays with the text after it', async ({ page }) => {
-  await page.goto('guides/alpha/print.html');
+  await page.goto('ru/guides/alpha/print.html');
   const meta = await expectVisitLineLikeLeg(page);
   expect(meta.visit.breakAfter).toBe('avoid');
 });
 
 test('route totals are not hyphenated', async ({ page }) => {
   // "би-леты" broke at a line end in a real guide's route totals
-  await page.goto('guides/alpha/print.html');
+  await page.goto('ru/guides/alpha/print.html');
   await expect(page.locator('.print-route .route-totals')).toHaveCSS('hyphens', 'manual');
 });
 
 test('cover facts longer than one line stay inside the cover text', async ({ page }) => {
-  await page.goto('guides/alpha/print.html');
+  await page.goto('ru/guides/alpha/print.html');
   // the real guides have longer facts than alpha; a long list must wrap, not overflow the narrow A5 cover.
   // The facts are synthetic stress input, not the values of a real guide
   await page.locator('.cover-facts li').first().evaluate((li) => {
@@ -146,7 +146,7 @@ test('cover facts longer than one line stay inside the cover text', async ({ pag
 
 test('cover page rule comes after the title header rule', async ({ page }) => {
   // Chromium resolves margin boxes by source order, so @page :first must follow the inline title rule to hide it on the cover
-  await page.goto('guides/alpha/print.html');
+  await page.goto('ru/guides/alpha/print.html');
   const order = (await pageRules(page)).map((r) => (r.selector === ':first' ? 'first' : r.css.includes('Альфа') ? 'title' : 'other'));
   expect(order.indexOf('title')).toBeGreaterThanOrEqual(0);
   expect(order.lastIndexOf('first')).toBeGreaterThan(order.indexOf('title'));
@@ -158,7 +158,7 @@ test.describe('route page', () => {
 
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: Math.floor(box.width), height: Math.floor(box.height) });
-    await page.goto('guides/alpha/print.html');
+    await page.goto('ru/guides/alpha/print.html');
   });
 
   test('follows the TOC and starts on its own page', async ({ page }) => {
@@ -181,7 +181,7 @@ test.describe('route page', () => {
 
 test.describe('layout regressions found in the visual review', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('guides/alpha/print.html');
+    await page.goto('ru/guides/alpha/print.html');
   });
 
   test('pages are white, only the cover has the guide colour', async ({ page }) => {
@@ -227,7 +227,7 @@ test.describe('layout regressions found in the visual review', () => {
 });
 
 test('footer shows page N / M', async ({ page }) => {
-  await page.goto('guides/alpha/print.html');
+  await page.goto('ru/guides/alpha/print.html');
   const css = (await pageRules(page)).map((r) => r.css).join('\n');
   expect(css).toContain('counter(page) " / " counter(pages)');
 });

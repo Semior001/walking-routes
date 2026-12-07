@@ -1,7 +1,7 @@
 {{- /* Returns the guide's PDF paper format: name (front matter pdf.format, else site params.pdf.format) and the paper height.
 Fails the build on any other format: validate-pdfs.mjs knows the page sizes of these formats only. */ -}}
 {{- $name := site.Params.pdf.format -}}
-{{- with .Params.pdf }}{{ with .format }}{{ $name = . }}{{ end }}{{ end -}}
+{{- with (partialCached "guide/data.html" . .RelPermalink).pdf }}{{ with .format }}{{ $name = . }}{{ end }}{{ end -}}
 {{- $key := printf "%v" $name -}}
 {{- $height := index (dict "A4" "297mm" "A5" "210mm") $key -}}
 {{- if not $height -}}

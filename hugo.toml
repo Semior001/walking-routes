@@ -1,17 +1,15 @@
 baseURL = "/"
 # Every URL in the HTML is page-relative, so one build works under any path on the pages server.
 relativeURLs = true
-title = "Исторические прогулки"
-locale = "ru"
 defaultContentLanguage = "ru"
+# Both languages live in subdirectories, /ru/ and /en/.
+defaultContentLanguageInSubdir = true
+# The root index.html is the language picker, not Hugo's redirect to the default language.
+disableDefaultLanguageRedirect = true
 disableKinds = ["taxonomy", "term", "rss", "sitemap"]
 
 [module.hugoVersion]
 min = "0.171.0"
-
-[markup.goldmark.extensions.typographer]
-leftDoubleQuote = "&laquo;"
-rightDoubleQuote = "&raquo;"
 
 # Standalone images render as block figures, not inside <p>.
 [markup.goldmark.parser]
@@ -27,14 +25,48 @@ notAlternative = true
 mediaType = "application/json"
 baseName = "build-manifest"
 notAlternative = true
+root = true
+
+[outputFormats.picker]
+mediaType = "text/html"
+baseName = "index"
+isHTML = true
+notAlternative = true
+root = true
 
 [outputs]
-home = ["html", "manifest"]
+home = ["html"]
 section = ["html"]
 page = ["html", "print"]
 
-[params]
+[languages.ru]
+locale = "ru"
+label = "Русский"
+title = "Исторические прогулки"
+weight = 1
+[languages.ru.params]
 description = "Карманные путеводители по Будапешту на русском: маршрут, остановки, старые фотографии и PDF в дорогу."
+# The manifest and the language picker are written at the site root, so only one language has them. A language with its own
+# outputs replaces the top-level map, so this one repeats every kind.
+[languages.ru.outputs]
+home = ["html", "manifest", "picker"]
+section = ["html"]
+page = ["html", "print"]
+# Russian text takes guillemets; English keeps the typographer defaults. A language with its own markup replaces the
+# top-level markup, so this one repeats the parser setting.
+[languages.ru.markup.goldmark.extensions.typographer]
+leftDoubleQuote = "&laquo;"
+rightDoubleQuote = "&raquo;"
+[languages.ru.markup.goldmark.parser]
+wrapStandAloneImageWithinParagraph = false
+
+[languages.en]
+locale = "en"
+label = "English"
+title = "Historical walks"
+weight = 2
+[languages.en.params]
+description = "Pocket guides to Budapest: the route, the stops, old photographs and a PDF to take along."
 
 [params.pdf]
 format = "A5"

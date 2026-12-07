@@ -1,11 +1,12 @@
 {{- /* Route overview: every stop with its local name and dates, linked to its heading, and the leg to the next stop.
 Totals other than the price need the walk meters, so they show only when the guide has map.json. */ -}}
 {{- $p := . -}}
-{{- $last := sub (len $p.Params.stops) 1 -}}
+{{- $d := partialCached "guide/data.html" $p $p.RelPermalink -}}
+{{- $last := sub (len $d.stops) 1 -}}
 <ol class="route-list">
-{{- range $i, $s := $p.Params.stops }}
+{{- range $i, $s := $d.stops }}
   {{- $h := index $p.Fragments.HeadingsMap $s.id }}
-  <li><a href="#{{ $s.id }}">{{ $h.Title }}</a>
+  <li><a href="#{{ $s.id }}">{{ $h.Title | htmlUnescape }}</a>
     {{- with (partial "guide/stop.html" (dict "page" $p "id" $s.id)).subtitle }} <span class="route-local">{{ . }}</span>{{ end }}
     {{- if lt $i $last }}
       {{- $leg := partial "guide/leg.html" (dict "page" $p "i" $i) }}

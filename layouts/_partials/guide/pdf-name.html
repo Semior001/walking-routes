@@ -1,0 +1,2 @@
+{{- /* Returns the guide's PDF file name, <slug>-<lang>.pdf, so the two languages of one guide download as different files. */ -}}
+{{- return printf "%s-%s.pdf" .File.ContentBaseName .Language.Lang -}}

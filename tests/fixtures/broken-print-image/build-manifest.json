@@ -1,5 +1,5 @@
 {
   "guides": [
-    { "slug": "g", "title": "G", "printURL": "guides/g/print.html", "pdfPath": "guides/g/g.pdf", "format": "A5" }
+    { "lang": "ru", "slug": "g", "title": "G", "printURL": "guides/g/print.html", "pdfPath": "guides/g/g.pdf", "format": "A5" }
   ]
 }

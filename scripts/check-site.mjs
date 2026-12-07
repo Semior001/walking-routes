@@ -62,7 +62,7 @@ for (const [path, { refs }] of pages) {
 }
 
 for (const g of manifest.guides) {
-  if (!existsSync(join(dir, g.pdfPath))) problems.push(`build-manifest.json: ${g.slug}: missing PDF ${g.pdfPath}`);
+  if (!existsSync(join(dir, g.pdfPath))) problems.push(`build-manifest.json: ${g.lang}/${g.slug}: missing PDF ${g.pdfPath}`);
 }
 
 if (problems.length) {
@@ -79,6 +79,11 @@ function scan(doc) {
     for (const { name, value } of node.attrs ?? []) {
       if (name === 'id' || (name === 'name' && node.tagName === 'a')) ids.add(value);
       if (name === 'href' || name === 'src') refs.push({ tag: node.tagName, attr: name, value });
+      // an alias page redirects with <meta http-equiv="refresh" content="0; url=...">
+      if (name === 'content' && node.tagName === 'meta' && node.attrs.some((a) => a.name === 'http-equiv' && a.value.toLowerCase() === 'refresh')) {
+        const url = value.match(/;\s*url=(.+)$/i)?.[1].trim();
+        if (url) refs.push({ tag: node.tagName, attr: 'content', value: url });
+      }
       if (name === 'srcset') {
         for (const candidate of value.split(',')) {
           const url = candidate.trim().split(/\s+/)[0];

@@ -5,7 +5,14 @@
 </head>
 <body>
 <a class="skip-link" href="#main">{{ T "skipToContent" }}</a>
-<header class="site-header"><a href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a></header>
+<header class="site-header">
+<a href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
+{{- /* the same page in the other language, else that language's home */}}
+{{- $other := index (where hugo.Sites "Language.Lang" "ne" site.Language.Lang) 0 }}
+{{- $target := $other.Home }}
+{{- with .Translations }}{{ $target = index . 0 }}{{ end }}
+<a class="language-switch" href="{{ $target.RelPermalink }}" hreflang="{{ $other.Language.Lang }}" lang="{{ $other.Language.Lang }}">{{ $other.Language.Label }}</a>
+</header>
 <main id="main">
 {{ block "main" . }}{{ end }}
 </main>

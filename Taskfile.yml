@@ -3,7 +3,7 @@ version: '3'
 vars:
   HUGO_VERSION: 0.171.0
   # Top-level entries of public/. The pages server serves the repository root, so publish copies them there.
-  PUBLISHED: index.html build-manifest.json css fonts guides
+  PUBLISHED: index.html build-manifest.json css fonts ru en guides
 
 tasks:
   setup:

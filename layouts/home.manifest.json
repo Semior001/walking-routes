@@ -1,16 +1,19 @@
-{{- /* Paths are relative to the site root, so tooling can serve the build under any path. */ -}}
+{{- /* Paths are relative to the site root, so tooling can serve the build under any path.
+The manifest is a root output of one language only, so it lists the guides of every language. */ -}}
 {{- $guides := slice -}}
-{{- range where site.RegularPages "Section" "guides" -}}
-  {{- $slug := .File.ContentBaseName -}}
-  {{- $dir := strings.TrimPrefix "/" .RelPermalink -}}
-  {{- $guides = $guides | append (dict
-    "slug" $slug
-    "title" .Title
-    "url" $dir
-    "printURL" (strings.TrimPrefix "/" (.OutputFormats.Get "print").RelPermalink)
-    "pdfPath" (printf "%s%s.pdf" $dir $slug)
-    "format" (partial "guide/pdf-format.html" .).name
-    "color" .Params.color
-  ) -}}
+{{- range hugo.Sites -}}
+  {{- range where .RegularPages "Section" "guides" -}}
+    {{- $dir := strings.TrimPrefix "/" .RelPermalink -}}
+    {{- $guides = $guides | append (dict
+      "lang" .Language.Lang
+      "slug" .File.ContentBaseName
+      "title" .Title
+      "url" $dir
+      "printURL" (strings.TrimPrefix "/" (.OutputFormats.Get "print").RelPermalink)
+      "pdfPath" (printf "%s%s" $dir (partial "guide/pdf-name.html" .))
+      "format" (partial "guide/pdf-format.html" .).name
+      "color" (partialCached "guide/data.html" . .RelPermalink).color
+    ) -}}
+  {{- end -}}
 {{- end -}}
 {{- dict "guides" $guides | jsonify (dict "indent" "  ") -}}

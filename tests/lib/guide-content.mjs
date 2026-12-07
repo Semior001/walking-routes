@@ -7,18 +7,32 @@ import { root } from './hugo.mjs';
 
 const statuses = 'confirmed|corrected|legend|disputed|unverified';
 
-// reads a guide bundle: front matter, body with its level-2 headings, factcheck.md split into sections
-// keyed by heading id, and images.yaml
-export function guideBundle(slug) {
+// the bold line that opens each sources block, per language
+const sourcesHeading = { ru: 'Источники текста', en: 'Text sources' };
+
+// reads a guide bundle in a language: front matter, body with its level-2 headings, factcheck.md split into
+// sections keyed by heading id, and images.yaml. Russian is index.md, another language index.<lang>.md; its fm is
+// the Russian front matter with the translation's own fields merged in, as guide/data.html does, and own holds
+// the translation's front matter as written
+export function guideBundle(slug, lang = 'ru') {
   const read = (name) => readFileSync(join(root, 'content', 'guides', slug, name), 'utf8');
-  const [, fm, body] = read('index.md').match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  const split = (name) => {
+    const [, fm, body] = read(name).match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+    return { fm: parse(fm), body };
+  };
+  const ru = split('index.md');
+  const { fm: own, body } = lang === 'ru' ? ru : split(`index.${lang}.md`);
+  const ownStops = Object.fromEntries((own.stops ?? []).map((s) => [s.id, s]));
+  const fm = { ...ru.fm, ...own, stops: ru.fm.stops.map((s) => ({ ...s, ...ownStops[s.id] })) };
   const headings = [...body.matchAll(/^## (.+?) \{#([a-z0-9-]+)\}$/gm)].map(([, title, id]) => ({ title, id }));
   const factcheck = read('factcheck.md');
   const sections = factcheck.split(/^## /m).slice(1).map((s) => {
     const [id, ...rest] = s.split('\n');
     return { id, text: rest.join('\n') };
   });
-  return { fm: parse(fm), body, headings, factcheck, sections, images: parse(read('images.yaml')) };
+  return {
+    lang, fm, own, body, headings, factcheck, sections, images: parse(read('images.yaml')), sources: sourcesHeading[lang],
+  };
 }
 
 // assertStopAfter checks that stop id follows stop prev with the given visit and price, and that its section
@@ -30,7 +44,7 @@ export function assertStopAfter(g, prev, { id, visit, price }) {
   assert.equal(stop.visit, visit);
   assert.equal(stop.price, price);
   const section = g.body.split(/^## /m).find((s) => s.includes(`{#${id}}`));
-  assert.match(section, /\{\{< sources >\}\}\n\*\*Источники текста:\*\*\n\n- \[/);
+  assert.ok(section.includes(`{{< sources >}}\n**${g.sources}:**\n\n- [`), `sources list in ${id}`);
 }
 
 // registers the checks every guide bundle passes; call it inside the guide's describe
@@ -69,14 +83,56 @@ export function sharedGuideChecks(g) {
 
   // a ticket price lives only in front matter, so the stop meta and the totals are the one place to update it
   test('no section body states a ticket price in forints', () => {
-    assert.doesNotMatch(g.body, /\d\s*(форинт|Ft\b|HUF)/);
+    assert.doesNotMatch(g.body, /\d\s*(форинт|forints?\b|Ft\b|HUF)/i);
+  });
+
+  test('every sources block opens with the heading of the language', () => {
+    const blocks = [...g.body.matchAll(/\{\{< sources >\}\}\n(.*)\n/g)].map(([, line]) => line);
+    assert.ok(blocks.length > 0, 'the guide has sources');
+    for (const line of blocks) assert.equal(line, `**${g.sources}:**`);
   });
 
   test('cover is set and every manifest image is embedded in the text', () => {
     assert.ok(g.fm.cover, 'cover is set');
     assert.ok(g.images.some((e) => e.file === g.fm.cover), `cover ${g.fm.cover} is listed in images.yaml`);
     for (const e of g.images) {
-      assert.ok(g.body.includes(`![](${e.file})`), `${e.file} is embedded in index.md`);
+      assert.ok(g.body.includes(`![](${e.file})`), `${e.file} is embedded in the ${g.lang} text`);
+    }
+  });
+}
+
+// registers the checks every translation passes against its Russian bundle ru; call it inside the describe of the
+// translation, next to sharedGuideChecks
+export function translationChecks(g, ru) {
+  // factcheck.md and the stop sections are keyed by heading id, so a translation keeps every id in order
+  test('heading ids equal the Russian ones', () => {
+    assert.deepEqual(g.headings.map((h) => h.id), ru.headings.map((h) => h.id));
+  });
+
+  test('every stop the Russian page dates has translated dates', () => {
+    assert.deepEqual(g.own.stops.map((s) => s.id), ru.fm.stops.map((s) => s.id));
+    for (const s of ru.fm.stops.filter((r) => r.dates)) {
+      const own = g.own.stops.find((o) => o.id === s.id);
+      assert.ok(own.dates, `dates of ${s.id}`);
+      assert.doesNotMatch(own.dates, /[а-яё]/i, `dates of ${s.id}`);
+    }
+  });
+
+  test('source links keep the Russian URLs in order', () => {
+    const urls = (body) => [...body.matchAll(/^- \[[^\]]+\]\((https?:\/\/[^\n]+)\)$/gm)].map(([, u]) => u);
+    assert.deepEqual(urls(g.body), urls(ru.body));
+  });
+
+  test('no Cyrillic text is left in the translated page', () => {
+    assert.doesNotMatch(g.body, /[а-яё]/i);
+  });
+
+  test(`every image has a ${g.lang} caption and alt without Cyrillic`, () => {
+    for (const e of g.images) {
+      const own = e[g.lang];
+      assert.ok(own?.caption, `${g.lang}.caption of ${e.file}`);
+      assert.ok(own?.alt, `${g.lang}.alt of ${e.file}`);
+      assert.doesNotMatch(`${own.caption} ${own.alt}`, /[а-яё]/i, `${g.lang} text of ${e.file}`);
     }
   });
 }

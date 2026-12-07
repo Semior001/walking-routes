@@ -11,7 +11,7 @@
 {{ partial "head.html" (dict "page" . "css" "css/print.css") }}
 </head>
 <body>
-<article class="guide" style="--c: {{ .Params.color }}">
+<article class="guide" style="--c: {{ (partialCached "guide/data.html" . .RelPermalink).color }}">
 {{ partial "guide/cover.html" (dict "page" . "web" false) }}
 <section class="print-toc" aria-labelledby="toc-title">
 <h2 class="toc-title" id="toc-title">{{ T "toc" }}</h2>

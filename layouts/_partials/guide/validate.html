@@ -1,20 +1,57 @@
 {{- /* Fails the build when a guide bundle is incomplete or inconsistent. */ -}}
 {{- $p := . -}}
 {{- $src := .File.Path -}}
-{{- range slice "title" "description" "city" "country" "color" "stops" -}}
+{{- $d := partialCached "guide/data.html" $p $p.RelPermalink -}}
+{{- $base := partialCached "guide/base.html" $p $p.RelPermalink -}}
+{{- $t := partial "guide/translatable.html" -}}
+{{- $lang := $p.Language.Lang -}}
+{{- /* a translation takes route data from the default language page, so only that page checks it */ -}}
+{{- $translation := ne $lang $base.Language.Lang -}}
+{{- /* a translation must set its own text, not show the default language's */ -}}
+{{- $required := slice "title" "description" "city" "country" -}}
+{{- range $required -}}
   {{- if not (index $p.Params .) -}}
     {{- errorf "guide %s: missing required front matter field %q" $src . -}}
   {{- end -}}
 {{- end -}}
-{{- /* the templates put color into an inline style, so only a plain hex colour may pass */ -}}
-{{- with $p.Params.color -}}
-  {{- if not (findRE `^#[0-9a-fA-F]{6}$` (printf "%v" .)) -}}
-    {{- errorf "guide %s: color %q must be #rrggbb" $src (printf "%v" .) -}}
+{{- if $translation -}}
+  {{- /* Hugo sets draft and iscjklanguage on every page, and the guides section cascades build */ -}}
+  {{- range $k, $_ := $p.Params -}}
+    {{- if not (or (in $t.page $k) (in (slice "stops" "draft" "iscjklanguage" "build") $k)) -}}
+      {{- errorf "guide %s: front matter field %q is not translatable, the default language page sets it" $src $k -}}
+    {{- end -}}
+  {{- end -}}
+  {{- range $p.Params.stops -}}
+    {{- $s := . -}}
+    {{- range $k, $_ := $s -}}
+      {{- if not (or (eq $k "id") (in $t.stop $k)) -}}
+        {{- errorf "guide %s: stop %q: field %q is not translatable, the default language page sets it" $src $s.id $k -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $own := delimit (apply ($p.Params.stops | default slice) "index" "." "id") " " -}}
+  {{- $want := delimit (apply ($d.stops | default slice) "index" "." "id") " " -}}
+  {{- if ne $own $want -}}
+    {{- errorf "guide %s: stop ids [%s] differ from the default language page [%s]" $src $own $want -}}
+  {{- end -}}
+  {{- /* data.html does not fall back to the default language, so a text field it sets must be translated */ -}}
+  {{- range $k := $t.page -}}
+    {{- if and (index $base.Params $k) (not (in $required $k)) (not (index $p.Params $k)) -}}
+      {{- errorf "guide %s: missing front matter field %q, the default language page sets it" $src $k -}}
+    {{- end -}}
+  {{- end -}}
+  {{- range $s := $base.Params.stops -}}
+    {{- $own := index (where ($p.Params.stops | default slice) "id" $s.id) 0 | default dict -}}
+    {{- range $k := $t.stop -}}
+      {{- if and (index $s $k) (not (index $own $k)) -}}
+        {{- errorf "guide %s: stop %q: missing field %q, the default language page sets it" $src $s.id $k -}}
+      {{- end -}}
+    {{- end -}}
   {{- end -}}
 {{- end -}}
 {{- $ids := $p.Fragments.Identifiers -}}
 {{- $stopIDs := slice -}}
-{{- range $p.Params.stops -}}
+{{- range $d.stops -}}
   {{- if not .id -}}
     {{- errorf "guide %s: stop without id" $src -}}
   {{- else if in $stopIDs .id -}}
@@ -24,113 +61,127 @@
   {{- end -}}
   {{- $stopIDs = $stopIDs | append .id -}}
 {{- end -}}
-{{- $last := sub (len $p.Params.stops) 1 -}}
-{{- $ints := slice "int" "int64" "uint64" -}}
-{{- range $i, $s := $p.Params.stops -}}
-  {{- /* the numbers of the stop to check: name, value and whether it is a price */ -}}
-  {{- $nums := slice -}}
-  {{- range slice "visit" "price" -}}
-    {{- if isset $s . }}{{ $nums = $nums | append (dict "name" . "v" (index $s .) "price" (eq . "price")) }}{{ end -}}
+{{- if not $translation -}}
+  {{- range slice "color" "stops" -}}
+    {{- if not (index $d .) -}}
+      {{- errorf "guide %s: missing required route field %q" $src . -}}
+    {{- end -}}
   {{- end -}}
-  {{- /* isset, not with: an empty or false next must fail too, not pass as an implicit walk */ -}}
-  {{- if isset $s "next" -}}
-    {{- $next := $s.next -}}
-    {{- if eq $i $last -}}
-      {{- errorf "guide %s: stop %q: next on the last stop" $src $s.id -}}
-    {{- else if not (reflect.IsMap $next) -}}
-      {{- errorf "guide %s: stop %q: next must be a map with mode" $src $s.id -}}
-    {{- else -}}
-      {{- $mode := $next.mode | default "" -}}
-      {{- $minutes := isset $next "minutes" -}}
-      {{- $line := isset $next "line" -}}
-      {{- /* each transit mode needs a mode_<name> key in i18n */ -}}
-      {{- $modes := slice "tram" "metro" "bus" "funicular" -}}
-      {{- $transit := in $modes $mode -}}
-      {{- if not (or $transit (in (slice "walk" "none") $mode)) -}}
-        {{- errorf "guide %s: stop %q: next.mode %q is unknown, want walk, none, %s" $src $s.id $mode (delimit $modes ", ") -}}
-      {{- else if and (or (isset $next "up") (isset $next "down")) (ne $mode "walk") -}}
-        {{- errorf "guide %s: stop %q: next.up and next.down are allowed only with mode walk" $src $s.id -}}
-      {{- else if and (or (isset $next "up") (isset $next "down")) (not ($p.Resources.Get "map.json")) -}}
-        {{- errorf "guide %s: stop %q: next.up and next.down correct map.json and are not allowed without it" $src $s.id -}}
-      {{- else if and (isset $next "price") (not $transit) -}}
-        {{- errorf "guide %s: stop %q: next.price is allowed only with a transit mode" $src $s.id -}}
-      {{- else if and (eq $mode "none") (or $minutes $line) -}}
-        {{- errorf "guide %s: stop %q: next.minutes and next.line are not allowed with mode none" $src $s.id -}}
-      {{- else if and (eq $mode "walk") $line -}}
-        {{- errorf "guide %s: stop %q: next.line is not allowed with mode walk" $src $s.id -}}
-      {{- else if and $transit (not $minutes) -}}
-        {{- errorf "guide %s: stop %q: next.minutes is required with mode %s" $src $s.id $mode -}}
-      {{- else if $minutes -}}
-        {{- $m := index $next "minutes" -}}
-        {{- if or (not (in $ints (printf "%T" $m))) (le $m 0) -}}
-          {{- errorf "guide %s: stop %q: next.minutes %v is not a positive integer" $src $s.id $m -}}
+  {{- /* the templates put color into an inline style, so only a plain hex colour may pass */ -}}
+  {{- with $d.color -}}
+    {{- if not (findRE `^#[0-9a-fA-F]{6}$` (printf "%v" .)) -}}
+      {{- errorf "guide %s: color %q must be #rrggbb" $src (printf "%v" .) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $last := sub (len $d.stops) 1 -}}
+  {{- $ints := slice "int" "int64" "uint64" -}}
+  {{- range $i, $s := $d.stops -}}
+    {{- /* the numbers of the stop to check: name, value and whether it is a price */ -}}
+    {{- $nums := slice -}}
+    {{- range slice "visit" "price" -}}
+      {{- if isset $s . }}{{ $nums = $nums | append (dict "name" . "v" (index $s .) "price" (eq . "price")) }}{{ end -}}
+    {{- end -}}
+    {{- /* isset, not with: an empty or false next must fail too, not pass as an implicit walk */ -}}
+    {{- if isset $s "next" -}}
+      {{- $next := $s.next -}}
+      {{- if eq $i $last -}}
+        {{- errorf "guide %s: stop %q: next on the last stop" $src $s.id -}}
+      {{- else if not (reflect.IsMap $next) -}}
+        {{- errorf "guide %s: stop %q: next must be a map with mode" $src $s.id -}}
+      {{- else -}}
+        {{- $mode := $next.mode | default "" -}}
+        {{- $minutes := isset $next "minutes" -}}
+        {{- $line := isset $next "line" -}}
+        {{- /* each transit mode needs a mode_<name> key in i18n */ -}}
+        {{- $modes := slice "tram" "metro" "bus" "funicular" -}}
+        {{- $transit := in $modes $mode -}}
+        {{- if not (or $transit (in (slice "walk" "none") $mode)) -}}
+          {{- errorf "guide %s: stop %q: next.mode %q is unknown, want walk, none, %s" $src $s.id $mode (delimit $modes ", ") -}}
+        {{- else if and (or (isset $next "up") (isset $next "down")) (ne $mode "walk") -}}
+          {{- errorf "guide %s: stop %q: next.up and next.down are allowed only with mode walk" $src $s.id -}}
+        {{- else if and (or (isset $next "up") (isset $next "down")) (not ($p.Resources.Get "map.json")) -}}
+          {{- errorf "guide %s: stop %q: next.up and next.down correct map.json and are not allowed without it" $src $s.id -}}
+        {{- else if and (isset $next "price") (not $transit) -}}
+          {{- errorf "guide %s: stop %q: next.price is allowed only with a transit mode" $src $s.id -}}
+        {{- else if and (eq $mode "none") (or $minutes $line) -}}
+          {{- errorf "guide %s: stop %q: next.minutes and next.line are not allowed with mode none" $src $s.id -}}
+        {{- else if and (eq $mode "walk") $line -}}
+          {{- errorf "guide %s: stop %q: next.line is not allowed with mode walk" $src $s.id -}}
+        {{- else if and $transit (not $minutes) -}}
+          {{- errorf "guide %s: stop %q: next.minutes is required with mode %s" $src $s.id $mode -}}
+        {{- else if $minutes -}}
+          {{- $m := index $next "minutes" -}}
+          {{- if or (not (in $ints (printf "%T" $m))) (le $m 0) -}}
+            {{- errorf "guide %s: stop %q: next.minutes %v is not a positive integer" $src $s.id $m -}}
+          {{- end -}}
+        {{- end -}}
+        {{- /* up and down exist because a surface model counts buildings and bridges as climb, so a flat leg may need
+        its climb set by hand. The mode errors above cover a key on a leg that does not take it. */ -}}
+        {{- range slice "up" "down" "price" -}}
+          {{- if and (isset $next .) (cond (eq . "price") $transit (eq $mode "walk")) -}}
+            {{- $nums = $nums | append (dict "name" (printf "next.%s" .) "v" (index $next .) "price" (eq . "price")) -}}
+          {{- end -}}
         {{- end -}}
       {{- end -}}
-      {{- /* up and down exist because a surface model counts buildings and bridges as climb, so a flat leg may need
-      its climb set by hand. The mode errors above cover a key on a leg that does not take it. */ -}}
-      {{- range slice "up" "down" "price" -}}
-        {{- if and (isset $next .) (cond (eq . "price") $transit (eq $mode "walk")) -}}
-          {{- $nums = $nums | append (dict "name" (printf "next.%s" .) "v" (index $next .) "price" (eq . "price")) -}}
-        {{- end -}}
+    {{- end -}}
+    {{- /* a price is divisible by 10: "около N форинтов" in i18n agrees with N only when N ends in 0, and totals add
+    prices up */ -}}
+    {{- range $nums -}}
+      {{- if or (not (in $ints (printf "%T" .v))) (lt .v 0) -}}
+        {{- errorf "guide %s: stop %q: %s %v is not a non-negative integer" $src $s.id .name .v -}}
+      {{- else if and .price (ne (mod .v 10) 0) -}}
+        {{- errorf "guide %s: stop %q: %s %v is not divisible by 10" $src $s.id .name .v -}}
       {{- end -}}
     {{- end -}}
   {{- end -}}
-  {{- /* a price is divisible by 10: "около N форинтов" in i18n agrees with N only when N ends in 0, and totals add
-  prices up */ -}}
-  {{- range $nums -}}
-    {{- if or (not (in $ints (printf "%T" .v))) (lt .v 0) -}}
-      {{- errorf "guide %s: stop %q: %s %v is not a non-negative integer" $src $s.id .name .v -}}
-    {{- else if and .price (ne (mod .v 10) 0) -}}
-      {{- errorf "guide %s: stop %q: %s %v is not divisible by 10" $src $s.id .name .v -}}
+  {{- with $p.Resources.Get "map.json" -}}
+    {{- with $d.route -}}
+      {{- if isset . "distance_km" -}}
+        {{- errorf "guide %s: route.distance_km is not allowed with map.json, the distance is computed from it" $src -}}
+      {{- end -}}
+      {{- if isset . "duration" -}}
+        {{- errorf "guide %s: route.duration is not allowed with map.json, the total time is computed from it" $src -}}
+      {{- end -}}
     {{- end -}}
+    {{- /* the same mode rule as fetch-map.mjs: no next is walk, on the last stop too */ -}}
+    {{- $want := slice -}}
+    {{- range $d.stops -}}
+      {{- $c := .coords | default slice -}}
+      {{- $want = $want | append (printf "%v %v %v" .id (apply $c "float" ".") ((.next | default dict).mode | default "walk")) -}}
+    {{- end -}}
+    {{- $m := transform.Unmarshal . -}}
+    {{- /* isset, not with: a climb of 0 is valid */ -}}
+    {{- range $m.walk -}}
+      {{- if not (and (isset . "up") (isset . "down")) -}}
+        {{- errorf "guide %s: map.json is stale: walk leg from %q has no climb or descent, run task map" $src .from -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $got := slice -}}
+    {{- range $m.stops -}}
+      {{- $c := .coords | default slice -}}
+      {{- $got = $got | append (printf "%v %v %v" .id (apply $c "float" ".") .mode) -}}
+    {{- end -}}
+    {{- if ne (len $want) (len $got) -}}
+      {{- errorf "guide %s: map.json is stale: it has %d stops, the guide %d, run task map" $src (len $got) (len $want) -}}
+    {{- end -}}
+    {{- range $i, $w := $want -}}
+      {{- if and (lt $i (len $got)) (ne $w (index $got $i)) -}}
+        {{- errorf "guide %s: map.json is stale at stop %d (%s, map.json has %s), run task map" $src (add $i 1) $w (index $got $i) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- /* fails on an unsupported pdf.format */ -}}
+  {{- $_ := partial "guide/pdf-format.html" $p -}}
+  {{- /* factcheck.md is in the default language; a translation does not see it as a resource */ -}}
+  {{- if not ($p.Resources.Get "factcheck.md") -}}
+    {{- errorf "guide %s: missing factcheck.md" $src -}}
   {{- end -}}
 {{- end -}}
-{{- with $p.Resources.Get "map.json" -}}
-  {{- with $p.Params.route -}}
-    {{- if isset . "distance_km" -}}
-      {{- errorf "guide %s: route.distance_km is not allowed with map.json, the distance is computed from it" $src -}}
-    {{- end -}}
-    {{- if isset . "duration" -}}
-      {{- errorf "guide %s: route.duration is not allowed with map.json, the total time is computed from it" $src -}}
-    {{- end -}}
-  {{- end -}}
-  {{- /* the same mode rule as fetch-map.mjs: no next is walk, on the last stop too */ -}}
-  {{- $want := slice -}}
-  {{- range $p.Params.stops -}}
-    {{- $c := .coords | default slice -}}
-    {{- $want = $want | append (printf "%v %v %v" .id (apply $c "float" ".") ((.next | default dict).mode | default "walk")) -}}
-  {{- end -}}
-  {{- $m := transform.Unmarshal . -}}
-  {{- /* isset, not with: a climb of 0 is valid */ -}}
-  {{- range $m.walk -}}
-    {{- if not (and (isset . "up") (isset . "down")) -}}
-      {{- errorf "guide %s: map.json is stale: walk leg from %q has no climb or descent, run task map" $src .from -}}
-    {{- end -}}
-  {{- end -}}
-  {{- $got := slice -}}
-  {{- range $m.stops -}}
-    {{- $c := .coords | default slice -}}
-    {{- $got = $got | append (printf "%v %v %v" .id (apply $c "float" ".") .mode) -}}
-  {{- end -}}
-  {{- if ne (len $want) (len $got) -}}
-    {{- errorf "guide %s: map.json is stale: it has %d stops, the guide %d, run task map" $src (len $got) (len $want) -}}
-  {{- end -}}
-  {{- range $i, $w := $want -}}
-    {{- if and (lt $i (len $got)) (ne $w (index $got $i)) -}}
-      {{- errorf "guide %s: map.json is stale at stop %d (%s, map.json has %s), run task map" $src (add $i 1) $w (index $got $i) -}}
-    {{- end -}}
-  {{- end -}}
-{{- end -}}
-{{- $exempt := $p.Params.image_exempt | default slice -}}
+{{- $exempt := $d.image_exempt | default slice -}}
 {{- range $exempt -}}
   {{- if not (in $stopIDs .) -}}
     {{- errorf "guide %s: image_exempt %q is not a stop id" $src . -}}
   {{- end -}}
-{{- end -}}
-{{- /* fails on an unsupported pdf.format */ -}}
-{{- $_ := partial "guide/pdf-format.html" $p -}}
-{{- if not ($p.Resources.Get "factcheck.md") -}}
-  {{- errorf "guide %s: missing factcheck.md" $src -}}
 {{- end -}}
 {{- $entries := partialCached "guide/images.html" $p $p.RelPermalink -}}
 {{- $listed := slice -}}
@@ -140,7 +191,9 @@
   {{- $e := . -}}
   {{- range slice "file" "section" "archive" "source_url" "license" "attribution" "caption" "alt" -}}
     {{- if not (index $e .) -}}
-      {{- errorf "guide %s: images.yaml entry %q: missing required field %q" $src ($e.file | default "?") . -}}
+      {{- /* images.html takes a translation's caption and alt from the entry's block for its language */ -}}
+      {{- $field := cond (and $translation (in (slice "caption" "alt") .)) (printf "%s.%s" $lang .) . -}}
+      {{- errorf "guide %s: images.yaml entry %q: missing required field %q" $src ($e.file | default "?") $field -}}
     {{- end -}}
   {{- end -}}
   {{- if not (findRE $licenses $e.license) -}}
@@ -153,7 +206,7 @@
     {{- errorf "guide %s: images.yaml entry %q: section %q has no heading with that id" $src $e.file $e.section -}}
   {{- end -}}
   {{- /* the credits list every entry, so an entry the text does not show would credit a photo the reader never sees */ -}}
-  {{- if and $e.file (ne $e.file $p.Params.cover) (not (strings.Contains $p.RawContent $e.file)) -}}
+  {{- if and $e.file (ne $e.file $d.cover) (not (strings.Contains $p.RawContent $e.file)) -}}
     {{- errorf "guide %s: images.yaml entry %q: not used in the guide text or as the cover" $src $e.file -}}
   {{- end -}}
   {{- $listed = $listed | append $e.file -}}
@@ -163,13 +216,13 @@
     {{- errorf "guide %s: image %q is not listed in images.yaml" $src .Name -}}
   {{- end -}}
 {{- end -}}
-{{- with $cover := $p.Params.cover -}}
+{{- with $cover := $d.cover -}}
   {{- if not (in $listed $cover) -}}
     {{- errorf "guide %s: cover %q is not listed in images.yaml" $src $cover -}}
   {{- end -}}
 {{- end -}}
 {{- if $entries -}}
-  {{- range $p.Params.stops -}}
+  {{- range $d.stops -}}
     {{- if and (not (where $entries "section" .id)) (not (in $exempt .id)) -}}
       {{- errorf "guide %s: stop %q has no image and is not in image_exempt" $src .id -}}
     {{- end -}}
