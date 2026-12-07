@@ -29,6 +29,8 @@ durationH: "около {{ .h }} ч"
 durationM: "около {{ .m }} мин"
 price: "около {{ .n }} форинтов"
 stopPrice: "билет {{ .n }} форинтов"
+price_EUR: "около {{ .n }} евро"
+stopPrice_EUR: "билет {{ .n }} евро"
 mode_tram: трамвай
 mode_metro: метро
 mode_bus: автобус

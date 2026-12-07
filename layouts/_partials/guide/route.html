@@ -23,7 +23,7 @@ Totals other than the price need the walk meters, so they show only when the gui
   {{- with $t.climb }}{{ $totals = $totals | append . }}{{ end }}
   {{- $totals = $totals | append (T "routeTotal" (dict "time" $t.time)) }}
 {{- end }}
-{{- with $t.price }}{{ $totals = $totals | append (T "routePrice" (dict "price" (T "price" (dict "n" .)))) }}{{ end }}
+{{- with $t.price }}{{ $totals = $totals | append (T "routePrice" (dict "price" (partial "guide/price.html" (dict "page" $p "n" . "key" "price")))) }}{{ end }}
 {{- with $totals }}
 <p class="route-totals">{{ delimit . "; " }}</p>
 {{- end }}

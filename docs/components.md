@@ -23,6 +23,7 @@ country: Венгрия
 color: "#e0703a"                 # guide colour: cover, number discs, route line, asides, map route
 cover: images/cover.jpg          # optional; must be listed in images.yaml
 aliases: ["../../guides/<dir>/"] # optional; old URL, relative to ru/guides/
+currency: EUR                    # optional; HUF (default) or EUR, for every price of the guide
 route:                           # optional; from research, never invented
   distance_km: 4.5               # not allowed with map.json, which gives the computed distance
   duration: "3-4 часа"           # not allowed with map.json, which gives the computed total time
@@ -34,12 +35,14 @@ stops:
     dates: "1846 / 1877"
     coords: [47.5106, 19.0565]   # optional; needed on every stop for task map and the route map
     visit: 60                    # optional; minutes at the stop, default 5
-    price: 4900                  # optional; adult ticket in HUF, only in front matter, never in the text
+    price: 4900                  # optional; adult ticket in the guide currency, only in front matter, never in the text
     next: { mode: tram, line: "2", minutes: 10 }  # optional; how to reach the next stop
 image_exempt: [mcdonalds]        # optional; stops without a suitable licensed image
 ```
 
-Required: `title`, `description`, `city`, `country`, `color`, `stops`. The build fails when a required field is missing, `color` is not `#rrggbb`, a stop id has no heading or is listed twice, `visit` or `price` is not a non-negative integer, `price` is not divisible by 10, or `image_exempt` names an unknown stop.
+Required: `title`, `description`, `city`, `country`, `color`, `stops`. The build fails when a required field is missing, `color` is not `#rrggbb`, a stop id has no heading or is listed twice, `visit` is not a non-negative integer, `price` breaks the currency rule below, or `image_exempt` names an unknown stop.
+
+`currency` sets the unit of every `price` and `next.price`. A HUF price is a non-negative integer divisible by 10. An EUR price is a non-negative number with at most 2 decimals (`2.50`, `0.29`). The build fails on another currency or an EUR price that breaks its rule. EUR amounts are added in cents, so totals are exact. They show as `около 12,50 евро` / `about €12.50`; whole euros show without decimals (`билет 10 евро`).
 
 ### Translation
 
@@ -70,16 +73,16 @@ next: { mode: none }                       # the next stop is told from the same
 next: { mode: walk, minutes: 15 }          # walk; minutes override the pace estimate, e.g. uphill
 next: { mode: walk, up: 0, down: 0 }       # walk; up and down override the map.json climb in meters
 next: { mode: tram, line: "2", minutes: 10 }
-next: { mode: bus, line: "16", minutes: 8, price: 450 }  # price: the fare in HUF
+next: { mode: bus, line: "16", minutes: 8, price: 450 }  # price: the fare in the guide currency
 ```
 
 - `mode`: `walk`, `none`, `tram`, `metro`, `bus` or `funicular`.
 - `minutes`: a positive integer. Required for transit, optional for `walk`, not allowed for `none`.
 - `line`: optional, transit only.
-- `price`: optional, transit only; the fare in HUF, a non-negative integer divisible by 10.
+- `price`: optional, transit only; the fare in the guide currency, with the same rule as a stop `price`.
 - `up`, `down`: optional, walk only, with `map.json`; the climb and descent in meters, a non-negative integer. Each replaces its `map.json` value in the leg text, the leg time and the route totals. The elevation data is a surface model, so buildings and bridges can show as a climb on a flat leg.
 
-The build fails on `next` on the last stop, a `next` that is empty or not a map, an unknown or missing `mode`, transit without `minutes`, `minutes` that is not a positive integer, `minutes` or `line` where the mode does not allow them, a `price` that is not a non-negative integer, is not divisible by 10 or is set on a mode that is not transit, and an `up` or `down` that is not a non-negative integer, is set on a mode that is not walk, or is set without `map.json`. Transit minutes, fares, ticket prices and walk overrides come from research; note the source and check date in `factcheck.md`.
+The build fails on `next` on the last stop, a `next` that is empty or not a map, an unknown or missing `mode`, transit without `minutes`, `minutes` that is not a positive integer, `minutes` or `line` where the mode does not allow them, a `price` that breaks the currency rule or is set on a mode that is not transit, and an `up` or `down` that is not a non-negative integer, is set on a mode that is not walk, or is set without `map.json`. Transit minutes, fares, ticket prices and walk overrides come from research; note the source and check date in `factcheck.md`.
 
 Without `minutes`, a walk leg takes `meters / 75 + up / 10` minutes from `map.json` (4.5 km/h plus a minute per 10 m of climb, Naismith's rule), rounded up, at least 1. A climb of 10 m or more is added to the leg text: `12 мин пешком, подъём 60 м`. A walk of 0 meters between stops at the same spot shows no time. The walk total in the route list is the sum of the walk leg minutes, so the numbers on the page add up. Without `map.json` and without `minutes`, a walk leg shows `пешком` with no time, and the route list shows only the price.
 

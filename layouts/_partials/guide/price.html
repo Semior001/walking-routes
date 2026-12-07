@@ -1,0 +1,11 @@
+{{- /* Returns the i18n string .key ("price" or "stopPrice") for the amount .n of .page in minor units. HUF keeps the
+plain keys; EUR uses the <key>_EUR keys with whole euros, or euros and two cent digits after the decimal separator. */ -}}
+{{- $currency := (partialCached "guide/data.html" .page .page.RelPermalink).currency -}}
+{{- $key := .key -}}
+{{- $n := .n -}}
+{{- if eq $currency "EUR" -}}
+  {{- $key = printf "%s_EUR" .key -}}
+  {{- $n = printf "%d" (div .n 100) -}}
+  {{- with mod .n 100 }}{{ $n = printf "%s%s%02d" $n (T "decimalSeparator") . }}{{ end -}}
+{{- end -}}
+{{- return T $key (dict "n" $n) -}}

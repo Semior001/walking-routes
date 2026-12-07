@@ -15,7 +15,7 @@
 {{- end -}}
 {{- $meta := slice -}}
 {{- with $stop.visit }}{{ $meta = $meta | append (partial "guide/duration.html" .) }}{{ end -}}
-{{- with $stop.price }}{{ $meta = $meta | append (T "stopPrice" (dict "n" .)) }}{{ end -}}
+{{- with $stop.price }}{{ $meta = $meta | append (partial "guide/price.html" (dict "page" $.Page "n" . "key" "stopPrice")) }}{{ end -}}
 {{- with $meta }}
 <p class="stop-meta">{{ delimit . ", " }}</p>
 {{- end -}}

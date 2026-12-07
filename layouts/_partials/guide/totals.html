@@ -1,8 +1,8 @@
 {{- /* Returns the route totals of a guide: walk meters from map.json, km as the meters written with a decimal comma,
 walk minutes as the sum of the walk leg minutes the route list shows, so the totals add up on the page, transit
 minutes, the climb and descent of the walk legs as display text, a part of 0 left out, the total time
-of walks, transit and visits (5 min per stop without visit) as display text, and the price: stop tickets plus transit
-fares. The total is rounded to the nearest 15 min, at least 15, since the visit times are guesses. */ -}}
+of walks, transit and visits (5 min per stop without visit) as display text, and the price in minor units: stop tickets plus
+transit fares. The total is rounded to the nearest 15 min, at least 15, since the visit times are guesses. */ -}}
 {{- $d := partialCached "guide/data.html" . .RelPermalink -}}
 {{- $last := sub (len $d.stops) 1 -}}
 {{- $meters := 0 -}}
@@ -16,7 +16,7 @@ fares. The total is rounded to the nearest 15 min, at least 15, since the visit 
 {{- $defaultVisit := 5 -}}
 {{- range $i, $s := $d.stops -}}
   {{- $visit = add $visit (cond (isset $s "visit") (int $s.visit) $defaultVisit) -}}
-  {{- $price = add $price (int ($s.price | default 0)) -}}
+  {{- $price = add $price (partial "guide/minor.html" (dict "page" $ "v" $s.price)) -}}
   {{- if lt $i $last -}}
     {{- $leg := partial "guide/leg.html" (dict "page" $ "i" $i) -}}
     {{- $meters = add $meters $leg.meters -}}

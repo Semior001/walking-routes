@@ -663,6 +663,124 @@ describe('invalid visit or price fails the build', () => {
   }
 });
 
+describe('EUR prices', () => {
+  // eur sets currency: EUR on the legs guide and replaces the s2 ticket (1400) and the s4 tram fare (450)
+  const eur = (ticket, fare) => (g) => {
+    rewrite(g, 'index.md', 'color: "#3a7ae0"\n', 'color: "#3a7ae0"\ncurrency: EUR\n');
+    rewrite(g, 'index.md', '    price: 1400', `    price: ${ticket}`);
+    rewrite(g, 'index.md', 'price: 450 }', `price: ${fare} }`);
+  };
+  const page = (res, name, lang = 'ru', slug = 'g') => readFileSync(join(res.dest, lang, 'guides', slug, name), 'utf8');
+  const prices = (html) => ({
+    cover: items(byClass(html, 'ul', 'cover-facts')[0]).map(text).at(-2),
+    totals: byClass(html, 'p', 'route-totals').map(text)[0].split('; ').at(-1),
+    meta: byClass(html, 'p', 'stop-meta').map(text),
+  });
+
+  test('show cents with the decimal separator, whole euros without decimals, and add a fare without truncation', (t) => {
+    const res = buildVariant(t, eur(10, 2.50), 'legs');
+    assert.equal(res.status, 0, res.stderr);
+    for (const name of ['index.html', 'print.html']) {
+      assert.deepEqual(prices(page(res, name)), {
+        cover: 'около 12,50 евро',
+        totals: 'билеты и проезд: около 12,50 евро',
+        meta: ['около 1 ч, билет 10 евро'],
+      }, name);
+    }
+  });
+
+  test('a whole euro amount need not be divisible by 10', (t) => {
+    const res = buildVariant(t, eur(6, 2), 'legs');
+    assert.equal(res.status, 0, res.stderr);
+    assert.deepEqual(prices(page(res, 'index.html')), {
+      cover: 'около 8 евро',
+      totals: 'билеты и проезд: около 8 евро',
+      meta: ['около 1 ч, билет 6 евро'],
+    });
+  });
+
+  test('cents below 10 keep the leading zero', (t) => {
+    const res = buildVariant(t, eur(12.05, 0.01), 'legs');
+    assert.equal(res.status, 0, res.stderr);
+    assert.deepEqual(prices(page(res, 'index.html')), {
+      cover: 'около 12,06 евро',
+      totals: 'билеты и проезд: около 12,06 евро',
+      meta: ['около 1 ч, билет 12,05 евро'],
+    });
+  });
+
+  test('totals add cents exactly', (t) => {
+    const res = buildVariant(t, eur(0.10, 0.20), 'legs');
+    assert.equal(res.status, 0, res.stderr);
+    assert.deepEqual(prices(page(res, 'index.html')), {
+      cover: 'около 0,30 евро',
+      totals: 'билеты и проезд: около 0,30 евро',
+      meta: ['около 1 ч, билет 0,10 евро'],
+    });
+  });
+
+  test('a price whose cents are not exact in binary passes', (t) => {
+    const res = buildVariant(t, eur(0.29, 0.58), 'legs');
+    assert.equal(res.status, 0, res.stderr);
+    assert.deepEqual(prices(page(res, 'index.html')), {
+      cover: 'около 0,87 евро',
+      totals: 'билеты и проезд: около 0,87 евро',
+      meta: ['около 1 ч, билет 0,29 евро'],
+    });
+  });
+
+  test('the English page writes the euro sign before the amount', (t) => {
+    const res = buildVariant(t, (g) => {
+      const alpha = join(g, '..', 'alpha');
+      rewrite(alpha, 'index.md', 'color: "#3a7ae0"\n', 'color: "#3a7ae0"\ncurrency: EUR\n');
+      rewrite(alpha, 'index.md', '    price: 1400', '    price: 12.5');
+    }, 'site');
+    assert.equal(res.status, 0, res.stderr);
+    const en = page(res, 'index.html', 'en', 'alpha');
+    assert.equal(items(byClass(en, 'ul', 'cover-facts')[0]).map(text).find((f) => f.includes('€')), 'about €12.50');
+    assert.match(text(byClass(en, 'p', 'route-totals')[0]), /tickets and fares: about €12\.50$/);
+    assert.deepEqual(byClass(en, 'p', 'stop-meta').map(text), ['ticket €12.50']);
+    assert.deepEqual(byClass(page(res, 'index.html', 'ru', 'alpha'), 'p', 'stop-meta').map(text), ['билет 12,50 евро']);
+  });
+
+  test('currency HUF renders the same as no currency', (t) => {
+    const huf = buildVariant(t, (g) => rewrite(g, 'index.md', 'color: "#3a7ae0"\n', 'color: "#3a7ae0"\ncurrency: HUF\n'), 'legs');
+    const none = buildVariant(t, () => {}, 'legs');
+    assert.equal(huf.status, 0, huf.stderr);
+    assert.equal(none.status, 0, none.stderr);
+    for (const name of ['index.html', 'print.html']) assert.equal(page(huf, name), page(none, name), name);
+    assert.deepEqual(byClass(page(huf, 'index.html'), 'p', 'stop-meta').map(text), ['около 1 ч, билет 1400 форинтов']);
+  });
+
+  describe('invalid currency or EUR price fails the build', () => {
+    const amount = (v) => new RegExp(`stop "s2": price ${v} is not a non-negative EUR amount with at most 2 decimals`);
+    const cases = [
+      ['unknown currency', (g) => rewrite(g, 'index.md', 'color: "#3a7ae0"\n', 'color: "#3a7ae0"\ncurrency: USD\n'),
+        /currency "USD" is unknown, want HUF, EUR/],
+      ['3 decimals', eur(12.345, 2), amount('12\\.345')],
+      ['negative price', eur(-1, 2), amount('-1')],
+      ['string price', eur('"12"', 2), amount('12')],
+      ['fare with 3 decimals', eur(10, 2.505),
+        /stop "s4": next\.price 2\.505 is not a non-negative EUR amount with at most 2 decimals/],
+      ['HUF rule unchanged with currency HUF', (g) => {
+        rewrite(g, 'index.md', 'color: "#3a7ae0"\n', 'color: "#3a7ae0"\ncurrency: HUF\n');
+        rewrite(g, 'index.md', '    price: 1400', '    price: 14.5');
+      }, /stop "s2": price 14\.5 is not a non-negative integer/],
+      ['fractional visit with currency EUR', (g) => {
+        eur(10, 2)(g);
+        rewrite(g, 'index.md', '    visit: 60', '    visit: 1.5');
+      }, /stop "s2": visit 1\.5 is not a non-negative integer/],
+    ];
+    for (const [name, change, message] of cases) {
+      test(name, (t) => {
+        const res = buildVariant(t, change, 'legs');
+        assert.notEqual(res.status, 0, 'build must fail');
+        assert.match(res.stderr, message);
+      });
+    }
+  });
+});
+
 test('route.duration with map.json fails the build', (t) => {
   const res = buildVariant(t, (g) => rewrite(g, 'index.md', 'country: Страна\n', 'country: Страна\nroute:\n  duration: "1-2 часа"\n'), 'legs');
   assert.notEqual(res.status, 0, 'build must fail');

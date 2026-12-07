@@ -27,6 +27,8 @@ durationH: "about {{ .h }} h"
 durationM: "about {{ .m }} min"
 price: "about {{ .n }} forints"
 stopPrice: "ticket {{ .n }} forints"
+price_EUR: "about €{{ .n }}"
+stopPrice_EUR: "ticket €{{ .n }}"
 mode_tram: tram
 mode_metro: metro
 mode_bus: bus

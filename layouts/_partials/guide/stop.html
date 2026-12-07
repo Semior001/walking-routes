@@ -1,4 +1,4 @@
-{{- /* Returns the number (1-based, 0 when the id is not a stop), the "local name · dates" subtitle, and the visit minutes and ticket price (0 when not set) of the stop with id .id on .page. */ -}}
+{{- /* Returns the number (1-based, 0 when the id is not a stop), the "local name · dates" subtitle, and the visit minutes and ticket price in minor units (0 when not set) of the stop with id .id on .page. */ -}}
 {{- $n := 0 -}}
 {{- $sub := slice -}}
 {{- $visit := 0 -}}
@@ -9,7 +9,7 @@
     {{- with $s.name_local }}{{ $sub = $sub | append . }}{{ end -}}
     {{- with $s.dates }}{{ $sub = $sub | append . }}{{ end -}}
     {{- $visit = int ($s.visit | default 0) -}}
-    {{- $price = int ($s.price | default 0) -}}
+    {{- $price = partial "guide/minor.html" (dict "page" $.page "v" $s.price) -}}
   {{- end -}}
 {{- end -}}
 {{- return (dict "n" $n "subtitle" (delimit $sub " · ") "visit" $visit "price" $price) -}}

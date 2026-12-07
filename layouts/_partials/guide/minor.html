@@ -1,0 +1,5 @@
+{{- /* Returns the price .v of .page in integer minor units of the guide currency: forints, or cents for EUR, so a sum of
+EUR prices has no float error and a fare of 2.50 is not cut to 2. validate.html has checked the raw value. */ -}}
+{{- $v := .v | default 0 -}}
+{{- $currency := (partialCached "guide/data.html" .page .page.RelPermalink).currency -}}
+{{- return cond (eq $currency "EUR") (int (math.Round (mul (float $v) 100))) (int $v) -}}

@@ -25,5 +25,5 @@ distance and the time only, so the cards keep their size. */ -}}
 <li>{{ . }}</li>
 {{- end }}
 {{- if and (not .card) $t.price }}
-<li>{{ T "price" (dict "n" $t.price) }}</li>
+<li>{{ partial "guide/price.html" (dict "page" $p "n" $t.price "key" "price") }}</li>
 {{- end -}}

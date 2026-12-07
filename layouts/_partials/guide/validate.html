@@ -73,6 +73,11 @@
       {{- errorf "guide %s: color %q must be #rrggbb" $src (printf "%v" .) -}}
     {{- end -}}
   {{- end -}}
+  {{- $currency := printf "%v" ($d.currency | default "HUF") -}}
+  {{- $currencies := slice "HUF" "EUR" -}}
+  {{- if not (in $currencies $currency) -}}
+    {{- errorf "guide %s: currency %q is unknown, want %s" $src $currency (delimit $currencies ", ") -}}
+  {{- end -}}
   {{- $last := sub (len $d.stops) 1 -}}
   {{- $ints := slice "int" "int64" "uint64" -}}
   {{- range $i, $s := $d.stops -}}
@@ -124,10 +129,16 @@
         {{- end -}}
       {{- end -}}
     {{- end -}}
-    {{- /* a price is divisible by 10: "около N форинтов" in i18n agrees with N only when N ends in 0, and totals add
-    prices up */ -}}
+    {{- /* a HUF price is divisible by 10: "около N форинтов" in i18n agrees with N only when N ends in 0, and totals
+    add prices up. An EUR price has whole cents, compared within an epsilon, since 0.29 * 100 is not exact in floats. */ -}}
     {{- range $nums -}}
-      {{- if or (not (in $ints (printf "%T" .v))) (lt .v 0) -}}
+      {{- if and .price (eq $currency "EUR") -}}
+        {{- $ok := and (in ($ints | append "float64") (printf "%T" .v)) (ge .v 0) -}}
+        {{- if $ok }}{{ $c := mul (float .v) 100 }}{{ $ok = lt (math.Abs (sub (math.Round $c) $c)) 0.000001 }}{{ end -}}
+        {{- if not $ok -}}
+          {{- errorf "guide %s: stop %q: %s %v is not a non-negative EUR amount with at most 2 decimals" $src $s.id .name .v -}}
+        {{- end -}}
+      {{- else if or (not (in $ints (printf "%T" .v))) (lt .v 0) -}}
         {{- errorf "guide %s: stop %q: %s %v is not a non-negative integer" $src $s.id .name .v -}}
       {{- else if and .price (ne (mod .v 10) 0) -}}
         {{- errorf "guide %s: stop %q: %s %v is not divisible by 10" $src $s.id .name .v -}}
