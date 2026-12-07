@@ -1,11 +1,13 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { assertStopAfter, guideBundle, sharedGuideChecks, translationChecks } from '../lib/guide-content.mjs';
+import {
+  assertStopAfter, bodySections, budapest, guideBundle, sharedGuideChecks, translationChecks,
+} from '../lib/guide-content.mjs';
 
 describe('gellert-hill guide', () => {
   const g = guideBundle('gellert-hill');
 
-  sharedGuideChecks(g);
+  sharedGuideChecks(g, { bbox: budapest });
 
   test('front matter has the guide title', () => {
     assert.equal(g.fm.title, 'Будапешт: гора Геллерт');
@@ -34,7 +36,7 @@ describe('gellert-hill guide', () => {
   });
 
   test('the citadella section leaves the exhibition to its own stop', () => {
-    const section = g.body.split(/^## /m).find((s) => s.includes('{#citadella}'));
+    const section = bodySections(g.body).citadella;
     // one pointer to the paid exhibition stays; its name, hours and any more about it move
     assert.doesNotMatch(section, /Szabadság Bástyája|последний вход/);
     assert.ok((section.match(/[Вв]ыставк/g) ?? []).length <= 1, 'the exhibition is mentioned once');
@@ -49,7 +51,7 @@ describe('gellert-hill guide in English', () => {
   const ru = guideBundle('gellert-hill');
   const g = guideBundle('gellert-hill', 'en');
 
-  sharedGuideChecks(g);
+  sharedGuideChecks(g, { bbox: budapest });
   translationChecks(g, ru);
 
   test('front matter has the English guide title', () => {

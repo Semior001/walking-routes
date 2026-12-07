@@ -35,6 +35,14 @@ export function guideBundle(slug, lang = 'ru') {
   };
 }
 
+// the Budapest city box, as assertCoordsInside takes it
+export const budapest = { south: 47.35, west: 18.92, north: 47.62, east: 19.34 };
+
+// bodySections splits a guide body at each level-2 heading into sections keyed by heading id
+export function bodySections(body) {
+  return Object.fromEntries(body.split(/^## /m).slice(1).map((s) => [s.match(/\{#([a-z0-9-]+)\}/)[1], s]));
+}
+
 // assertStopAfter checks that stop id follows stop prev with the given visit and price, and that its section
 // has a sources list
 export function assertStopAfter(g, prev, { id, visit, price }) {
@@ -43,12 +51,34 @@ export function assertStopAfter(g, prev, { id, visit, price }) {
   const stop = g.fm.stops.find((s) => s.id === id);
   assert.equal(stop.visit, visit);
   assert.equal(stop.price, price);
-  const section = g.body.split(/^## /m).find((s) => s.includes(`{#${id}}`));
+  const section = bodySections(g.body)[id];
   assert.ok(section.includes(`{{< sources >}}\n**${g.sources}:**\n\n- [`), `sources list in ${id}`);
 }
 
-// registers the checks every guide bundle passes; call it inside the guide's describe
-export function sharedGuideChecks(g) {
+// assertCoordsInside checks that every stop with coords has a lat, lon pair inside bbox ({ south, west, north, east })
+export function assertCoordsInside(stops, bbox) {
+  for (const s of stops) {
+    if (s.coords === undefined) continue;
+    assert.equal(s.coords.length, 2, `coords of ${s.id}`);
+    const [lat, lon] = s.coords;
+    assert.ok(
+      lat > bbox.south && lat < bbox.north && lon > bbox.west && lon < bbox.east,
+      `coords of ${s.id} outside ${JSON.stringify(bbox)}: ${s.coords}`,
+    );
+  }
+}
+
+// assertNoPriceInProse checks that body states no amount in forints or euros, in Russian or English
+export function assertNoPriceInProse(body) {
+  assert.doesNotMatch(
+    body,
+    /€\s*\d|\d\s*€|\b(EUR|HUF)\s*\d|\d\s*(тыс\.|млн\.?|thousand|million)?\s*(форинт|forints?\b|Ft\b|HUF|евро|euros?\b|EUR\b)/i,
+  );
+}
+
+// registers the checks every guide bundle passes; call it inside the guide's describe. bbox is the city box the
+// stop coordinates must lie in, as assertCoordsInside takes it
+export function sharedGuideChecks(g, { bbox }) {
   test('every stop has a heading, in front matter order', () => {
     const ids = new Set(g.fm.stops.map((s) => s.id));
     assert.deepEqual(g.headings.map((h) => h.id).filter((id) => ids.has(id)), g.fm.stops.map((s) => s.id));
@@ -72,18 +102,13 @@ export function sharedGuideChecks(g) {
     }
   });
 
-  test('stop coordinates are lat, lon pairs inside Budapest', () => {
-    for (const s of g.fm.stops) {
-      if (s.coords === undefined) continue;
-      assert.equal(s.coords.length, 2, `coords of ${s.id}`);
-      const [lat, lon] = s.coords;
-      assert.ok(lat > 47.35 && lat < 47.62 && lon > 18.92 && lon < 19.34, `coords of ${s.id} outside Budapest: ${s.coords}`);
-    }
+  test('stop coordinates are lat, lon pairs inside the city box', () => {
+    assertCoordsInside(g.fm.stops, bbox);
   });
 
   // a ticket price lives only in front matter, so the stop meta and the totals are the one place to update it
-  test('no section body states a ticket price in forints', () => {
-    assert.doesNotMatch(g.body, /\d\s*(форинт|forints?\b|Ft\b|HUF)/i);
+  test('no section body states a ticket price', () => {
+    assertNoPriceInProse(g.body);
   });
 
   test('every sources block opens with the heading of the language', () => {

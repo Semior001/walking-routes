@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { root } from '../lib/hugo.mjs';
-import { assertStopAfter, guideBundle, sharedGuideChecks, translationChecks } from '../lib/guide-content.mjs';
+import {
+  assertStopAfter, budapest, guideBundle, sharedGuideChecks, translationChecks,
+} from '../lib/guide-content.mjs';
 
 const read = (...p) => readFileSync(join(root, ...p), 'utf8');
 const norm = (s) => s.replace(/\s+/g, ' ').trim();
@@ -48,7 +50,7 @@ describe('castle-hill guide', () => {
   const sections = g.sections.filter((s) => !added.has(s.id));
   const msStops = fm.stops.filter((s) => !added.has(s.id));
 
-  sharedGuideChecks(g);
+  sharedGuideChecks(g, { bbox: budapest });
 
   test('manuscript has 19 stops and 2 timeline sections', () => {
     assert.equal(ms.sections.filter((s) => s.stop).length, 19);
@@ -163,7 +165,7 @@ describe('castle-hill guide in English', () => {
   const ru = guideBundle('castle-hill');
   const g = guideBundle('castle-hill', 'en');
 
-  sharedGuideChecks(g);
+  sharedGuideChecks(g, { bbox: budapest });
   translationChecks(g, ru);
 
   test('front matter has the English guide title', () => {
