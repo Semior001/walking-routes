@@ -256,7 +256,7 @@ Added stop: the exhibition was visited on the walk. Its text moved here from `ci
 - **confirmed** Историки Янош Б. Сабо, Роберт Херманн и Пал Хатош назвали выставку зрелищной, но полной фактических ошибок («látványos, ám tárgyi tévedésekkel teli») - [Wikipedia HU](https://hu.wikipedia.org/wiki/Citadella_(Budapest)), citing Válasz Online (26 May 2026)
 - **confirmed** Выставка открыта 10:00-18:00 (в пятницу 12:00-20:00), последний вход в 16:40 (в пятницу 18:40); билеты на время, время на билете - начало 20-минутного окна для входа - [Citadella: jegyinformáció](https://citadella.hu/hu/jegyinformacio)
 - **confirmed** `price: 4900` - взрослый билет 4900 Ft - [Citadella: jegyinformáció](https://citadella.hu/hu/jegyinformacio)
-- **confirmed** С билетом можно подняться на полукруглую крышу-террасу рондели; по пути - стеклянный мост; во внутреннем дворе башни небольшой бассейн - [Telex](https://telex.hu/belfold/2026/04/05/citadella-felujitas-gellerthegy-atadas)
+- **confirmed** С билетом можно подняться на полукруглую крышу-террасу ронделя; по пути - стеклянный мост; во внутреннем дворе башни небольшой бассейн - [Telex](https://telex.hu/belfold/2026/04/05/citadella-felujitas-gellerthegy-atadas)
 - **unverified** `visit: 60` - Telex describes the exhibition as a one-hour walk; the official page gives no visit length.
 
 ### Source links

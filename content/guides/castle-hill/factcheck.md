@@ -53,7 +53,7 @@ Segments between stops (front matter `next`), checked on 5 December 2026. Walk m
 
 ## mcdonalds
 
-Макдоналдс в вокзале
+Макдоналдс на вокзале
 
 ### Claims
 
