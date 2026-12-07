@@ -1,4 +1,4 @@
-import { test } from 'node:test';
+import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -78,4 +78,32 @@ test('pages staging dir is git-ignored', () => {
   // a local run of the stage step must not leave _site/ as an untracked copy of the site
   const res = spawnSync('git', ['check-ignore', '-q', '_site/'], { cwd: root });
   assert.equal(res.status, 0, '_site/ is not in .gitignore');
+});
+
+describe('Taskfile drafts', () => {
+  const tasks = parse(readFileSync(join(root, 'Taskfile.yml'), 'utf8')).tasks;
+
+  // task --dry prints the rendered commands without running them
+  test('build and dev pass --buildDrafts to hugo only when DRAFTS is set', () => {
+    const hugo = (...args) => {
+      // DRAFTS exported in the developer's shell would reach Task and add --buildDrafts to the call without it
+      const res = spawnSync('task', ['--dry', ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, DRAFTS: '' } });
+      assert.equal(res.status, 0, res.stderr);
+      return `${res.stdout}${res.stderr}`.split('\n').find((l) => /^task: \[\w+\] hugo\b/.test(l));
+    };
+    for (const name of ['build', 'dev']) {
+      assert.match(hugo(name, 'DRAFTS=1') ?? '', / --buildDrafts$/, name);
+      assert.doesNotMatch(hugo(name) ?? '', /--buildDrafts/, name);
+    }
+  });
+
+  // the precondition is run on its own with DRAFTS rendered; publish itself never runs in a test
+  test('publish refuses to run when DRAFTS is set', () => {
+    const checks = (tasks.publish.preconditions ?? []).filter((p) => p.sh?.includes('.DRAFTS'));
+    assert.equal(checks.length, 1, 'publish has one precondition on DRAFTS');
+    const run = (value) => spawnSync('bash', ['-c', checks[0].sh.replaceAll('{{.DRAFTS}}', value)]).status;
+    assert.notEqual(run('1'), 0, 'DRAFTS=1 passes');
+    assert.equal(run(''), 0, 'no DRAFTS fails');
+    assert.ok(checks[0].msg, 'precondition has a message');
+  });
 });

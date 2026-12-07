@@ -19,13 +19,13 @@ tasks:
       - npx playwright install chromium
 
   dev:
-    desc: Run hugo server with live reload, without PDFs
-    cmd: hugo server
+    desc: Run hugo server with live reload, without PDFs (DRAFTS=1 adds draft guides)
+    cmd: hugo server{{if .DRAFTS}} --buildDrafts{{end}}
 
   build:
-    desc: Build the site into public/ and render a PDF per guide
+    desc: Build the site into public/ and render a PDF per guide (DRAFTS=1 adds draft guides)
     cmds:
-      - hugo --gc --minify --cleanDestinationDir
+      - hugo --gc --minify --cleanDestinationDir{{if .DRAFTS}} --buildDrafts{{end}}
       - task: pdf
 
   pdf:
@@ -42,6 +42,10 @@ tasks:
 
   publish:
     desc: Build and check the site, then copy it to the repository root for the pages server
+    # DRAFTS reaches the called build, so a draft guide would be published
+    preconditions:
+      - sh: '[ -z "{{.DRAFTS}}" ]'
+        msg: publish never includes draft guides, run it without DRAFTS
     cmds:
       - task: build
       - task: check

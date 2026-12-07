@@ -258,12 +258,13 @@ describe('broken guides fail the build', () => {
 
 // buildVariant copies the base fixture (by default a one-stop guide with one image) and applies change
 // to its bundle dir g
-const buildVariant = (t, change, base = 'broken-bad-license') => {
+// and builds it with the extra hugo args
+const buildVariant = (t, change, base = 'broken-bad-license', ...args) => {
   const dir = mkdtempSync(join(tmpdir(), 'hugo-variant-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   cpSync(join(fixtures, base), dir, { recursive: true });
   change(join(dir, 'content', 'guides', 'g'));
-  const res = build(dir);
+  const res = build(dir, ...args);
   t.after(() => rmSync(res.dest, { recursive: true, force: true }));
   return res;
 };
@@ -909,5 +910,59 @@ describe('English translation', () => {
     const { guides } = JSON.parse(readFileSync(join(res.dest, 'build-manifest.json'), 'utf8'));
     assert.deepEqual(guides.filter((g) => g.slug === 'alpha').map((g) => [g.lang, g.format]), [['ru', 'A4'], ['en', 'A4']]);
     assert.match(readFileSync(join(res.dest, 'en', 'guides', 'alpha', 'print.html'), 'utf8'), /@page \{ size: A4;/);
+  });
+});
+
+describe('draft guide', () => {
+  const draft = (lang) => (g) => {
+    const name = lang === 'ru' ? 'index.md' : `index.${lang}.md`;
+    rewrite(join(g, '..', 'alpha'), name, '---\n', '---\ndraft: true\n');
+  };
+  const both = (g) => { draft('ru')(g); draft('en')(g); };
+  const guides = (res) => JSON.parse(readFileSync(join(res.dest, 'build-manifest.json'), 'utf8')).guides;
+  const switchHref = (res) => {
+    const links = byClass(readFileSync(join(res.dest, 'ru', 'guides', 'alpha', 'index.html'), 'utf8'), 'a', 'language-switch').map(attrs);
+    assert.equal(links.length, 1);
+    return links[0].href;
+  };
+
+  test('is left out of a build without drafts', (t) => {
+    const res = buildVariant(t, both, 'site');
+    assert.equal(res.status, 0, res.stderr);
+    assert.deepEqual(guides(res).map((g) => [g.lang, g.slug]), [['ru', 'beta']]);
+    const all = files(res.dest);
+    assert.deepEqual(all.filter((f) => f.includes('alpha')), []);
+    // no home card, language switch or other link leads to it
+    for (const f of all.filter((f) => f.endsWith('.html'))) {
+      const html = readFileSync(join(res.dest, f), 'utf8');
+      for (const a of elements(html, 'a').map(attrs)) assert.doesNotMatch(a.href ?? '', /alpha/, `${f}: ${a.href}`);
+    }
+    assert.deepEqual(byClass(readFileSync(join(res.dest, 'en', 'index.html'), 'utf8'), 'li', 'card'), []);
+  });
+
+  test('is built in both languages with --buildDrafts', (t) => {
+    const res = buildVariant(t, both, 'site', '--buildDrafts');
+    assert.equal(res.status, 0, res.stderr);
+    assert.deepEqual(guides(res).filter((g) => g.slug === 'alpha').map((g) => g.lang), ['ru', 'en']);
+    for (const lang of ['ru', 'en']) {
+      for (const name of ['index.html', 'print.html']) {
+        assert.ok(existsSync(join(res.dest, lang, 'guides', 'alpha', name)), `${lang} ${name}`);
+      }
+    }
+    assert.match(switchHref(res), /en\/guides\/alpha\/$/);
+  });
+
+  test('a draft translation leaves the published Russian page without a translation', (t) => {
+    const res = buildVariant(t, draft('en'), 'site');
+    assert.equal(res.status, 0, res.stderr);
+    assert.deepEqual(guides(res).filter((g) => g.slug === 'alpha').map((g) => g.lang), ['ru']);
+    assert.ok(!existsSync(join(res.dest, 'en', 'guides', 'alpha')), 'no English page');
+    assert.equal(switchHref(res), '../../../en/');
+  });
+
+  test('a draft Russian page with a published translation fails the build', (t) => {
+    const res = buildVariant(t, draft('ru'), 'site');
+    assert.notEqual(res.status, 0, 'build must fail');
+    assert.match(res.stderr, /guide guides\/alpha\/index\.en\.md: no ru page in the bundle \(missing or a draft\)/);
   });
 });
