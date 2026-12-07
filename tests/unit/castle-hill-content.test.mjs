@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { root } from '../lib/hugo.mjs';
-import { guideBundle, sharedGuideChecks } from '../lib/guide-content.mjs';
+import { assertStopAfter, guideBundle, sharedGuideChecks } from '../lib/guide-content.mjs';
 
 const read = (...p) => readFileSync(join(root, ...p), 'utf8');
 const norm = (s) => s.replace(/\s+/g, ' ').trim();
@@ -40,8 +40,13 @@ const correctedBlocks = (md) => [...md.matchAll(/^```corrected\n([\s\S]*?)\n```$
 describe('castle-hill guide', () => {
   const ms = manuscript();
   const g = guideBundle('castle-hill');
-  const { fm, body, headings, factcheck, sections } = g;
+  const { fm, body, factcheck } = g;
   const corrected = correctedBlocks(factcheck);
+  // stops added after the manuscript; the manuscript checks skip them
+  const added = new Set(['history-museum']);
+  const headings = g.headings.filter((h) => !added.has(h.id));
+  const sections = g.sections.filter((s) => !added.has(s.id));
+  const msStops = fm.stops.filter((s) => !added.has(s.id));
 
   sharedGuideChecks(g);
 
@@ -56,17 +61,18 @@ describe('castle-hill guide', () => {
     assert.equal(fm.city, 'Будапешт');
     assert.equal(fm.country, 'Венгрия');
     const stops = ms.sections.filter((s) => s.stop);
-    assert.equal(fm.stops.length, stops.length);
-    fm.stops.forEach((s, i) => {
+    assert.equal(msStops.length, stops.length);
+    msStops.forEach((s, i) => {
       assert.equal(s.name_local, stops[i].name_local, `stop ${s.id} name_local`);
       assert.equal(s.dates, stops[i].dates, `stop ${s.id} dates`);
     });
   });
 
-  test('legs keep the researched data: bus 16 up the hill and three stops told from the same spot', () => {
+  test('legs keep the researched data: a flat walk through Pest, bus 16 up the hill and three stops told from the same spot', () => {
     const legs = Object.fromEntries(fm.stops.filter((s) => s.next).map((s) => [s.id, s.next]));
     assert.deepEqual(legs, {
-      'chain-bridge': { mode: 'bus', line: '16', minutes: 10 },
+      mcdonalds: { mode: 'walk', up: 0, down: 0 },
+      'chain-bridge': { mode: 'bus', line: '16', minutes: 10, price: 500 },
       'palace-medieval': { mode: 'none' },
       'matthias-church': { mode: 'none' },
       'batthyany-ter': { mode: 'none' },
@@ -75,7 +81,7 @@ describe('castle-hill guide', () => {
 
   test('all sections are present in manuscript order', () => {
     assert.deepEqual(headings.map((h) => h.title), ms.sections.map((s) => s.title));
-    assert.deepEqual(fm.stops.map((s) => s.id), headings.slice(0, 19).map((h) => h.id));
+    assert.deepEqual(msStops.map((s) => s.id), headings.slice(0, 19).map((h) => h.id));
   });
 
   test('every narrative paragraph, observe note and source link is kept in order', () => {
@@ -140,5 +146,15 @@ describe('castle-hill guide', () => {
     for (const start of ['Легенда рассказывает, что скульптор', 'Легенда: прекрасная Илонка']) {
       assert.ok(text.includes(`{{< aside type="legend" >}} ${start}`), start);
     }
+  });
+
+  test('history-museum follows palace-empires with a visit, a ticket and sources', () => {
+    assertStopAfter(g, 'palace-empires', { id: 'history-museum', visit: 90, price: 3800 });
+  });
+
+  test('paid stops carry their price', () => {
+    const price = (id) => fm.stops.find((s) => s.id === id).price;
+    assert.equal(price('matthias-church'), 3400);
+    assert.equal(price('fishermans-bastion'), undefined);
   });
 });

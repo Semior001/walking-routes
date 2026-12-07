@@ -22,6 +22,14 @@ const pageTexts = async (path) => {
   return texts;
 };
 
+// outlineTitles returns the titles of the top two outline levels of a PDF, with whitespace collapsed
+const outlineTitles = async (path) => {
+  const task = getDocument({ data: new Uint8Array(readFileSync(path)), verbosity: 0 });
+  const outline = (await (await task.promise).getOutline()).flatMap((o) => [o, ...o.items]);
+  await task.destroy();
+  return outline.map((o) => o.title.replace(/\s+/g, ' ').trim());
+};
+
 describe('generated fixture PDFs', () => {
   let site;
   let gen;
@@ -67,6 +75,30 @@ describe('generated fixture PDFs', () => {
     assert.match(text, /Első megálló/);
   });
 
+  test('outline keeps the dot after the stop number', async () => {
+    const titles = await outlineTitles(join(site.dest, 'guides', 'alpha', 'alpha.pdf'));
+    assert.ok(titles.includes('1. Первая остановка'), titles.join('\n'));
+    assert.ok(titles.includes('2. Вторая остановка'), titles.join('\n'));
+  });
+
+  test('outline has each heading at the top of a page once', async () => {
+    // Chromium wrote "СодержаниеСодержание" when a page-top heading had a line-height below the font's own
+    for (const slug of ['alpha', 'beta']) {
+      const titles = await outlineTitles(join(site.dest, 'guides', slug, `${slug}.pdf`));
+      for (const want of ['Содержание', 'Маршрут', 'Иллюстрации']) {
+        assert.equal(titles.filter((t) => t === want).length, 1, `${slug}: ${want} in\n${titles.join('\n')}`);
+      }
+    }
+  });
+
+  test('the cover is one page and the TOC is page 2', async () => {
+    // a cover a little taller than the paper would add a page 2 that still has the header and footer
+    for (const slug of ['alpha', 'beta']) {
+      const texts = await pageTexts(join(site.dest, 'guides', slug, `${slug}.pdf`));
+      assert.match(texts[1], /Содержание/, `${slug} page 2: ${texts[1]}`);
+    }
+  });
+
   // siteCopy copies the generated site, applies change to the copy and returns the copy dir
   const siteCopy = (t, change) => {
     const copy = mkdtempSync(join(tmpdir(), 'pdf-variant-'));
@@ -109,7 +141,8 @@ describe('generated fixture PDFs', () => {
       },
       {
         name: 'page number footer on the cover',
-        change: (copy) => regenerate(copy, style('@page :first { @bottom-center { content: counter(page) " / " counter(pages); } }')),
+        // the cover page has no margins, so the injected footer needs a bottom margin to be painted
+        change: (copy) => regenerate(copy, style('@page :first { margin-bottom: 18mm; @bottom-center { content: counter(page) " / " counter(pages); } }')),
         want: /page 1 \(cover\) has a page number footer/,
       },
       {

@@ -6,7 +6,7 @@ import { getDocument, OPS } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 // Page sizes in pt; Chromium rounds them, for example A5 is written as 420 x 594.96.
 const sizes = { A4: [595.28, 841.89], A5: [419.53, 595.28] };
-const fontFamilies = new Set(['Literata', 'PlayfairDisplay']);
+const fontFamilies = new Set(['FiraSans', 'FiraSansCondensed']);
 const tolerance = 1;
 
 const dir = process.argv[2] ?? 'public';
@@ -80,7 +80,7 @@ async function validate(path, guide) {
   if (top && top !== guide.title) problems.push(`outline starts with "${top}", want the title "${guide.title}"`);
   if (!external) problems.push('no external link annotations');
 
-  // embedded subsets are named like ABCDEF+Literata-Italic
+  // embedded subsets are named like ABCDEF+FiraSans-Italic
   const unexpected = [...fonts].filter((f) => !fontFamilies.has(f.replace(/^[A-Z]{6}\+/, '').split('-')[0]));
   if (unexpected.length) problems.push(`unexpected fonts: ${unexpected.sort().join(', ')}`);
   await task.destroy();

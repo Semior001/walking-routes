@@ -16,12 +16,24 @@ imageCredits: Иллюстрации
 legWalk: пешком
 legWalkMinutes: "{{ .n }} мин пешком"
 legMinutes: "{{ .n }} мин"
+legClimb: "подъём {{ .n }} м"
 legFromPrevious: "от предыдущей точки: {{ .leg }}"
 routeWalkTotal: "Пешком: {{ .km }} км, {{ .minutes }} мин"
 routeTransitTotal: "на транспорте: {{ .n }} мин"
+routeClimb: "подъём {{ .n }} м"
+routeDescent: "спуск {{ .n }} м"
+routeTotal: "всего {{ .time }}"
+routePrice: "билеты и проезд: {{ .price }}"
+durationHM: "около {{ .h }} ч {{ .m }} мин"
+durationH: "около {{ .h }} ч"
+durationM: "около {{ .m }} мин"
+price: "около {{ .n }} форинтов"
+stopPrice: "билет {{ .n }} форинтов"
 mode_tram: трамвай
 mode_metro: метро
 mode_bus: автобус
 mode_funicular: фуникулёр
 mapLabel: Карта маршрута
 mapAttribution: © участники OpenStreetMap
+elevationAttribution: "высоты: Open-Meteo"
+copernicusAttribution: "produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved"

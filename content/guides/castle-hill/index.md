@@ -4,6 +4,7 @@ subtitle: "От Нюгати до Рыбацкого бастиона"
 description: "Русскоязычный карманный путеводитель для неспешной прогулки."
 city: Будапешт
 country: Венгрия
+color: "#e0703a"
 cover: images/chain-bridge-c1898.jpg
 stops:
   - id: nyugati
@@ -14,11 +15,12 @@ stops:
     name_local: "McDonald’s Nyugati"
     dates: "1877 / 1990 / 2024"
     coords: [47.5098, 19.0574]
+    next: { mode: walk, up: 0, down: 0 }
   - id: chain-bridge
     name_local: "Széchenyi lánchíd"
     dates: "1839–1849"
     coords: [47.4990, 19.0436]
-    next: { mode: bus, line: "16", minutes: 10 }
+    next: { mode: bus, line: "16", minutes: 10, price: 500 }
   - id: disz-ter
     name_local: "Dísz tér"
     dates: "1848–1849 / 1893"
@@ -40,6 +42,12 @@ stops:
     name_local: "Budavári Palota"
     dates: "1526 — наши дни"
     coords: [47.4960, 19.0398]
+  - id: history-museum
+    name_local: "Budapesti Történeti Múzeum"
+    dates: "1907 / 1967"
+    coords: [47.4955, 19.0405]
+    visit: 90
+    price: 3800
   - id: eugene-of-savoy
     name_local: "Savoyai Jenő lovasszobra"
     dates: "1697 / 1900"
@@ -64,6 +72,8 @@ stops:
     name_local: "Mátyás-templom"
     dates: "XIII век / 1867 / 1916"
     coords: [47.5020, 19.0342]
+    visit: 30
+    price: 3400
     next: { mode: none }
   - id: sisi
     name_local: "Erzsébet királyné"
@@ -73,6 +83,7 @@ stops:
     name_local: "Halászbástya"
     dates: "1895–1902"
     coords: [47.5023, 19.0347]
+    visit: 15
   - id: saint-stephen
     name_local: "Szent István lovasszobra"
     dates: "ок. 1000 / 1906"
@@ -293,6 +304,32 @@ stops:
 
 - [Visit Hungary — Buda Castle](https://visithungary.com/en/places-to-go/attractions/buda-castle.html)
 - [Программа Хаусмана](https://nemzetihauszmannprogram.hu/en/)
+{{< /sources >}}
+
+## Исторический музей Будапешта {#history-museum}
+
+В южном крыле дворца, в корпусе «E», работает Исторический музей Будапешта; его отдел в замке называют Вармузеумом — Замковым музеем. Сам музей основан в 1907 году как столичный, а во дворец переехал в 1967-м, после послевоенного восстановления. Главный вход — со Львиного двора.
+
+После войны археологи обнаружили, что под толстым слоем земли уцелели части средневекового дворца Сигизмунда и Матьяша. Их раскопали и частично восстановили. В подвальных этажах музея можно пройти через готические залы XV века с нервюрными сводами и королевскую капеллу.
+
+![](images/history-museum-1967.jpg)
+
+В феврале 1974 года при раскопках у дворца неожиданно нашли группу позднеготических статуй: придворных, оруженосцев и святых. Раскопками в те годы руководил Ласло Золнаи; статуи связывают с двором Сигизмунда Люксембургского. Сегодня они выставлены на первом этаже музея.
+
+![](images/history-museum-1974.jpg)
+
+Постоянная выставка «Будапешт — свет и тень» рассказывает о тысяче лет истории города: от римского Аквинкума и королевской Буды до объединения Буды, Пешта и Обуды, быстрого роста около 1900 года и разрушений Второй мировой войны.
+
+{{< aside type="observe" >}}
+В подвале посмотрите на своды готических залов: это та самая средневековая Буда, о которой шла речь у дворца. Поднявшись наверх, найдите статуи 1974 года — так выглядели люди при дворе Сигизмунда.
+{{< /aside >}}
+
+{{< sources >}}
+**Источники текста:**
+
+- [BTM Vármúzeum — посещение](https://varmuzeum.hu/latogatas/)
+- [museum.hu — готические статуи из Будайского дворца](https://museum.hu/exhibition/11432/Gothic_sculptures_from_the_royal_palace_of_Buda)
+- [Wikipedia — Medieval Royal Palace](https://en.wikipedia.org/wiki/Medieval_Royal_Palace_(Buda_Castle))
 {{< /sources >}}
 
 ## Евгений Савойский {#eugene-of-savoy}

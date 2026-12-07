@@ -22,6 +22,9 @@ export const test = base.extend({
 
 export { expect };
 
+// colours of the fixture site: the guide colour of each fixture guide and --night
+export const fixtureColors = { alpha: '#3a7ae0', beta: '#2a9d6f', night: '#2a1d14' };
+
 // The iPhone descriptor defaults to WebKit; only its viewport and touch settings are used, in Chromium.
 const { defaultBrowserType: _, ...iphone } = devices['iPhone 13'];
 export { iphone };
@@ -62,8 +65,8 @@ export const expectFontsLoaded = async (page) => {
     // the minifier lowercases font-family names
     return [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, '').toLowerCase());
   });
-  expect(families).toContain('literata');
-  expect(families).toContain('playfair display');
+  expect(families).toContain('fira sans');
+  expect(families).toContain('fira sans condensed');
 };
 
 // pageRules lists the @page rules of all style sheets in source order
@@ -85,12 +88,47 @@ export const expectPageRule = async (page, format, title) => {
   expect(rules.some((r) => r.css.includes(`"${title}"`))).toBe(true);
 };
 
+const mm = 96 / 25.4;
+
+// paper returns the paper size of a format in CSS px
+export const paper = (format) => {
+  const [width, height] = { A4: [210, 297], A5: [148, 210] }[format];
+  return { width: width * mm, height: height * mm };
+};
+
 // pageBox returns the page area of a paper format in CSS px: the paper size less the margins of the @page rule
 // in print.css, 14 mm at the sides, 16 mm at the top and 18 mm at the bottom
 export const pageBox = (format) => {
-  const mm = 96 / 25.4;
-  const [width, height] = { A4: [210, 297], A5: [148, 210] }[format];
-  return { width: (width - 28) * mm, height: (height - 34) * mm };
+  const { width, height } = paper(format);
+  return { width: width - 28 * mm, height: height - 34 * mm };
+};
+
+// expectCoverFits checks that the print cover, as wide as the paper, shows all its content: it is as tall as the
+// paper and clips what overflows, so a tall photo would hide its caption
+export const expectCoverFits = async (page, format) => {
+  const { width } = paper(format);
+  await page.setViewportSize({ width: Math.round(width), height: 800 });
+  await page.evaluate(() => document.fonts.ready);
+  const { scroll, client, bottom, parts, text, facts } = await page.locator('.cover').evaluate((c) => {
+    const t = c.querySelector('.cover-text').getBoundingClientRect();
+    return {
+      scroll: c.scrollHeight,
+      client: c.clientHeight,
+      bottom: c.getBoundingClientRect().bottom,
+      parts: [...c.querySelectorAll('.cover-text, .figure, figcaption')].map((el) => el.getBoundingClientRect().bottom),
+      text: { left: t.left, right: t.right },
+      // getClientRects, so a fact that wraps inside itself is checked line by line
+      facts: [...c.querySelectorAll('.cover-facts li')].flatMap((li) => [...li.getClientRects()].map((r) => ({ left: r.left, right: r.right }))),
+    };
+  });
+  expect(client).toBeGreaterThan(0);
+  expect(scroll).toBeLessThanOrEqual(client);
+  for (const b of parts) expect(b).toBeLessThanOrEqual(bottom + 0.5);
+  expect(facts.length).toBeGreaterThan(0);
+  for (const f of facts) {
+    expect(f.left).toBeGreaterThanOrEqual(text.left - 0.5);
+    expect(f.right).toBeLessThanOrEqual(text.right + 0.5);
+  }
 };
 
 // expectRouteAfterTOC checks that the print route page follows the TOC, which ends with a page break
@@ -112,4 +150,73 @@ export const expectMapFits = async (map, box) => {
   expect(width).toBeGreaterThan(0);
   expect(width).toBeLessThanOrEqual(box.width);
   expect(bottom).toBeLessThanOrEqual(box.height);
+};
+
+// rgb resolves the CSS colours to [r, g, b]: a probe element computes a color-mix() to oklab(), which tests cannot
+// compare to a hex colour, so a canvas paints the computed value and reads the pixel back. Both ignore a value they
+// cannot parse and keep the previous one, so each colour starts from a reset, and a colour that does not parse or
+// is not opaque throws instead of passing as the previous colour or as black.
+export const rgb = (page, colors) => page.evaluate((cs) => {
+  const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const probe = document.body.appendChild(document.createElement('div'));
+  try {
+    return cs.map((c) => {
+      probe.style.color = '';
+      probe.style.color = c;
+      if (!probe.style.color) throw new Error(`rgb: cannot parse colour ${JSON.stringify(c)}`);
+      ctx.clearRect(0, 0, 1, 1);
+      ctx.fillStyle = 'transparent';
+      ctx.fillStyle = getComputedStyle(probe).color;
+      ctx.fillRect(0, 0, 1, 1);
+      const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+      if (a !== 255) throw new Error(`rgb: colour ${JSON.stringify(c)} is not opaque`);
+      return [r, g, b];
+    });
+  } finally {
+    probe.remove();
+  }
+}, colors);
+
+// hexRGB converts #rrggbb to [r, g, b]
+export const hexRGB = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+
+// contrast returns the WCAG contrast ratio of two [r, g, b] colours
+export const contrast = (a, b) => {
+  const lum = (c) => {
+    const [r, g, bl] = c.map((v) => {
+      const s = v / 255;
+      return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+// expectVisitLineLikeLeg checks on a fixture guide page that the visit line is styled like the leg line and
+// returns the computed styles
+export const expectVisitLineLikeLeg = async (page) => {
+  // alpha's first stop has a subtitle then the visit line, the second a leg line; a leg line is put before the
+  // visit line too, as on a stop with both
+  const meta = await page.evaluate(() => {
+    const visit = document.querySelector('.stop-meta');
+    const leg = document.querySelector('.stop-leg');
+    const subtitle = visit.previousElementSibling;
+    const before = [subtitle, visit, leg].map((el) => getComputedStyle(el));
+    const out = {
+      subtitle: subtitle.className, subtitleBottom: parseFloat(before[0].marginBottom),
+      visit: { color: before[1].color, fontSize: before[1].fontSize, marginBottom: before[1].marginBottom, breakAfter: before[1].breakAfter },
+      leg: { color: before[2].color, fontSize: before[2].fontSize, marginBottom: before[2].marginBottom, breakAfter: before[2].breakAfter },
+    };
+    const pair = leg.cloneNode(true);
+    visit.before(pair);
+    out.legBeforeVisit = getComputedStyle(pair).marginBottom;
+    return out;
+  });
+  expect(meta.subtitle).toBe('stop-subtitle');
+  // the visit line looks like the leg line, and the gap before the text comes once, after the last meta line
+  expect(meta.visit).toEqual(meta.leg);
+  expect(meta.subtitleBottom).toBeLessThan(parseFloat(meta.visit.marginBottom));
+  expect(meta.legBeforeVisit).toBe('0px');
+  return meta;
 };

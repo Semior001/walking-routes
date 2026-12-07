@@ -1,0 +1,13 @@
+{{- /* Returns minutes . as "около N ч M мин", "около N ч" or "около M мин", so stop visits and the route total read
+alike. */ -}}
+{{- $h := div (int .) 60 -}}
+{{- $m := mod (int .) 60 -}}
+{{- $text := "" -}}
+{{- if eq $h 0 -}}
+  {{- $text = T "durationM" (dict "m" $m) -}}
+{{- else if eq $m 0 -}}
+  {{- $text = T "durationH" (dict "h" $h) -}}
+{{- else -}}
+  {{- $text = T "durationHM" (dict "h" $h "m" $m) -}}
+{{- end -}}
+{{- return $text -}}

@@ -1,24 +1,32 @@
-/* Typography tokens and components shared by the web and print layouts. */
+/* Tokens and components shared by the web and print layouts. */
 :root {
-  --paper: #fbf7ee;
-  --ink: #2b2420;
-  --muted: #6e6259;
-  --accent: #7b1e2c;
-  --accent-soft: #f3e6e2;
-  --rule: #e2d6c3;
+  /* the guide colour; templates set it on article.guide and on each home card */
+  --c: #ffd200;
+  --ink: #2a1d14;
+  --soft: #6b5a4c;
+  --bg: #ffffff;
+  --card: #faf7f2;
+  --line: #e8e0d4;
+  --night: #2a1d14;
+  /* text on --night */
+  --on-night: #f6efe4;
+  --on-night-soft: #d9cbb8;
   --map-land: #f4efe4;
   --map-park: #dfe6c8;
   --map-river: #b9d3e0;
   --map-street: #e3d9c6;
   --map-major: #d6c8ae;
-  --font-body: "Literata", Georgia, serif;
-  --font-display: "Playfair Display", "Literata", Georgia, serif;
-  --measure: 34em;
+  --font-body: "Fira Sans", Helvetica, Arial, sans-serif;
+  --font-display: "Fira Sans Condensed", "Fira Sans", Helvetica, Arial, sans-serif;
 }
+
+/* the text accent is derived where --c is set: a custom property resolves var() on the element that declares it.
+70% keeps the accent of every guide colour above 4.5:1 on white. */
+:root, .guide, .card { --cd: color-mix(in oklab, var(--c) 70%, black); }
 
 html {
   color: var(--ink);
-  background: var(--paper);
+  background: var(--bg);
   font-family: var(--font-body);
   line-height: 1.6;
   -webkit-text-size-adjust: 100%;
@@ -33,118 +41,123 @@ body {
 
 h1, h2, h3, h4 {
   font-family: var(--font-display);
-  font-weight: 700;
-  line-height: 1.2;
   color: var(--ink);
   hyphens: manual;
 }
 
-h1 { font-size: 2.1em; margin: 0 0 0.4em; }
-h2 { font-size: 1.55em; margin: 2em 0 0.3em; }
-h3 { font-size: 1.2em; margin: 1.6em 0 0.4em; }
-
-a { color: var(--accent); text-decoration-thickness: 0.06em; text-underline-offset: 0.15em; }
+a { color: var(--cd); text-decoration-thickness: 0.06em; text-underline-offset: 0.15em; }
 
 img { max-width: 100%; height: auto; }
 
-.stop-number { color: var(--accent); }
-
-.stop-subtitle {
-  margin: 0 0 1.2em;
-  color: var(--muted);
-  font-style: italic;
+/* hidden from view but kept in the text, so the stop number reads "1." in the PDF outline and to screen readers.
+No clip: Chromium leaves clipped text out of the PDF outline; the transparent colour hides the 1px sliver instead. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  border: 0;
+  color: transparent;
 }
 
-/* the leg line follows the subtitle, so the subtitle's bottom margin moves below the leg line */
-.stop-subtitle:has(+ .stop-leg) { margin-bottom: 0.2em; }
-.stop-leg {
-  margin: 0 0 1.2em;
-  color: var(--muted);
-  font-size: 0.9em;
-}
+.stop-subtitle, .stop-leg, .stop-meta { color: var(--soft); }
+.stop-leg, .stop-meta { margin: 0 0 1em; }
+.stop-leg:has(+ .stop-meta) { margin-bottom: 0; }
+.stop-subtitle:not(:has(+ .stop-leg, + .stop-meta)) { margin-bottom: 1em; }
+/* the totals list words like "билеты" in a narrow column, where a hyphen reads as part of the word */
+.route-totals { hyphens: manual; }
 
-/* figures are centered, so one capped by height keeps its caption under the image */
-.figure { margin: 1.5em auto; }
-.figure img { display: block; width: 100%; background: var(--rule); }
-.figure figcaption {
-  margin-top: 0.5em;
-  font-size: 0.85em;
-  line-height: 1.45;
-  color: var(--muted);
-}
-.credit { display: block; font-size: 0.9em; }
+/* number discs on the stop numbers and the route list counters; each output sets size and font */
+.stop-number, .route-list li::before { display: inline-grid; place-items: center; border-radius: 50%; background: var(--c); color: var(--ink); }
+
+.figure img { display: block; width: 100%; background: var(--line); }
+.figure figcaption { line-height: 1.4; }
+.credit { display: block; color: var(--soft); font-size: 0.9em; }
 .credit a { color: inherit; }
 .license { white-space: nowrap; }
 
 /* asides */
 .aside {
-  margin: 1.5em 0;
-  padding: 0.9em 1.1em;
-  background: var(--accent-soft);
-  border-left: 0.25em solid var(--accent);
+  margin: 1.1em 0;
+  padding: 0.75em 1em;
+  background: color-mix(in srgb, var(--c) 16%, var(--bg));
+  border-left: 0.3em solid var(--c);
 }
 .aside > :last-child { margin-bottom: 0; }
 .aside-label {
-  margin: 0 0 0.4em;
+  margin: 0 0 0.25em;
   font-family: var(--font-display);
-  font-weight: 700;
-  color: var(--accent);
+  font-weight: 600;
+  color: var(--cd);
 }
 .aside-legend { background: transparent; border-left-style: dashed; font-style: italic; }
 .aside-legend .aside-label { font-style: normal; }
 
-/* timeline: a vertical rule with a dot per item */
-/* the left margin keeps the dots inside the content box, which print clips */
-.timeline ul { list-style: none; margin: 1.5em 0 1.5em 0.4em; padding: 0 0 0 1.4em; border-left: 0.15em solid var(--rule); }
-.timeline li { position: relative; margin: 0 0 0.9em; }
+/* timeline: a line in the guide colour with a ring per item; the dots stay just inside the list's left edge, which print clips */
+.timeline ul { list-style: none; margin: 1.1em 0; padding: 0 0 0 1.6em; position: relative; }
+.timeline ul::before {
+  content: "";
+  position: absolute;
+  left: 0.4em;
+  top: 0.35em;
+  bottom: 0.35em;
+  width: 0.25em;
+  background: var(--c);
+  border-radius: 0.125em;
+}
+.timeline li { position: relative; margin: 0 0 0.7em; }
 .timeline li::before {
   content: "";
   position: absolute;
-  left: -1.83em;
-  top: 0.55em;
-  width: 0.6em;
-  height: 0.6em;
+  left: -1.55em;
+  top: 0.3em;
+  box-sizing: border-box;
+  width: 0.95em;
+  height: 0.95em;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--bg);
+  border: 0.25em solid var(--c);
 }
-.timeline strong { color: var(--accent); }
+.timeline strong { color: var(--cd); }
 
 /* galleries: in a row, widths follow the aspect ratios, so the images share one height */
-.gallery { display: grid; justify-items: center; gap: 1em; margin: 1.5em 0; }
 .gallery .figure { flex: var(--ar, 1) 1 0; min-width: 0; margin: 0; }
 
 /* sources */
-.sources { font-size: 0.9em; }
+.sources { color: var(--soft); }
 .sources ul { padding-left: 1.2em; }
-.source-url { color: var(--muted); font-size: 0.9em; }
+.source-url { font-size: 0.9em; }
 
-/* route list, shown on the web and on the print route page */
-.route-list { padding-left: 1.6em; }
-.route-list li { margin: 0.35em 0; }
-.route-list li::marker { color: var(--accent); font-weight: 700; }
-.route-local { display: block; color: var(--muted); font-size: 0.85em; font-style: italic; }
-.route-leg { display: block; color: var(--muted); font-size: 0.85em; }
+/* route list as a metro line: a bar in the guide colour with a numbered disc per stop */
+.route-list { list-style: none; margin: 0; padding: 0; counter-reset: stop; position: relative; }
+.route-list::before { content: ""; position: absolute; background: var(--c); }
+.route-list li { position: relative; counter-increment: stop; }
+.route-list li::before { content: counter(stop); position: absolute; left: 0; }
+.route-list a { color: var(--ink); font-weight: 600; text-decoration: none; }
+.route-local, .route-leg { display: block; color: var(--soft); }
 .route-arrow { width: 1em; height: 0.7em; margin-right: 0.3em; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.route-totals { color: var(--muted); }
 
 /* route map: stroke widths and font sizes are in viewBox units, so the map scales as one picture */
-.route-map { margin: 1.5em 0; }
-.route-map-svg { display: block; width: 100%; height: auto; background: var(--map-land); border: 1px solid var(--rule); }
+.route-map { margin: 0; }
+.route-map-svg { display: block; width: 100%; height: auto; background: var(--map-land); }
 .route-map-svg path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .route-map-svg .map-park { fill: var(--map-park); stroke: none; }
 .route-map-svg .map-river { stroke: var(--map-river); stroke-width: 34; }
 .route-map-svg .map-street { stroke: var(--map-street); stroke-width: 1.5; }
 .route-map-svg .map-major { stroke: var(--map-major); stroke-width: 3.5; }
-.route-map-svg .map-walk { stroke: var(--accent); stroke-width: 5; }
-.route-map-svg .map-transit { stroke: var(--accent); stroke-width: 4; stroke-dasharray: 12 9; }
-.route-map-svg .map-marker rect { fill: var(--accent); stroke: var(--paper); stroke-width: 3; }
+.route-map-svg .map-walk { stroke: var(--cd); stroke-width: 6; }
+.route-map-svg .map-transit { stroke: var(--cd); stroke-width: 5; stroke-dasharray: 12 9; }
+.route-map-svg .map-marker rect { fill: var(--c); stroke: var(--ink); stroke-width: 3; }
 .route-map-svg .map-marker text {
-  fill: var(--paper);
-  font-family: var(--font-body);
+  fill: var(--ink);
+  font-family: var(--font-display);
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 800;
   text-anchor: middle;
   dominant-baseline: central;
 }
-.map-attribution { margin-top: 0.4em; font-size: 0.75em; color: var(--muted); text-align: right; }
+.map-attribution { margin-top: 0.4em; font-size: 0.75em; color: var(--soft); text-align: right; }
 .map-attribution a { color: inherit; }

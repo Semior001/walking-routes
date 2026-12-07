@@ -1,4 +1,4 @@
-{{- /* Renders an images.yaml entry as a figure. images are resized copies, largest last; web adds srcset and lazy loading. sizes matches the web column: 34em at 18px = 612px. --ar (width / height) lets CSS size the figure before the image loads. */ -}}
+{{- /* Renders an images.yaml entry as a figure. images are resized copies, largest last; web adds srcset and lazy loading. sizes matches the web photo column, about 7/12 of 1240px above the 760px breakpoint. --ar (width / height) lets CSS size the figure before the image loads. */ -}}
 {{- $e := .entry -}}
 {{- $img := index (last 1 .images) 0 -}}
 {{- $srcset := slice -}}
@@ -7,7 +7,7 @@
 {{- end -}}
 <figure class="figure" style="--ar: {{ printf "%.4f" (div (float $img.Width) $img.Height) }}">
 {{- if .web }}
-<img src="{{ $img.RelPermalink }}" srcset="{{ delimit $srcset ", " }}" sizes="(min-width: 40em) 612px, 100vw" width="{{ $img.Width }}" height="{{ $img.Height }}" alt="{{ $e.alt }}" loading="lazy">
+<img src="{{ $img.RelPermalink }}" srcset="{{ delimit $srcset ", " }}" sizes="(min-width: 761px) 700px, 100vw" width="{{ $img.Width }}" height="{{ $img.Height }}" alt="{{ $e.alt }}" loading="lazy">
 {{- else }}
 <img src="{{ $img.RelPermalink }}" width="{{ $img.Width }}" height="{{ $img.Height }}" alt="{{ $e.alt }}">
 {{- end }}

@@ -23,16 +23,19 @@ Stop coordinates come from OpenStreetMap objects found with Nominatim, rounded t
 - `gellert-baths` - way 46769969 (Szent Gellért Gyógyfürdő és Uszoda) - 47.4838, 19.0510
 - `cave-church` - node 9114091196 (Magyarok Nagyasszonya Sziklatemplom, cave entrance) - 47.4849, 19.0522
 - `citadella` - way 829110605 (Citadella, historic=fort) - 47.4870, 19.0463
+- `citadella-exhibition` - relation 20421437 (A Szabadság Bástyája, tourism=museum, the western rondella), Nominatim on 7 December 2026 - 47.4870, 19.0450
 - `liberty-statue` - node 1488974596 (Szabadság-szobor) - 47.4867, 19.0480
 - `saint-gellert` - node 1488905310 (Szent Gellért, historic=memorial, Szent Gellért lépcső) - 47.4896, 19.0455
 
 Front matter dates that differ from the plan: `customs-house` is 1870-1874, not 1871-1874 (work began on 4 July 1870, handover 1 May 1874); `liberty-bridge` is 1894-1896 / 1945 / 1946 as planned. `route.distance_km` and `route.duration` are not set: the distance is computed from `map.json`.
 
-Segments between stops (front matter `next`), checked on 5 December 2026. Walk meters and paths come from `map.json` (`task map`, FOSSGIS foot router on OSM data); walk minutes use the flat pace of 4.5 km/h unless overridden. All legs are walked.
+Segments between stops (front matter `next`), checked on 5 December 2026 and again on 7 December 2026. Walk meters and paths come from `map.json` (`task map`, FOSSGIS foot router on OSM data); walk minutes add the climb per Naismith's rule (`ceil(m/75 + up/10)`), with `up` from the Open-Meteo elevation data. No stop has a walk minutes override; climb overrides are listed below. All legs are walked.
 
-- `cave-church` -> `citadella` - walk override 20 min. The router path is 773 m (11 min at the flat pace), but it climbs the stepped path from the river to the summit. A guide to the Cave Church gives "The stepped path beside the church reaches the summit in 15 to 20 minutes" (its own estimate) - [Hungary Unlocked](https://hungaryunlocked.com/gellert-hill-cave-church/); the upper value is used. Cross-check: the summit is 235 m high and the Danube embankment about 100 m, so the climb is about 130 m; at 1 minute per 10 m of ascent (Naismith's rule) plus the flat pace this gives about 24 minutes, close to the source.
-- `liberty-statue` -> `saint-gellert` - flat pace (601 m, 9 min): the leg goes downhill on stairs, so no override is added.
-- `gellert-baths` -> `cave-church` - flat pace (147 m, 2 min): a short rise from the street to the cave entrance.
+- `cave-church` -> `citadella` - no time override; `next.up: 100` overrides the climb. The router path is 773 m with 89 m of climb in `map.json`, from the 90 m surface model, which puts the start at about 135 m, above the cave entrance. Sampled every 25 m along the same router path on 7 December 2026, the finer models give 100 m of climb in EU-DEM 25 m (123 m at the entrance, 223 m at the fort) and 107 m in SRTM 30 m (117 m to 224 m), both with no descent - [OpenTopoData eudem25m](https://www.opentopodata.org/datasets/eudem/), [OpenTopoData srtm30m](https://www.opentopodata.org/datasets/srtm/). The guide uses the EU-DEM value, the finer grid; no survey height of the entrance was found (OSM has `ele` 235 only for the summit, node 963923001, west of the fort). With 100 m the computed time is 21 min. The earlier override was 20 min, from a guide to the Cave Church: "The stepped path beside the church reaches the summit in 15 to 20 minutes" (its own estimate) - [Hungary Unlocked](https://hungaryunlocked.com/gellert-hill-cave-church/). The computed time is within 3 minutes of it, so the time override was removed on 7 December 2026.
+- `liberty-statue` -> `saint-gellert` - computed time (601 m, no climb): the leg goes downhill on stairs.
+- `gellert-baths` -> `cave-church` - computed time (147 m): a short rise from the street to the cave entrance.
+- `liberty-bridge` -> `gellert-baths` - `map.json` shows 40 m of climb and 12 m of descent on a flat riverbank leg. It is a bump in the surface model (the hotel and the foot of the hill), not a real climb. `next.up: 0` and `next.down: 0` override it, so the leg takes the flat pace of 6 min.
+- `market-hall` -> `liberty-bridge` - `map.json` shows 22 m of descent on a flat walk through Pest to the bridgehead, noise of the surface model. `next.down: 0` overrides it.
 
 ## customs-house
 
@@ -184,7 +187,9 @@ Segments between stops (front matter `next`), checked on 5 December 2026. Walk m
 - **disputed** Когда замуровали вход: Wikipedia EN связывает это с 1951 годом, Wikipedia HU называет 1960 год и начало 1960-х, сайт церкви - 1960-е годы; бетонная стена толщиной 1,5-2 м. The text says "в 1960-е годы", following the church's own page - [Sziklatemplom: látnivalók](https://sziklatemplom.hu/latnivalok/), [Wikipedia HU](https://hu.wikipedia.org/wiki/Magyarok_Nagyasszonya-sziklatemplom), [Wikipedia EN: Gellért Hill Cave](https://en.wikipedia.org/wiki/Gell%C3%A9rt_Hill_Cave)
 - **confirmed** Церковь вновь открыта 27 августа 1989 года - [Wikipedia HU](https://hu.wikipedia.org/wiki/Magyarok_Nagyasszonya-sziklatemplom), [Wikipedia EN: Gellért Hill Cave](https://en.wikipedia.org/wiki/Gell%C3%A9rt_Hill_Cave)
 - **confirmed** Резьбу во внутреннем зале десять лет делал резчик Бела Ференц, уроженец Трансильвании из Калифорнии, и подарил её ордену; в наружной пещере - статуя Лурдской Богоматери - [Sziklatemplom: látnivalók](https://sziklatemplom.hu/latnivalok/)
-- **confirmed** Для туристов открыто пн-сб 9:30-19:30, не во время мессы в 17:00; билет 1400 форинтов. В воскресенье осмотр закрыт; воскресные мессы в 11:00, 17:00 и 20:00. 6 декабря 2026 года войти можно только на мессу - [Sziklatemplom: látnivalók](https://sziklatemplom.hu/latnivalok/), [Sziklatemplom: szertartások](https://sziklatemplom.hu/szertartasok/)
+- **confirmed** Для туристов открыто пн-сб 9:30-19:30, не во время мессы в 17:00, по билету. В воскресенье осмотр закрыт; воскресные мессы в 11:00, 17:00 и 20:00. 6 декабря 2026 года войти можно только на мессу - [Sziklatemplom: látnivalók](https://sziklatemplom.hu/latnivalok/), [Sziklatemplom: szertartások](https://sziklatemplom.hu/szertartasok/)
+- **confirmed** `price: 1400` - билет для осмотра 1400 Ft, checked 7 December 2026 - [Sziklatemplom: látnivalók](https://sziklatemplom.hu/latnivalok/)
+- **unverified** `visit: 15` - an estimate for the outer and inner cave; the church gives no visit length.
 
 ### Source links
 
@@ -215,16 +220,16 @@ Segments between stops (front matter `next`), checked on 5 December 2026. Walk m
 - **confirmed** После соглашения 1867 года крепость потеряла военный смысл; город получил её по закону 1894 года; гарнизон ушёл в конце 1890-х годов, ворота символически повредили - [Wikipedia EN](https://en.wikipedia.org/wiki/Citadella), [Wikipedia HU](https://hu.wikipedia.org/wiki/Citadella_(Budapest))
 - **disputed** Год ухода гарнизона и символического пролома: Wikipedia EN - 1897, Wikipedia HU - 1899 (передача городу в конце октября 1897 года). The text says "в конце 1890-х" - [Wikipedia EN](https://en.wikipedia.org/wiki/Citadella), [Wikipedia HU](https://hu.wikipedia.org/wiki/Citadella_(Budapest))
 - **confirmed** Во время осады 1944-1945 годов здесь была немецкая и венгерская зенитная позиция; с 1961 года - отель и ресторан; с 2014 года закрыта - [Wikipedia HU](https://hu.wikipedia.org/wiki/Citadella_(Budapest))
-- **confirmed** После реконструкции открыта 5 апреля 2026 года; внутренний парк и прогулка по стенам бесплатны; выставка «A Szabadság Bástyája» в западном бастионе - [Wikipedia HU](https://hu.wikipedia.org/wiki/Citadella_(Budapest)), [Wikipedia EN](https://en.wikipedia.org/wiki/Citadella), [Telex](https://telex.hu/belfold/2026/04/05/citadella-felujitas-gellerthegy-atadas)
-- **confirmed** Парк с ноября по март открыт 8:00-22:00; выставка в воскресенье 10:00-18:00, последний вход 16:40; взрослый билет 4900 форинтов. Парк, стены и статуя Свободы - бесплатно - [Citadella](https://citadella.hu/), [Citadella: jegyinformáció](https://citadella.hu/hu/jegyinformacio), [Citadella: park](https://citadella.hu/hu/park)
-- **confirmed** Историки критиковали выставку за фактические ошибки - [Wikipedia HU](https://hu.wikipedia.org/wiki/Citadella_(Budapest))
+- **confirmed** После реконструкции открыта 5 апреля 2026 года; внутренний парк и прогулка по стенам бесплатны; в западной круглой башне (рондели) открылась платная выставка - [Wikipedia HU](https://hu.wikipedia.org/wiki/Citadella_(Budapest)), [Wikipedia EN](https://en.wikipedia.org/wiki/Citadella), [Telex](https://telex.hu/belfold/2026/04/05/citadella-felujitas-gellerthegy-atadas)
+- **confirmed** Парк с ноября по март открыт 8:00-22:00; парк, стены и статуя Свободы - бесплатно - [Citadella](https://citadella.hu/), [Citadella: park](https://citadella.hu/hu/park)
+- **unverified** `visit: 15` - an estimate for a walk along the walls; the site gives no visit length.
 
 ### Source links
 
-- citadella.hu (home, jegyinformacio, park) - resolve; the site's own pages; support the hours, the prices and the free areas; no notice for December 2026.
+- citadella.hu (home, park) - resolve; the site's own pages; support the park hours and the free areas; no notice for December 2026.
 - Wikipedia HU (Citadella) - resolves; supports the observatory, Zitta, the 1894 law, WWII, 1961 and 5 April 2026; gives 1856 as full completion.
 - Wikipedia EN (Citadella) - resolves; supports 1851-1854, sixty cannons, 1897 and 5 April 2026.
-- Telex (5 April 2026) - resolves; supports the handover on 5 April 2026 and the free park; gives the museum ticket as 4,000 HUF, the current official price is 4,900 HUF.
+- Telex (5 April 2026) - resolves; supports the handover on 5 April 2026 and the free park.
 - Infostart and Time Out gave earlier planned dates (28 March 2026, Easter Sunday); the text uses 5 April 2026.
 
 ### Image candidates
@@ -236,6 +241,39 @@ Segments between stops (front matter `next`), checked on 5 December 2026. Walk m
 ### Images
 
 - `images/citadella-1903.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=277644), 1903, Deutsche Fotothek / Brück und Sohn, CC BY-SA 3.0
+
+## citadella-exhibition
+
+Выставка «Бастион свободы»
+
+Added stop: the exhibition was visited on the walk. Its text moved here from `citadella`. Checked 7 December 2026.
+
+### Claims
+
+- **confirmed** Выставка «A Szabadság Bástyája» открылась вместе с обновлённой Цитаделью (5 апреля 2026 года) - [Wikipedia HU](https://hu.wikipedia.org/wiki/Citadella_(Budapest)), [Telex](https://telex.hu/belfold/2026/04/05/citadella-felujitas-gellerthegy-atadas)
+- **confirmed** Занимает западный рондель, около 1700 м² - [Economx](https://www.economx.hu/belfold/2026/03/16/citadella-nyitas-budapest-kiallitas-825498/); двухэтажная круглая башня, стены очищены от штукатурки до камня - [Telex](https://telex.hu/belfold/2026/04/05/citadella-felujitas-gellerthegy-atadas)
+- **confirmed** Замысел - за часовую прогулку рассказать историю Венгрии через самые славные, героические и драматичные моменты; залы с проекциями и кинематографическими эффектами; от Эмеше и Турула, кровного договора и обретения родины до Геллерта, Нандорфехервара, Мохача и турок; отдельный зал Трианона с копией стола; комната допросов ÁVH; зал бывшего панорамного ресторана, где рассказ доходит до Ракоци - [Telex](https://telex.hu/belfold/2026/04/05/citadella-felujitas-gellerthegy-atadas)
+- **confirmed** Историки Янош Б. Сабо, Роберт Херманн и Пал Хатош назвали выставку зрелищной, но полной фактических ошибок («látványos, ám tárgyi tévedésekkel teli») - [Wikipedia HU](https://hu.wikipedia.org/wiki/Citadella_(Budapest)), citing Válasz Online (26 May 2026)
+- **confirmed** Выставка открыта 10:00-18:00 (в пятницу 12:00-20:00), последний вход в 16:40 (в пятницу 18:40); билеты на время, время на билете - начало 20-минутного окна для входа - [Citadella: jegyinformáció](https://citadella.hu/hu/jegyinformacio)
+- **confirmed** `price: 4900` - взрослый билет 4900 Ft - [Citadella: jegyinformáció](https://citadella.hu/hu/jegyinformacio)
+- **confirmed** С билетом можно подняться на полукруглую крышу-террасу рондели; по пути - стеклянный мост; во внутреннем дворе башни небольшой бассейн - [Telex](https://telex.hu/belfold/2026/04/05/citadella-felujitas-gellerthegy-atadas)
+- **unverified** `visit: 60` - Telex describes the exhibition as a one-hour walk; the official page gives no visit length.
+
+### Source links
+
+- citadella.hu (jegyinformacio) - resolves; supports the hours, the timed tickets and the prices; does not describe the content.
+- Telex (5 April 2026) - resolves; supports the rooms, the one-hour walk, the restaurant room and the roof terrace; gives the ticket as 4,000 HUF, the current official price is 4,900 HUF.
+- Economx (16 March 2026) - resolves; supports the western rondella and about 1,700 m².
+- Wikipedia HU (Citadella) - resolves; supports the western bastion and the historians' criticism; the Válasz Online article it cites was not opened.
+
+### Image candidates
+
+- Wikimedia Commons category "Bastion of Hungarian Freedom 2026" - photos by Elekes Andor from the opening day, 5 April 2026, CC BY 4.0. None shows the inside of the exhibition, and the camera positions do not show which photo has the western rondella, so the caption says only "the renewed Citadella". Used (16); the others show the park, the views and the crowd.
+- Fortepan photos of the Citadella (7596, 50727, 100469) - not used: it is not clear which bastion they show.
+
+### Images
+
+- `images/citadella-2026.jpg` - [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bastion_of_Hungarian_Freedom_2026_(16).jpg), 5 April 2026, Elekes Andor, CC BY 4.0; checked visually on 7 December 2026
 
 ## liberty-statue
 

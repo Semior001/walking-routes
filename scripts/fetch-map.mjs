@@ -1,8 +1,10 @@
 // Builds map.json for every guide bundle: the walking path of each walk leg from an OSM foot router
-// and a light basemap (river, streets, parks) from Overpass, projected into a fixed SVG viewBox.
+// with its climb and descent from an elevation API, and a light basemap (river, streets, parks) from Overpass,
+// projected into a fixed SVG viewBox.
 // Needs the network, so it is never part of `task build`; the results are committed.
 // Usage: node scripts/fetch-map.mjs [guidesDir]
-// Env: MAP_ROUTER_URL (OSRM-compatible foot router), MAP_OVERPASS_URL (Overpass interpreter).
+// Env: MAP_ROUTER_URL (OSRM-compatible foot router), MAP_OVERPASS_URL (Overpass interpreter),
+// MAP_ELEVATION_URL (Open-Meteo-compatible elevation API).
 import { existsSync } from 'node:fs';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -13,12 +15,25 @@ import { parse } from 'yaml';
 const dir = process.argv[2] ?? join('content', 'guides');
 const routerURL = process.env.MAP_ROUTER_URL || 'https://routing.openstreetmap.de/routed-foot';
 const overpassURL = process.env.MAP_OVERPASS_URL || 'https://overpass-api.de/api/interpreter';
+const elevationURL = process.env.MAP_ELEVATION_URL || 'https://api.open-meteo.com/v1/elevation';
 // the same identification as fetch-images.mjs: it names the tool, not a person
 const userAgent = 'guide-fetch/1.0 (static site build; image archive and OpenStreetMap downloads)';
 const throttle = 500;
 const width = 1000;
 const height = 700;
 const budget = 150 * 1024;
+// metres between height samples along a walk leg
+const spacing = 25;
+// the elevation API takes at most this many coordinates per request
+const batch = 100;
+// the DEM is a surface model in 90 m cells: buildings and trees add 10 m bumps, and on a slope the samples
+// jump between the cells beside the path by 30-40 m. Each height is replaced by a straight line fitted to it
+// and `smooth` samples on each side (150 m, wider than a cell): inside the leg that is the moving average,
+// and at the ends of a leg the line keeps the slope instead of pulling the end toward the middle, so a short
+// leg keeps its climb. A change of the levelled height in the direction of the last counted one counts at
+// once; a turn counts only once it reaches `hysteresis` metres, so a bump or a flip is not climb.
+const smooth = 3;
+const hysteresis = 10;
 // the road classes drawn as the major layer; the Overpass query fetches the same set
 const major = /^(motorway|trunk|primary|secondary|tertiary)(_link)?$/;
 // mode is how a stop reaches the next one: no next means walk, on the last stop too
@@ -72,6 +87,7 @@ async function request(url, init = {}) {
 
 async function buildMap(stops) {
   const legs = await routeLegs(stops);
+  const climbs = await climb(legs);
   const box = bbox([...stops.map((s) => s.coords), ...legs.flatMap((l) => l.line)]);
   const project = projection(box);
   return {
@@ -81,7 +97,7 @@ async function buildMap(stops) {
       return { id: s.id, coords: s.coords, mode: mode(s), x, y };
     }),
     markers: markers(stops, project),
-    walk: legs.map((l) => ({ from: l.from, meters: l.meters, path: path([l.line.map(project)], 0.3, false) })),
+    walk: legs.map((l, i) => ({ from: l.from, meters: l.meters, ...climbs[i], path: path([l.line.map(project)], 0.3, false) })),
     layers: await basemap(box, project),
   };
 }
@@ -109,6 +125,95 @@ async function routeLegs(stops) {
     legs.push({ from: stops[i].id, meters: Math.round(route.distance), line: route.geometry.coordinates.map(([lon, lat]) => [lat, lon]) });
   }
   return legs;
+}
+
+// climb samples each leg line every `spacing` metres, gets the heights of all samples at once and returns
+// the climb and descent of each leg
+async function climb(legs) {
+  const samples = legs.map((l) => sample(l.line));
+  const h = await heights(samples.flat());
+  let at = 0;
+  return samples.map((s) => rise(level(h.slice(at, at += s.length))));
+}
+
+// heights asks the elevation API for the height of each [lat, lon] point in pooled batches
+async function heights(points) {
+  const out = [];
+  for (let i = 0; i < points.length; i += batch) {
+    const chunk = points.slice(i, i + batch);
+    const q = new URLSearchParams({
+      latitude: chunk.map((p) => p[0].toFixed(5)).join(','),
+      longitude: chunk.map((p) => p[1].toFixed(5)).join(','),
+    });
+    let body;
+    try {
+      body = await request(`${elevationURL}?${q}`);
+    } catch (err) {
+      throw new Error(`elevation: ${err.message}`);
+    }
+    if (body.elevation?.length !== chunk.length) throw new Error(`elevation: got ${body.elevation?.length ?? 0} heights for ${chunk.length} points`);
+    // a point without data comes back as null, which would count as a climb from or to 0 m
+    const bad = body.elevation.findIndex((v) => !Number.isFinite(v));
+    if (bad >= 0) throw new Error(`elevation: height ${body.elevation[bad]} at ${chunk[bad].map((v) => v.toFixed(5)).join(',')}`);
+    out.push(...body.elevation);
+  }
+  return out;
+}
+
+// rise returns the rounded climb and descent of levelled heights, with the `hysteresis` rule
+function rise(h) {
+  let [up, down, last, dir] = [0, 0, h[0], 0];
+  for (const v of h) {
+    const d = v - last;
+    if (Math.sign(d) !== dir && Math.abs(d) < hysteresis) continue;
+    if (d > 0) up += d;
+    else down -= d;
+    [last, dir] = [v, Math.sign(d)];
+  }
+  return { up: Math.round(up), down: Math.round(down) };
+}
+
+// level returns each height as the value at its sample of the least-squares line through it and `smooth`
+// samples on each side, cut to the leg
+function level(h) {
+  return h.map((_, i) => {
+    const [a, b] = [Math.max(0, i - smooth), Math.min(h.length, i + smooth + 1)];
+    const n = b - a;
+    let [sx, sy] = [0, 0];
+    for (let j = a; j < b; j++) [sx, sy] = [sx + j, sy + h[j]];
+    const [mx, my] = [sx / n, sy / n];
+    let [sxy, sxx] = [0, 0];
+    for (let j = a; j < b; j++) [sxy, sxx] = [sxy + (j - mx) * (h[j] - my), sxx + (j - mx) ** 2];
+    return sxx > 0 ? my + (sxy / sxx) * (i - mx) : my;
+  });
+}
+
+// sample returns points along the [lat, lon] line every `spacing` metres, plus both ends
+function sample(line) {
+  if (line.length === 0) return [];
+  const out = [line[0]];
+  let next = spacing;
+  let walked = 0;
+  for (let i = 1; i < line.length; i++) {
+    const [a, b] = [line[i - 1], line[i]];
+    const d = haversine(a, b);
+    while (d > 0 && next <= walked + d) {
+      const t = (next - walked) / d;
+      out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+      next += spacing;
+    }
+    walked += d;
+  }
+  const end = line.at(-1);
+  if (out.at(-1)[0] !== end[0] || out.at(-1)[1] !== end[1]) out.push(end);
+  return out;
+}
+
+// haversine returns the distance in metres between two [lat, lon] points
+function haversine([lat1, lon1], [lat2, lon2]) {
+  const r = (v) => (v * Math.PI) / 180;
+  const h = Math.sin(r(lat2 - lat1) / 2) ** 2 + Math.cos(r(lat1)) * Math.cos(r(lat2)) * Math.sin(r(lon2 - lon1) / 2) ** 2;
+  return 2 * 6371000 * Math.asin(Math.sqrt(h));
 }
 
 // basemap fetches the ways in the bbox from Overpass and returns the SVG path data of each layer

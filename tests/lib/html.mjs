@@ -1,13 +1,13 @@
 import { parse } from 'parse5';
 
-// elements parses html and returns its elements named tag in document order
+// elements returns the elements named tag in document order in html, a string to parse or a parse5 node
 export function elements(html, tag) {
   const found = [];
   const walk = (node) => {
     if (node.tagName === tag) found.push(node);
     for (const child of node.content?.childNodes ?? node.childNodes ?? []) walk(child);
   };
-  walk(parse(html));
+  walk(typeof html === 'string' ? parse(html) : html);
   return found;
 }
 

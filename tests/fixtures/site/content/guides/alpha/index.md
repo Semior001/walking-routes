@@ -4,19 +4,21 @@ subtitle: "Первый тестовый маршрут"
 description: "Тестовый путеводитель с форматом по умолчанию."
 city: Альфа
 country: Тестовая страна
-route:
-  duration: "1-2 часа"
+color: "#3a7ae0"
 stops:
   - id: first
     name_local: "Első megálló"
     dates: "1900"
     coords: [47.4870, 19.0583]
+    price: 1400
   - id: second
     name_local: "Második megálló"
     dates: "1950"
     coords: [47.4900, 19.0500]
 image_exempt: [second]
 ---
+
+Вступление перед первой остановкой.
 
 ## Первая остановка {#first}
 
@@ -35,6 +37,12 @@ image_exempt: [second]
 
 {{< aside type="legend" >}}
 Говорят, что здесь *ночевал* король.
+{{< /aside >}}
+
+{{< aside type="context" >}}
+Так площадь выглядела раньше.
+
+![](images/alpha.jpg)
 {{< /aside >}}
 
 {{< gallery >}}

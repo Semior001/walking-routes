@@ -3,6 +3,7 @@ title: "Отрезки - тестовая прогулка"
 description: "Тестовый путеводитель с отрезками между точками."
 city: Город
 country: Страна
+color: "#3a7ae0"
 stops:
   - id: s1
     name_local: "Első"
@@ -12,6 +13,8 @@ stops:
     name_local: "Második"
     dates: "1902"
     coords: [47.4860, 19.0550]
+    visit: 60
+    price: 1400
     next: { mode: walk, minutes: 15 }
   - id: s3
     name_local: "Harmadik"
@@ -22,7 +25,7 @@ stops:
     name_local: "Negyedik"
     dates: "1904"
     coords: [47.4870, 19.0470]
-    next: { mode: tram, line: "2", minutes: 10 }
+    next: { mode: tram, line: "2", minutes: 10, price: 450 }
   - id: s5
     name_local: "Ötödik"
     dates: "1905"

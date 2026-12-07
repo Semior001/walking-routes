@@ -1,5 +1,5 @@
 {{- /* Route overview: every stop with its local name and dates, linked to its heading, and the leg to the next stop.
-Totals need the walk meters, so they show only when the guide has map.json. */ -}}
+Totals other than the price need the walk meters, so they show only when the guide has map.json. */ -}}
 {{- $p := . -}}
 {{- $last := sub (len $p.Params.stops) 1 -}}
 <ol class="route-list">
@@ -14,12 +14,15 @@ Totals need the walk meters, so they show only when the guide has map.json. */ -
     {{- end }}</li>
 {{- end }}
 </ol>
+{{- $t := partial "guide/totals.html" $p }}
+{{- $totals := slice }}
 {{- if $p.Resources.Get "map.json" }}
-  {{- $t := partial "guide/totals.html" $p }}
-  {{- $totals := slice }}
   {{- if or $t.meters $t.walk }}{{ $totals = $totals | append (T "routeWalkTotal" (dict "km" $t.km "minutes" $t.walk)) }}{{ end }}
   {{- if $t.transit }}{{ $totals = $totals | append (T "routeTransitTotal" (dict "n" $t.transit)) }}{{ end }}
-  {{- with $totals }}
+  {{- with $t.climb }}{{ $totals = $totals | append . }}{{ end }}
+  {{- $totals = $totals | append (T "routeTotal" (dict "time" $t.time)) }}
+{{- end }}
+{{- with $t.price }}{{ $totals = $totals | append (T "routePrice" (dict "price" (T "price" (dict "n" .)))) }}{{ end }}
+{{- with $totals }}
 <p class="route-totals">{{ delimit . "; " }}</p>
-  {{- end }}
 {{- end }}

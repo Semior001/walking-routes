@@ -1,0 +1,9 @@
+{{- /* Returns the first block tag that the HTML fragment opens more often than it closes, or "" when they are balanced. */ -}}
+{{- $html := . -}}
+{{- $open := "" -}}
+{{- range slice "aside" "blockquote" "div" "li" "ol" "p" "table" "ul" -}}
+  {{- if and (not $open) (gt (len (findRE (printf `<%s[ >]` .) $html)) (len (findRE (printf `</%s>` .) $html))) -}}
+    {{- $open = . -}}
+  {{- end -}}
+{{- end -}}
+{{- return $open -}}

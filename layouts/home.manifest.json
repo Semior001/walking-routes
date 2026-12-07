@@ -9,7 +9,8 @@
     "url" $dir
     "printURL" (strings.TrimPrefix "/" (.OutputFormats.Get "print").RelPermalink)
     "pdfPath" (printf "%s%s.pdf" $dir $slug)
-    "format" (partial "guide/pdf-format.html" .)
+    "format" (partial "guide/pdf-format.html" .).name
+    "color" .Params.color
   ) -}}
 {{- end -}}
 {{- dict "guides" $guides | jsonify (dict "indent" "  ") -}}

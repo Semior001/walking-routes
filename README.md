@@ -54,9 +54,9 @@ content/guides/<dir>/
 
 `hugo new content` does not create `images/`. Create it when you add the first image.
 
-Fill in `description`, `city` and `country` before you run `hugo server -D`. The build rejects empty required fields, also in drafts. Remove `draft: true` from `index.md` when the guide is ready.
+Fill in `description`, `city`, `country` and `color` before you run `hugo server -D`. The build rejects empty required fields, also in drafts. Remove `draft: true` from `index.md` when the guide is ready.
 
-- **Front matter.** `title`, `description`, `city`, `country` and `stops` are required. Each stop `id` must match a level-2 heading id in the body (`## Западный вокзал {#nyugati}`). `pdf.format` is `A4` or `A5`; the default is `A5` from `hugo.toml`.
+- **Front matter.** `title`, `description`, `city`, `country`, `color` and `stops` are required. `color` is the guide colour as `#rrggbb`, used for the cover, the number discs, the route line, the asides and the map. Each stop `id` must match a level-2 heading id in the body (`## Западный вокзал {#nyugati}`). `pdf.format` is `A4` or `A5`; the default is `A5` from `hugo.toml`.
 - **`next`.** A stop's `next` says how to reach the next stop: walk (the default), `none`, or transit with its minutes.
 - **`images.yaml`.** One entry per file in `images/`, with source, license, attribution, caption and alt text.
 - **`factcheck.md`.** One `## <id>` section per stop and per timeline section. Each checked claim has a status: `confirmed`, `corrected`, `legend`, `disputed` or `unverified`, with a source.
@@ -66,13 +66,15 @@ Fill in `description`, `city` and `country` before you run `hugo server -D`. The
 
 The build validates every guide and fails with the file and the problem, for example:
 
-- a required front matter field is missing, a stop has no heading, or a stop id is listed twice;
+- a required front matter field is missing, `color` is not `#rrggbb`, a stop has no heading, or a stop id is listed twice;
+- in a stop, an image sits inside a paragraph, list, quote, `timeline` or `sources` instead of on its own line, in a `gallery` or in an `aside`; or a level-2 heading sits inside an `aside`;
 - `factcheck.md` is missing;
 - an image is missing, not listed in `images.yaml`, not used in the text, has an unknown `section`, or has a license that is not allowed;
 - a stop has no image and is not in `image_exempt` (only when the guide has images), or `image_exempt` names an unknown stop;
 - an `aside` type is unknown, or a `compare` gallery does not have exactly 2 images;
-- a stop's `next` is invalid: on the last stop, empty, an unknown mode, transit without `minutes`, or `minutes` or `line` where the mode forbids them (see docs/components.md);
-- `map.json` is stale, or `route.distance_km` is set together with `map.json`.
+- a stop's `next` is invalid: on the last stop, empty, an unknown mode, transit without `minutes`, `minutes` or `line` where the mode forbids them, `price` on a mode that is not transit, or `up` or `down` on a mode that is not walk or without `map.json` (see docs/components.md);
+- a stop's `visit` or `price`, a `next.price`, `next.up` or `next.down` is not a non-negative integer, or a `price` or `next.price` is not divisible by 10;
+- `map.json` is stale (also when a walk leg has no `up` or `down`), or `route.distance_km` or `route.duration` is set together with `map.json`.
 
 ## Images
 
@@ -93,14 +95,15 @@ Images are committed to the repository. `task images` downloads every `images.ya
 `task map` runs `scripts/fetch-map.mjs`. For every guide whose stops all have `coords`, it writes `content/guides/<dir>/map.json`:
 
 - the walking path and meters of each walk leg, from an OSM foot router;
+- the climb and descent (`up`, `down`, metres) of each walk leg, from an elevation API;
 - a light basemap (river, streets, parks) from Overpass;
 - the stop coordinates and leg modes, projected into a fixed SVG viewBox.
 
-A guide with fewer than 2 stops or a stop without `coords` is skipped. If such a guide already has `map.json`, the run fails, because that file can no longer be rebuilt. The run also fails on a router or Overpass error, including an Overpass timeout reported with HTTP 200.
+A guide with fewer than 2 stops or a stop without `coords` is skipped. If such a guide already has `map.json`, the run fails, because that file can no longer be rebuilt. The run also fails on a router, elevation or Overpass error, including an Overpass timeout reported with HTTP 200, and on an elevation answer with a missing height.
 
-`map.json` is committed, like the images, and never published. Hugo draws the map as an inline SVG and computes walk times and the total distance from it. A guide without `map.json` builds without a map.
+`map.json` is committed, like the images, and never published. Hugo draws the map as an inline SVG and computes walk times, the total distance, the climb and the total time from it. A guide without `map.json` builds without a map.
 
-Run `task map` after a change to the stops, their `coords` or a `next` mode. The build compares `map.json` with the front matter and fails with `map.json is stale ... run task map` on any difference. A guide with `map.json` must not set `route.distance_km`.
+Run `task map` after a change to the stops, their `coords` or a `next` mode. The build compares `map.json` with the front matter and fails with `map.json is stale ... run task map` on any difference. A guide with `map.json` must not set `route.distance_km` or `route.duration`.
 
 Endpoints are set with environment variables:
 
@@ -108,6 +111,7 @@ Endpoints are set with environment variables:
 | --- | --- |
 | `MAP_ROUTER_URL` | `https://routing.openstreetmap.de/routed-foot`, an OSRM-compatible foot router |
 | `MAP_OVERPASS_URL` | `https://overpass-api.de/api/interpreter` |
+| `MAP_ELEVATION_URL` | `https://api.open-meteo.com/v1/elevation`, an Open-Meteo-compatible elevation API |
 
 The basemap layers are limited to 150 KB per guide; the script fails above it.
 
@@ -115,14 +119,14 @@ The basemap layers are limited to 150 KB per guide; the script fails above it.
 
 `task build` runs `hugo` and then `scripts/generate-pdfs.mjs`:
 
-1. Hugo writes `public/build-manifest.json` with the print page URL, PDF path and page format of every guide.
+1. Hugo writes `public/build-manifest.json` with the print page URL, PDF path, page format and colour of every guide.
 2. The script serves `public/` locally under the subpath `/sub/`, as the pages server does, and opens each print page in headless Chromium with print media. A root-relative URL then fails the build.
 3. It fails the build on a console error, a failed or external request, or a broken image.
 4. It writes `public/guides/<dir>/<dir>.pdf` with an outline and tagged content.
 
 `task check` then runs `scripts/validate-pdfs.mjs`. It checks page size, header and footer, outline, internal links and embedded fonts.
 
-The PDF has a cover without header or footer, a clickable table of contents, the guide title in the header and `N / M` in the footer. After the table of contents comes the route page: the map (when the guide has `map.json`) and the route list with the time of each leg and the walk and transit totals. Each stop starts on a new page.
+The PDF has a cover page in the guide colour, without margins, header or footer, a clickable table of contents, the guide title in the header and `N / M` in the footer. After the table of contents comes the route page: the map (when the guide has `map.json`) and the route list with the time and climb of each leg, the walk and transit totals, the climb and descent, the total time and the price. Each stop starts on a new page with a colour bar and its number in a disc.
 
 Limits:
 

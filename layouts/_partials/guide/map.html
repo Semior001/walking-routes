@@ -31,6 +31,6 @@ from-to range. A guide without map.json has no map. */ -}}
 <g class="map-marker"><rect x="{{ sub .x (div $w 2) }}" y="{{ sub .y (div $h 2) }}" width="{{ $w }}" height="{{ $h }}" rx="{{ div $h 2 }}"/><text x="{{ .x }}" y="{{ .y }}">{{ $label }}</text></g>
 {{- end }}
 </svg>
-<figcaption class="map-attribution"><a href="https://www.openstreetmap.org/copyright" rel="noopener">{{ T "mapAttribution" }}</a></figcaption>
+<figcaption class="map-attribution"><a href="https://www.openstreetmap.org/copyright" rel="noopener">{{ T "mapAttribution" }}</a>, <a href="https://open-meteo.com/" rel="noopener">{{ T "elevationAttribution" }}</a>, <a href="https://doi.org/10.5270/ESA-c5d3d65" rel="noopener">{{ T "copernicusAttribution" }}</a></figcaption>
 </figure>
 {{- end }}

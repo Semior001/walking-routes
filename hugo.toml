@@ -33,5 +33,8 @@ home = ["html", "manifest"]
 section = ["html"]
 page = ["html", "print"]
 
+[params]
+description = "Карманные путеводители по Будапешту на русском: маршрут, остановки, старые фотографии и PDF в дорогу."
+
 [params.pdf]
 format = "A5"

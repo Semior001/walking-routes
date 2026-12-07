@@ -1,14 +1,29 @@
-{{- /* Route facts as list items: distance with a decimal comma, then duration. The distance is the sum of the
-walk legs in map.json when the guide has one, else route.distance_km from front matter. */ -}}
-{{- $route := .Params.route | default dict -}}
+{{- /* Route facts as list items: distance with a decimal comma, climb, total time and price. The distance is the sum
+of the walk legs in map.json when the guide has one, else route.distance_km from front matter; the climb and the
+total time need map.json, else route.duration stands for the time. The home card (.card) shows the distance and the
+time only, so the cards keep their size. */ -}}
+{{- $p := .page -}}
+{{- $route := $p.Params.route | default dict -}}
+{{- $t := partial "guide/totals.html" $p -}}
 {{- $km := $route.distance_km -}}
-{{- if .Resources.Get "map.json" -}}
-  {{- $t := partial "guide/totals.html" . -}}
+{{- $climb := "" -}}
+{{- $time := $route.duration -}}
+{{- if $p.Resources.Get "map.json" -}}
   {{- $km = cond (gt $t.meters 0) $t.km "" -}}
+  {{- $climb = $t.climb -}}
+  {{- $time = $t.time -}}
 {{- end -}}
 {{- with $km }}
 <li>{{ replace (printf "%v" .) "." "," }} {{ T "km" }}</li>
 {{- end }}
-{{- with $route.duration }}
+{{- if not .card }}
+  {{- with $climb }}
 <li>{{ . }}</li>
+  {{- end }}
+{{- end }}
+{{- with $time }}
+<li>{{ . }}</li>
+{{- end }}
+{{- if and (not .card) $t.price }}
+<li>{{ T "price" (dict "n" $t.price) }}</li>
 {{- end -}}

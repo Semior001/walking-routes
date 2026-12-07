@@ -4,6 +4,7 @@ subtitle: ""
 description: ""
 city: ""
 country: ""
+color: "" # "#rrggbb", the guide colour
 draft: true
 # cover: images/cover.jpg
 # route:

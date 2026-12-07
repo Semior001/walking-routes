@@ -1,9 +1,9 @@
-{{- /* Stop headings get their number in the heading and the local name and dates in a paragraph after it, so the PDF outline shows only the number and title. */ -}}
+{{- /* Stop headings get their number in the heading and the local name and dates in a paragraph after it, then the leg from the previous stop and the visit time and ticket price, so the PDF outline shows only the number and title. */ -}}
 {{- $stop := dict -}}
 {{- if eq .Level 2 }}{{ $stop = partial "guide/stop.html" (dict "page" .Page "id" .Anchor) }}{{ end -}}
 <h{{ .Level }} id="{{ .Anchor }}"
   {{- range $k, $v := .Attributes }}{{ if ne $k "id" }} {{ $k }}="{{ $v }}"{{ end }}{{ end }}>
-  {{- with $stop.n }}<span class="stop-number">{{ . }}.</span> {{ end }}{{ .Text }}</h{{ .Level }}>
+  {{- with $stop.n }}{{ partial "guide/stop-number.html" . }} {{ end }}{{ .Text }}</h{{ .Level }}>
 {{- with $stop.subtitle }}
 <p class="stop-subtitle">{{ . }}</p>
 {{- end -}}
@@ -12,5 +12,11 @@
   {{- with (partial "guide/leg.html" (dict "page" .Page "i" (sub $stop.n 2))).text }}
 <p class="stop-leg">{{ T "legFromPrevious" (dict "leg" .) }}</p>
   {{- end -}}
+{{- end -}}
+{{- $meta := slice -}}
+{{- with $stop.visit }}{{ $meta = $meta | append (partial "guide/duration.html" .) }}{{ end -}}
+{{- with $stop.price }}{{ $meta = $meta | append (T "stopPrice" (dict "n" .)) }}{{ end -}}
+{{- with $meta }}
+<p class="stop-meta">{{ delimit . ", " }}</p>
 {{- end -}}
 {{- /**/ -}}

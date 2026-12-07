@@ -1,25 +1,35 @@
-{{- /* Returns the leg from stop .i to the next stop of .page: mode, minutes (0 when unknown), meters (walk legs
-from map.json, 0 without it) and the display text, empty for none. A walk leg without map.json and without a
-minutes override has no time: the text names the mode only. So does a walk of 0 meters between stops at one spot. */ -}}
+{{- /* Returns the leg from stop .i to the next stop of .page: mode, minutes (0 when unknown), meters, up and down (walk
+legs from map.json, or next.up and next.down when set, 0 without map.json), the transit fare (0 when not set) and
+the display text, empty for none. A walk leg without map.json and without a minutes override has no time: the text
+names the mode only. So does a walk of 0 meters between stops at one spot.
+Walk time follows Naismith's rule, 75 m per minute plus a minute per 10 m of climb; a climb under 10 m is DEM noise
+for the reader, so the text names only larger ones. */ -}}
 {{- $s := index .page.Params.stops .i -}}
 {{- $next := $s.next | default dict -}}
 {{- $mode := $next.mode | default "walk" -}}
 {{- $minutes := int ($next.minutes | default 0) -}}
 {{- $override := and (eq $mode "walk") (gt $minutes 0) -}}
 {{- $meters := 0 -}}
+{{- $up := 0 -}}
+{{- $down := 0 -}}
 {{- $text := "" -}}
 {{- if eq $mode "walk" -}}
   {{- with .page.Resources.Get "map.json" -}}
     {{- range first 1 (where (transform.Unmarshal .).walk "from" $s.id) -}}
       {{- $meters = int .meters -}}
+      {{- $up = int .up -}}
+      {{- $down = int .down -}}
+      {{- if isset $next "up" }}{{ $up = int $next.up }}{{ end -}}
+      {{- if isset $next "down" }}{{ $down = int $next.down }}{{ end -}}
       {{- if and (not $override) (gt $meters 0) -}}
-        {{- $minutes = math.Max 1 (math.Ceil (div (float $meters) 75)) | int -}}
+        {{- $minutes = math.Max 1 (math.Ceil (add (div (float $meters) 75) (div (float $up) 10))) | int -}}
       {{- end -}}
     {{- end -}}
   {{- end -}}
   {{- $text = cond (gt $minutes 0) (T "legWalkMinutes" (dict "n" $minutes)) (T "legWalk") -}}
+  {{- if ge $up 10 }}{{ $text = printf "%s, %s" $text (T "legClimb" (dict "n" $up)) }}{{ end -}}
 {{- else if ne $mode "none" -}}
   {{- $text = printf "%s, %s" (T "legMinutes" (dict "n" $minutes)) (T (printf "mode_%s" $mode)) -}}
   {{- with $next.line }}{{ $text = printf "%s %v" $text . }}{{ end -}}
 {{- end -}}
-{{- return (dict "mode" $mode "minutes" $minutes "meters" $meters "text" $text) -}}
+{{- return (dict "mode" $mode "minutes" $minutes "meters" $meters "up" $up "down" $down "price" (int ($next.price | default 0)) "text" $text) -}}

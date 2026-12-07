@@ -1,93 +1,137 @@
-/* Mobile-first web layout: one reading column with a capped measure. */
-body { font-size: 1.125rem; }
-
-.skip-link {
-  position: absolute;
-  left: 0.5rem;
-  top: -10rem;
-  padding: 0.5em 1em;
-  background: var(--ink);
-  color: var(--paper);
-  z-index: 1;
-}
-.skip-link:focus { top: 0.5rem; }
-
-:focus-visible { outline: 0.15em solid var(--accent); outline-offset: 0.15em; }
+/* Web layout: full-width colour bands; on wide screens the route map sits beside the route list and the photos of a stop beside its text. One column up to 760px.
+The 760px breakpoint and --wide are also in the image sizes attribute of layouts/_partials/figure.html. */
+:root { --wide: 1240px; --gutter: max(5vw, 16px); }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 1rem; }
+body { font-size: 17px; overflow-x: clip; }
+h1, h2, h3 { line-height: 1.08; letter-spacing: -0.01em; text-wrap: balance; margin: 0; }
+h3 { font-size: 22px; font-weight: 600; margin: 1.4em 0 0.4em; }
+p { margin: 0 0 0.9em; }
+a { text-decoration-thickness: 1px; }
+:focus-visible { outline: 3px solid var(--cd); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 }
 
-.site-header {
-  padding: 0.8rem 1.25rem;
-  border-bottom: 1px solid var(--rule);
-  font-family: var(--font-display);
+.skip-link { position: absolute; left: 8px; top: -10rem; padding: 8px 14px; background: var(--night); color: #fff; z-index: 2; }
+.skip-link:focus { top: 8px; }
+
+.site-header { background: var(--night); padding: 10px var(--gutter); font: 600 16px var(--font-display); }
+.site-header a { color: var(--on-night); text-decoration: none; }
+.site-header a:hover { color: var(--c); }
+main { display: block; }
+
+/* cover band: text left, cover photo right */
+.cover {
+  background: var(--c);
+  padding: clamp(24px, 4vw, 56px) var(--gutter);
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  grid-template-areas: "text pic";
+  gap: clamp(20px, 4vw, 48px);
+  align-items: center;
 }
-.site-header a { color: var(--ink); text-decoration: none; }
+.cover:not(:has(.figure)) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "text"; }
+.cover-text { grid-area: text; }
+.cover .figure { grid-area: pic; box-shadow: 0 12px 28px rgba(42, 29, 20, 0.25); }
+.cover-place { margin: 0 0 10px; font-weight: 600; font-size: 15px; }
+.cover-title { font-size: clamp(36px, 5.4vw, 64px); font-weight: 800; }
+.cover-subtitle { margin: 12px 0 16px; font-size: 19px; }
+.cover-facts { display: flex; flex-wrap: wrap; gap: 6px 24px; list-style: none; margin: 0; padding: 0; font-weight: 600; }
+.download { margin: 22px 0 0; }
+.download-link { display: inline-block; padding: 11px 18px; background: var(--night); color: var(--c); font-weight: 600; text-decoration: none; border-radius: 6px; }
+.download-link:hover { color: #fff; }
 
-main { max-width: var(--measure); margin: 0 auto; padding: 0 1.25rem 4rem; }
+/* contents */
+.toc { padding: 18px var(--gutter) 6px; }
+.toc details { max-width: var(--wide); margin: 0 auto; border-bottom: 1px solid var(--line); }
+.toc summary { padding: 10px 0; cursor: pointer; font: 600 18px var(--font-display); }
+.toc-list { list-style: none; margin: 0 0 14px; padding: 0; columns: 2 16em; }
+.toc-list li { margin: 4px 0; break-inside: avoid; }
+.toc-list a { color: var(--ink); text-decoration: none; }
+.toc-list a:hover { color: var(--cd); }
+.toc-list .stop-number { width: 1.6em; height: 1.6em; margin-right: 0.2em; font: 800 0.85em var(--font-display); }
+.toc-extra { font-style: italic; }
 
-h2[id] { scroll-margin-top: 1rem; }
-
-/* cover hero */
-.cover { margin: 1.5rem 0 1rem; }
-.cover .figure { margin: 0 -1.25rem 1.2em; }
-.cover .figure figcaption { padding: 0 1.25rem; }
-.cover-place {
-  margin: 0 0 0.3em;
-  color: var(--accent);
-  font-size: 0.8em;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+/* route: the grid areas reorder title, list, totals and map; the DOM order stays */
+.route {
+  padding: clamp(24px, 3vw, 40px) var(--gutter) clamp(28px, 4vw, 56px);
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-areas: "title title" "list map" "totals map";
+  column-gap: clamp(20px, 4vw, 48px);
+  align-items: start;
+  max-width: calc(var(--wide) + 10vw);
+  margin: 0 auto;
 }
-.cover-title { font-size: 2.2em; }
-.cover-subtitle { margin: 0 0 0.8em; font-size: 1.15em; line-height: 1.4; color: var(--muted); font-style: italic; }
-.cover-facts, .card-facts { display: flex; flex-wrap: wrap; gap: 0.3em 1.2em; list-style: none; margin: 0; padding: 0; color: var(--muted); font-size: 0.9em; }
+.route-title { grid-area: title; font-size: clamp(28px, 3.4vw, 40px); font-weight: 800; margin-bottom: 18px; }
+.route-totals { grid-area: totals; font-weight: 600; margin-top: 8px; }
+.route-map { grid-area: map; position: sticky; top: 16px; }
+.route-map-svg { border-radius: 8px; }
 
-/* PDF download */
-.download { margin: 1.5em 0; }
-.download-link {
-  display: inline-block;
-  padding: 0.6em 1.2em;
-  background: var(--accent);
-  color: var(--paper);
-  font-weight: 600;
-  text-decoration: none;
-  border-radius: 0.25em;
-}
-.download-link:hover { background: var(--ink); }
+/* route list sizes; the metro line itself is in common.css. The bar's left is (disc width - bar width) / 2, so it runs through the disc centres */
+.route-list { grid-area: list; }
+.route-list::before { left: 15px; top: 16px; bottom: 16px; width: 6px; border-radius: 3px; }
+.route-list li { padding: 6px 0 10px 50px; }
+.route-list li::before { top: 4px; width: 36px; height: 36px; font: 800 17px var(--font-display); box-shadow: 0 0 0 4px var(--bg); }
+.route-list a:hover { color: var(--cd); }
+.route-local, .route-leg { font-size: 14px; }
 
-/* table of contents */
-.toc { margin: 1.5em 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
-.toc summary { padding: 0.7em 0; cursor: pointer; font-family: var(--font-display); font-weight: 700; }
-.toc-list { list-style: none; margin: 0 0 1em; padding: 0; }
-.toc-list li { margin: 0.3em 0; }
-.toc-list a { text-decoration: none; }
-.toc-list a:hover { text-decoration: underline; }
-.toc-extra { margin-top: 0.6em; font-style: italic; }
+/* stops: text left, photos right; the photo column is not sticky, so a column taller than the viewport scrolls with the text */
+.guide-body > section { border-top: 1px solid var(--line); padding: clamp(28px, 4vw, 56px) var(--gutter); }
+.guide-body > section:nth-child(even) { background: var(--card); }
+.stop-inner { max-width: var(--wide); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(20px, 4vw, 48px); align-items: start; }
+.no-pics .stop-inner { grid-template-columns: minmax(0, 1fr); max-width: 760px; }
+.stop-pics { display: grid; gap: 16px; }
+.stop-text h2 { font-size: clamp(28px, 3.4vw, 40px); font-weight: 800; scroll-margin-top: 1rem; }
+.stop-text h2 .stop-number { display: grid; width: 44px; height: 44px; font: 800 22px var(--font-display); margin-bottom: 12px; }
+.stop-subtitle, .stop-leg, .stop-meta { font-size: 16px; }
+.stop-subtitle { margin: 6px 0 4px; }
 
-/* route list */
-.route-title { margin-top: 1.5em; }
-
+/* the line round a figure is a shadow, so it adds no width and gallery images keep one height */
+.figure { margin: 0 auto; background: var(--bg); border-radius: 8px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+.figure figcaption { padding: 8px 12px 10px; font-size: 14px; }
+.credit { margin-top: 3px; }
 /* a portrait is capped below the viewport height, so its caption shows with it */
 .guide-body .figure { max-width: calc(75vh * var(--ar, 1)); }
+.stop-text .figure { margin: 18px auto; }
+.gallery { display: grid; gap: 12px; }
+.stop-text .gallery { margin: 18px 0; }
 
 @media (min-width: 30em) {
   .gallery { display: flex; align-items: flex-start; justify-content: center; }
 }
 
-@media (min-width: 40em) {
-  .cover .figure { margin-left: 0; margin-right: 0; }
-  .cover .figure figcaption { padding: 0; }
-  .cover-title { font-size: 2.8em; }
+.aside { margin: 18px 0; border-radius: 0 6px 6px 0; }
+.aside-label { font-size: 17px; }
+
+.timeline ul { margin: 18px 0; }
+
+.sources { font-size: 15px; }
+.source-url { font-size: 14px; }
+
+@media (max-width: 760px) {
+  .cover { grid-template-columns: minmax(0, 1fr); grid-template-areas: "text" "pic"; }
+  .route { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "map" "list" "totals"; }
+  .route-map { margin-bottom: 22px; position: static; }
+  .stop-inner { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* homepage */
-.home-title { margin-top: 1.5rem; }
-.cards { display: grid; gap: 2rem; list-style: none; margin: 1.5rem 0; padding: 0; }
-.card { padding-bottom: 1.5rem; border-bottom: 1px solid var(--rule); }
-.card-image { display: block; width: 100%; margin-bottom: 0.8em; }
-.card-title { margin: 0 0 0.3em; font-size: 1.4em; }
+.home-title, .home-lead { background: var(--night); padding-inline: var(--gutter); }
+.home-title { margin: 0; color: var(--on-night); font-size: clamp(36px, 5.4vw, 64px); font-weight: 800; padding-block: clamp(28px, 4vw, 56px) 6px; }
+.home-lead { margin: 0; color: var(--on-night-soft); padding-block: 8px clamp(28px, 4vw, 48px); font-size: 19px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px; list-style: none; margin: 0 auto; padding: clamp(28px, 4vw, 56px) var(--gutter); max-width: calc(var(--wide) + 10vw); }
+/* the DOM keeps image, title, subtitle; order draws the colour title band on top */
+.card { position: relative; display: flex; flex-direction: column; border-radius: 10px; overflow: hidden; background: var(--card); border: 1px solid var(--line); }
+.card-title { order: 1; margin: 0; background: var(--c); padding: 18px 18px 16px; font-size: 28px; font-weight: 800; }
+.card-image { order: 2; display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
 .card-title a { color: var(--ink); text-decoration: none; }
-.card-title a:hover { color: var(--accent); }
-.card-subtitle { margin: 0 0 0.5em; color: var(--muted); font-style: italic; }
+/* the title link covers the whole card */
+.card-title a::after { content: ""; position: absolute; inset: 0; }
+/* no filter on hover: a filter makes the title the containing block of the overlay, shrinking it to the title */
+.card:hover .card-title { background: color-mix(in oklab, var(--c) 88%, white); }
+.card-subtitle { order: 3; margin: 14px 18px 8px; font-size: 17px; }
+.card-facts { order: 4; display: flex; flex-wrap: wrap; gap: 4px 18px; list-style: none; margin: 0 18px 18px; padding: 0; color: var(--soft); font-size: 15px; }
+.cover-facts li, .card-facts li { white-space: nowrap; }

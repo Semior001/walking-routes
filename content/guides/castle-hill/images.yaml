@@ -214,6 +214,30 @@
   attribution: "Fortepan / Budapest Főváros Levéltára. Levéltári jelzet: HU.BFL.XV.19.d.1.07.121"
   caption: Тронный зал Королевского дворца, после 1890
   alt: Трон под балдахином в светлом зале с люстрой и лепниной
+- file: images/history-museum-1967.jpg
+  section: history-museum
+  subject: Budavári Palota (korábban Királyi Palota) a Budapesti Történeti Múzeum bejárata nyugati zárt udvara felől.
+  date: "1967"
+  creator: Szalay Zoltán
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=198389
+  download_url: https://fortepan.download/file/fortepan-eu/1600/fortepan_198389.jpg
+  license: CC BY-SA 3.0
+  attribution: Fortepan / Szalay Zoltán
+  caption: Вход в Исторический музей Будапешта со стороны западного двора дворца, 1967
+  alt: Посетители на деревянной лестнице у арочного входа с надписью Budapesti Történeti Múzeum
+- file: images/history-museum-1974.jpg
+  section: history-museum
+  subject: a Budavári Palota (korábban Királyi Palota) előtti ásatás, a Zsigmond király korából származó szobortorzók megtalálásakor. Középen, aki a gödör felé mutat, Szakál Ernő szobrász, restaurátor.
+  date: "1974"
+  creator: Szalay Zoltán
+  archive: Fortepan
+  source_url: https://fortepan.hu/en/photos/?id=139025
+  download_url: https://fortepan.download/file/fortepan-eu/1600/fortepan_139025.jpg
+  license: CC BY-SA 3.0
+  attribution: Fortepan / Szalay Zoltán
+  caption: Раскоп у дворца, где в 1974 году нашли готические статуи. Скульптор-реставратор Эрнё Сакал показывает на яму
+  alt: Люди в зимних пальто стоят у края раскопа перед кирпичной стеной, на дне ямы лежат камни, укрытые тканью
 - file: images/eugene-1903.jpg
   section: eugene-of-savoy
   subject: Savoyai terasz, Savoyai Jenő lovasszobra (Róna József, 1899.) a Királyi Palota (később Budavári Palota) előtt. Háttérben a Sándor-palota.

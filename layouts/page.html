@@ -1,8 +1,7 @@
 {{ define "main" }}
 {{ partial "guide/validate.html" . }}
-<article class="guide">
-{{ partial "guide/cover.html" (dict "page" . "web" true) }}
-<p class="download"><a class="download-link" href="{{ .RelPermalink }}{{ .File.ContentBaseName }}.pdf" download>{{ T "downloadPDF" }}</a></p>
+<article class="guide" style="--c: {{ .Params.color }}">
+{{ partial "guide/cover.html" (dict "page" . "web" true "download" (printf "%s%s.pdf" .RelPermalink .File.ContentBaseName)) }}
 <nav class="toc" aria-label="{{ T "toc" }}">
 <details>
 <summary>{{ T "toc" }}</summary>
@@ -15,7 +14,18 @@
 {{ partial "guide/map.html" . }}
 </section>
 <div class="guide-body">
-{{ .Content }}
+{{- range partial "guide/sections.html" . }}
+<section class="{{ .kind }}{{ if not .pics }} no-pics{{ end }}"{{ with .id }} aria-labelledby="{{ . }}"{{ end }}><div class="stop-inner">
+<div class="stop-text">
+{{ .text | safeHTML }}
+</div>
+{{- with .pics }}
+<div class="stop-pics">
+{{ range . }}{{ . | safeHTML }}{{ end }}
+</div>
+{{- end }}
+</div></section>
+{{- end }}
 </div>
 </article>
 {{ end }}

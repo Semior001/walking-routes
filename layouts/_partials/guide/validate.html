@@ -1,9 +1,15 @@
 {{- /* Fails the build when a guide bundle is incomplete or inconsistent. */ -}}
 {{- $p := . -}}
 {{- $src := .File.Path -}}
-{{- range slice "title" "description" "city" "country" "stops" -}}
+{{- range slice "title" "description" "city" "country" "color" "stops" -}}
   {{- if not (index $p.Params .) -}}
     {{- errorf "guide %s: missing required front matter field %q" $src . -}}
+  {{- end -}}
+{{- end -}}
+{{- /* the templates put color into an inline style, so only a plain hex colour may pass */ -}}
+{{- with $p.Params.color -}}
+  {{- if not (findRE `^#[0-9a-fA-F]{6}$` (printf "%v" .)) -}}
+    {{- errorf "guide %s: color %q must be #rrggbb" $src (printf "%v" .) -}}
   {{- end -}}
 {{- end -}}
 {{- $ids := $p.Fragments.Identifiers -}}
@@ -19,7 +25,13 @@
   {{- $stopIDs = $stopIDs | append .id -}}
 {{- end -}}
 {{- $last := sub (len $p.Params.stops) 1 -}}
+{{- $ints := slice "int" "int64" "uint64" -}}
 {{- range $i, $s := $p.Params.stops -}}
+  {{- /* the numbers of the stop to check: name, value and whether it is a price */ -}}
+  {{- $nums := slice -}}
+  {{- range slice "visit" "price" -}}
+    {{- if isset $s . }}{{ $nums = $nums | append (dict "name" . "v" (index $s .) "price" (eq . "price")) }}{{ end -}}
+  {{- end -}}
   {{- /* isset, not with: an empty or false next must fail too, not pass as an implicit walk */ -}}
   {{- if isset $s "next" -}}
     {{- $next := $s.next -}}
@@ -36,6 +48,12 @@
       {{- $transit := in $modes $mode -}}
       {{- if not (or $transit (in (slice "walk" "none") $mode)) -}}
         {{- errorf "guide %s: stop %q: next.mode %q is unknown, want walk, none, %s" $src $s.id $mode (delimit $modes ", ") -}}
+      {{- else if and (or (isset $next "up") (isset $next "down")) (ne $mode "walk") -}}
+        {{- errorf "guide %s: stop %q: next.up and next.down are allowed only with mode walk" $src $s.id -}}
+      {{- else if and (or (isset $next "up") (isset $next "down")) (not ($p.Resources.Get "map.json")) -}}
+        {{- errorf "guide %s: stop %q: next.up and next.down correct map.json and are not allowed without it" $src $s.id -}}
+      {{- else if and (isset $next "price") (not $transit) -}}
+        {{- errorf "guide %s: stop %q: next.price is allowed only with a transit mode" $src $s.id -}}
       {{- else if and (eq $mode "none") (or $minutes $line) -}}
         {{- errorf "guide %s: stop %q: next.minutes and next.line are not allowed with mode none" $src $s.id -}}
       {{- else if and (eq $mode "walk") $line -}}
@@ -44,10 +62,26 @@
         {{- errorf "guide %s: stop %q: next.minutes is required with mode %s" $src $s.id $mode -}}
       {{- else if $minutes -}}
         {{- $m := index $next "minutes" -}}
-        {{- if or (not (in (slice "int" "int64" "uint64") (printf "%T" $m))) (le $m 0) -}}
+        {{- if or (not (in $ints (printf "%T" $m))) (le $m 0) -}}
           {{- errorf "guide %s: stop %q: next.minutes %v is not a positive integer" $src $s.id $m -}}
         {{- end -}}
       {{- end -}}
+      {{- /* up and down exist because a surface model counts buildings and bridges as climb, so a flat leg may need
+      its climb set by hand. The mode errors above cover a key on a leg that does not take it. */ -}}
+      {{- range slice "up" "down" "price" -}}
+        {{- if and (isset $next .) (cond (eq . "price") $transit (eq $mode "walk")) -}}
+          {{- $nums = $nums | append (dict "name" (printf "next.%s" .) "v" (index $next .) "price" (eq . "price")) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- /* a price is divisible by 10: "около N форинтов" in i18n agrees with N only when N ends in 0, and totals add
+  prices up */ -}}
+  {{- range $nums -}}
+    {{- if or (not (in $ints (printf "%T" .v))) (lt .v 0) -}}
+      {{- errorf "guide %s: stop %q: %s %v is not a non-negative integer" $src $s.id .name .v -}}
+    {{- else if and .price (ne (mod .v 10) 0) -}}
+      {{- errorf "guide %s: stop %q: %s %v is not divisible by 10" $src $s.id .name .v -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
@@ -56,6 +90,9 @@
     {{- if isset . "distance_km" -}}
       {{- errorf "guide %s: route.distance_km is not allowed with map.json, the distance is computed from it" $src -}}
     {{- end -}}
+    {{- if isset . "duration" -}}
+      {{- errorf "guide %s: route.duration is not allowed with map.json, the total time is computed from it" $src -}}
+    {{- end -}}
   {{- end -}}
   {{- /* the same mode rule as fetch-map.mjs: no next is walk, on the last stop too */ -}}
   {{- $want := slice -}}
@@ -63,8 +100,15 @@
     {{- $c := .coords | default slice -}}
     {{- $want = $want | append (printf "%v %v %v" .id (apply $c "float" ".") ((.next | default dict).mode | default "walk")) -}}
   {{- end -}}
+  {{- $m := transform.Unmarshal . -}}
+  {{- /* isset, not with: a climb of 0 is valid */ -}}
+  {{- range $m.walk -}}
+    {{- if not (and (isset . "up") (isset . "down")) -}}
+      {{- errorf "guide %s: map.json is stale: walk leg from %q has no climb or descent, run task map" $src .from -}}
+    {{- end -}}
+  {{- end -}}
   {{- $got := slice -}}
-  {{- range (transform.Unmarshal .).stops -}}
+  {{- range $m.stops -}}
     {{- $c := .coords | default slice -}}
     {{- $got = $got | append (printf "%v %v %v" .id (apply $c "float" ".") .mode) -}}
   {{- end -}}
@@ -83,11 +127,8 @@
     {{- errorf "guide %s: image_exempt %q is not a stop id" $src . -}}
   {{- end -}}
 {{- end -}}
-{{- $format := partial "guide/pdf-format.html" $p -}}
-{{- /* validate-pdfs.mjs knows the page sizes of these formats only */ -}}
-{{- if not (in (slice "A4" "A5") $format) -}}
-  {{- errorf "guide %s: pdf.format %q is not supported, want A4 or A5" $src $format -}}
-{{- end -}}
+{{- /* fails on an unsupported pdf.format */ -}}
+{{- $_ := partial "guide/pdf-format.html" $p -}}
 {{- if not ($p.Resources.Get "factcheck.md") -}}
   {{- errorf "guide %s: missing factcheck.md" $src -}}
 {{- end -}}

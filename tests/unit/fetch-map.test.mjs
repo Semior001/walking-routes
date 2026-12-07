@@ -58,9 +58,25 @@ describe('fetch-map', () => {
             return;
           }
           const [a, b] = decodeURIComponent(req.url.split('/').at(-1).split('?')[0]).split(';').map((p) => p.split(',').map(Number));
+          if (state.straight) {
+            res.writeHead(200, { 'Content-Type': 'application/json' })
+              .end(JSON.stringify({ code: 'Ok', routes: [{ distance: 500, geometry: { type: 'LineString', coordinates: [a, b] } }] }));
+            return;
+          }
           const mid = [(a[0] + b[0]) / 2 + 0.0005, (a[1] + b[1]) / 2];
           res.writeHead(200, { 'Content-Type': 'application/json' })
             .end(JSON.stringify({ code: 'Ok', routes: [{ distance: 321.4, geometry: { type: 'LineString', coordinates: [a, mid, b] } }] }));
+          return;
+        }
+        if (req.url.startsWith('/v1/elevation?')) {
+          if (state.elevationStatus !== 200) {
+            res.writeHead(state.elevationStatus).end('{}');
+            return;
+          }
+          const q = new URL(req.url, base).searchParams;
+          const lons = q.get('longitude').split(',').map(Number);
+          const elevation = state.elevation(q.get('latitude').split(',').map((lat, i) => state.height(Number(lat), lons[i])));
+          res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ elevation }));
           return;
         }
         if (req.url === '/api/interpreter' && req.method === 'POST') {
@@ -77,11 +93,24 @@ describe('fetch-map', () => {
   after(() => server.close());
   beforeEach(() => {
     requests = [];
-    state = { routerStatus: 200, routerBody: null, overpass: basemap, overpassStatus: 200, overpassExtra: {} };
+    state = {
+      routerStatus: 200, routerBody: null, overpass: basemap, overpassStatus: 200, overpassExtra: {},
+      // a flat profile unless a test sets its own; straight makes the router answer each leg with a straight line
+      elevationStatus: 200, height: () => 100, elevation: (e) => e, straight: false,
+    };
   });
 
-  const env = () => ({ MAP_ROUTER_URL: `${base}/routed-foot`, MAP_OVERPASS_URL: `${base}/api/interpreter` });
+  const env = () => ({
+    MAP_ROUTER_URL: `${base}/routed-foot`, MAP_OVERPASS_URL: `${base}/api/interpreter`, MAP_ELEVATION_URL: `${base}/v1/elevation`,
+  });
   const routed = () => requests.filter((r) => r.url.startsWith('/routed-foot'));
+  const elevated = () => requests.filter((r) => r.url.startsWith('/v1/elevation'))
+    .map((r) => ({ ...r, points: new URL(r.url, base).searchParams.get('latitude').split(',').length }));
+  // line makes the router answer every walk leg with this [lat, lon] line
+  const line = (points) => {
+    const meters = points.slice(1).reduce((sum, p, i) => sum + Math.abs(p[0] - points[i][0]) * 111195, 0);
+    state.routerBody = { code: 'Ok', routes: [{ distance: meters, geometry: { type: 'LineString', coordinates: points.map(([lat, lon]) => [lon, lat]) } }] };
+  };
 
   // guide writes a bundle g with the stops in its front matter and returns the guides dir
   const guide = (t, stops) => {
@@ -121,7 +150,8 @@ describe('fetch-map', () => {
     assert.ok(m.stops[0].x > m.stops[2].x);
     assert.ok(m.stops[2].y < m.stops[1].y);
     assert.deepEqual(m.markers.map((k) => [k.from, k.to]), [[1, 1], [2, 2], [3, 3]]);
-    assert.deepEqual(m.walk.map((w) => [w.from, w.meters]), [['a', 321], ['b', 321]]);
+    assert.deepEqual(m.walk.map((w) => [w.from, w.meters, w.up, w.down]), [['a', 321, 0, 0], ['b', 321, 0, 0]]);
+    assert.deepEqual(Object.keys(m.walk[0]), ['from', 'meters', 'up', 'down', 'path']);
     for (const w of m.walk) assert.match(w.path, /^M\d+(\.\d)? \d+(\.\d)?L/);
     assert.match(m.layers.river, /^M[^M]+$/, 'one river line');
     assert.match(m.layers.major, /^M[^M]+$/, 'one major road');
@@ -132,6 +162,8 @@ describe('fetch-map', () => {
     assert.match(routed()[0].url, /^\/routed-foot\/route\/v1\/driving\/19\.0581,47\.4863;19\.0522,47\.4849\?overview=full&geometries=geojson$/);
     const overpass = requests.filter((r) => r.url === '/api/interpreter');
     assert.equal(overpass.length, 1);
+    assert.equal(elevated().length, 1, 'samples of both legs in one request');
+    assert.equal(requests.length, 4);
     const query = new URLSearchParams(overpass[0].body).get('data');
     // the stops and route points span lat 47.4849..47.4870 and lon 19.0463..19.0581; 15% of that is below
     // the minimum margin of 0.003 degrees
@@ -182,7 +214,7 @@ describe('fetch-map', () => {
     assert.equal(routed().length, 1);
     const m = mapOf(dir);
     assert.deepEqual([m.stops[0].x, m.stops[0].y], [m.stops[1].x, m.stops[1].y]);
-    assert.deepEqual(m.walk.map((w) => [w.from, w.meters, w.path]), [['a', 0, ''], ['b', 321, m.walk[1].path]]);
+    assert.deepEqual(m.walk.map((w) => [w.from, w.meters, w.up, w.down, w.path]), [['a', 0, 0, 0, ''], ['b', 321, 0, 0, m.walk[1].path]]);
     assert.equal(m.markers.length, 3);
   });
 
@@ -197,6 +229,146 @@ describe('fetch-map', () => {
     assert.equal((await run(dir, env())).status, 0);
     assert.ok(once.equals(readFileSync(join(dir, 'g', 'map.json'))));
     assert.ok(once.toString().endsWith('}\n'));
+  });
+
+  test('climb and descent of a leg follow its height profile', async (t) => {
+    // north to 47.4900, then back south to 47.4860: steps of 30 m at 47.4850 and 47.4880
+    line([[47.4800, 19.0500], [47.4900, 19.0500], [47.4860, 19.0500]]);
+    state.height = (lat) => {
+      if (lat < 47.4850) return 100;
+      return lat < 47.4880 ? 130 : 160;
+    };
+    const dir = guide(t, [stop('a', [47.4800, 19.0500]), stop('b', [47.4860, 19.0500])]);
+    const res = await run(dir, env());
+    assert.equal(res.status, 0, res.stderr);
+    assert.deepEqual(mapOf(dir).walk.map((w) => [w.up, w.down]), [[60, 30]]);
+  });
+
+  test('height changes of 2 m are noise and give no climb', async (t) => {
+    line([[47.4800, 19.0500], [47.4900, 19.0500]]);
+    state.height = (lat) => 100 + (Math.round(lat * 1e5) % 2) * 1.5 + (lat > 47.485 ? 0.4 : 0);
+    const dir = guide(t, [stop('a', [47.4800, 19.0500]), stop('b', [47.4900, 19.0500])]);
+    const res = await run(dir, env());
+    assert.equal(res.status, 0, res.stderr);
+    assert.deepEqual(mapOf(dir).walk.map((w) => [w.up, w.down]), [[0, 0]]);
+  });
+
+  // along runs a leg north from 47.4800 with the height of each sample from its distance x in metres
+  const along = async (t, meters, height) => {
+    const end = 47.4800 + meters / 111195;
+    line([[47.4800, 19.0500], [end, 19.0500]]);
+    state.height = (lat) => height((lat - 47.4800) * 111195);
+    const dir = guide(t, [stop('a', [47.4800, 19.0500]), stop('b', [end, 19.0500])]);
+    const res = await run(dir, env());
+    assert.equal(res.status, 0, res.stderr);
+    return mapOf(dir).walk.map((w) => [w.up, w.down]);
+  };
+
+  test('a short slope keeps its whole climb', async (t) => {
+    // 150 m at 10 %: the levelling must not pull the ends of the leg toward its middle
+    assert.deepEqual(await along(t, 150, (x) => 100 + x * 0.1), [[15, 0]]);
+  });
+
+  test('a one-sample 10 m bump on a flat leg gives no climb', async (t) => {
+    // a building in the middle and one at the end of the leg
+    const bump = (x) => (Math.abs(x - 500) < 5 || x > 995 ? 110 : 100);
+    assert.deepEqual(await along(t, 1000, bump), [[0, 0]]);
+  });
+
+  test('a dip counts as descent only from 10 m', async (t) => {
+    // up 30 m, level for 200 m, down by the dip over 100 m, level for 300 m, up 30 m
+    const profile = (dip) => (x) => {
+      if (x < 300) return 100 + x * 0.1;
+      if (x < 500) return 130;
+      if (x < 600) return 130 - (dip * (x - 500)) / 100;
+      if (x < 900) return 130 - dip;
+      return 130 - dip + Math.min(x - 900, 300) * 0.1;
+    };
+    assert.deepEqual(await along(t, 1200, profile(9)), [[51, 0]], 'a 9 m dip is not a turn');
+    assert.deepEqual(await along(t, 1200, profile(12)), [[60, 12]], 'a 12 m dip is');
+  });
+
+  test('each leg gets the climb of its own samples across a batch boundary', async (t) => {
+    // a: 3.3 km north, flat then 40 m up at the end, samples 80-134 across the first batch of 100;
+    // b: back south 550 m, 20 m down; c: east, level
+    state.straight = true;
+    state.height = (lat) => 100 + Math.max(0, Math.min(lat, 47.5100) - 47.5000) * 4000;
+    const dir = guide(t, [stop('a', [47.4800, 19.0500]), stop('b', [47.5100, 19.0500]), stop('c', [47.5050, 19.0500]), stop('d', [47.5050, 19.0600])]);
+    const res = await run(dir, env());
+    assert.equal(res.status, 0, res.stderr);
+    assert.ok(elevated().length >= 2, 'samples span more than one request');
+    assert.deepEqual(mapOf(dir).walk.map((w) => [w.from, w.up, w.down]), [['a', 40, 0], ['b', 0, 20], ['c', 0, 0]]);
+  });
+
+  test('a descent through flipping DEM cells counts no false climb', async (t) => {
+    // shaped like the real descent from the Liberty Statue: 90 m DEM cells, and samples every 25 m
+    // that jump back to the higher cell beside the path, 30-40 m at a time
+    const profile = [200, 200, 200, 200, 210, 205, 170, 170, 205, 170, 170, 170, 140, 140, 160, 140, 140, 140,
+      130, 130, 130, 130, 100, 115, 100, 100, 100, 100, 100];
+    line([[47.4800, 19.0500], [47.4863, 19.0500]]);
+    state.height = (lat) => profile[Math.min(Math.round(((lat - 47.4800) * 111195) / 25), profile.length - 1)];
+    const dir = guide(t, [stop('a', [47.4800, 19.0500]), stop('b', [47.4863, 19.0500])]);
+    const res = await run(dir, env());
+    assert.equal(res.status, 0, res.stderr);
+    const [[up, down]] = mapOf(dir).walk.map((w) => [w.up, w.down]);
+    assert.equal(up, 0);
+    assert.ok(down >= 90 && down <= 100, `down ${down}, want about the 100 m between the ends`);
+  });
+
+  test('a fractional climb is rounded to whole metres', async (t) => {
+    line([[47.4800, 19.0500], [47.4900, 19.0500]]);
+    state.height = (lat) => (lat < 47.4850 ? 100 : 112.6);
+    const dir = guide(t, [stop('a', [47.4800, 19.0500]), stop('b', [47.4900, 19.0500])]);
+    const res = await run(dir, env());
+    assert.equal(res.status, 0, res.stderr);
+    assert.deepEqual(mapOf(dir).walk.map((w) => [w.up, w.down]), [[13, 0]]);
+    assert.doesNotMatch(readFileSync(join(dir, 'g', 'map.json'), 'utf8'), /"(up|down)": \d+\./);
+  });
+
+  test('elevation requests are batched by 100 points and pool the samples of all legs', async (t) => {
+    // two legs of about 3.3 km: some 134 samples each, 268 in all, so 3 requests, not 4
+    line([[47.4800, 19.0500], [47.5100, 19.0500]]);
+    const dir = guide(t, [stop('a', [47.4800, 19.0500]), stop('b', [47.5100, 19.0500]), stop('c', [47.4800, 19.0500])]);
+    const res = await run(dir, env());
+    assert.equal(res.status, 0, res.stderr);
+    const reqs = elevated();
+    assert.equal(reqs.length, 3);
+    assert.deepEqual(reqs.map((r) => r.points).slice(0, 2), [100, 100]);
+    assert.ok(reqs[2].points > 0 && reqs[2].points <= 100);
+    // samples every 25 m plus both ends of each leg
+    const total = reqs.reduce((sum, r) => sum + r.points, 0);
+    const per = Math.ceil(0.03 * 111195 / 25) + 1;
+    assert.ok(Math.abs(total - 2 * per) <= 2, `${total} samples, want about ${2 * per}`);
+    for (const r of reqs) assert.match(r.ua, /^guide-fetch\//);
+  });
+
+  test('an elevation HTTP error fails the script and writes no map.json', async (t) => {
+    state.elevationStatus = 503;
+    const dir = guide(t, [stop('a', [47.4863, 19.0581]), stop('b', [47.4849, 19.0522])]);
+    const res = await run(dir, env());
+    assert.equal(res.status, 1);
+    assert.match(res.stderr, /g: elevation: HTTP 503/);
+    assert.ok(!existsSync(join(dir, 'g', 'map.json')));
+  });
+
+  test('an elevation answer with too few heights fails the script and writes no map.json', async (t) => {
+    state.elevation = (e) => e.slice(1);
+    const dir = guide(t, [stop('a', [47.4863, 19.0581]), stop('b', [47.4849, 19.0522])]);
+    const res = await run(dir, env());
+    assert.equal(res.status, 1);
+    assert.match(res.stderr, /g: elevation: got (\d+) heights for (\d+) points/);
+    const [, got, want] = res.stderr.match(/got (\d+) heights for (\d+) points/).map(Number);
+    assert.equal(got, want - 1);
+    assert.ok(!existsSync(join(dir, 'g', 'map.json')));
+  });
+
+  test('a point without a height fails the script and writes no map.json', async (t) => {
+    state.elevation = (e) => e.map((v, i) => (i === 2 ? null : v));
+    const dir = guide(t, [stop('a', [47.4863, 19.0581]), stop('b', [47.4849, 19.0522])]);
+    const res = await run(dir, env());
+    assert.equal(res.status, 1);
+    assert.match(res.stderr, /g: elevation: height null at 47\.\d{5},19\.\d{5}/);
+    assert.ok(!existsSync(join(dir, 'g', 'map.json')));
   });
 
   test('a router error fails the script and writes no map.json', async (t) => {

@@ -1,0 +1,40 @@
+{{- /* Splits the page content into sections, one per level-2 heading, plus an intro before the first one.
+A stop section moves its top-level figures and galleries to .pics, in order, so the web page can show them beside the text.
+Figures and galleries inside an aside stay in the text. Other sections are "extra" and keep their content whole.
+The split is by regex, so a level-2 heading inside another element, or a moved figure inside one other than an aside, fails the build.
+Returns a list of dicts: kind ("stop" or "extra"), id (empty for the intro), text, pics (a list of HTML). */ -}}
+{{- $p := . -}}
+{{- $marker := "<!--guide-section-->" -}}
+{{- $picRE := `<div class="gallery[^"]*">.*?</div>|<figure.*?</figure>` -}}
+{{- $sections := slice -}}
+{{- range split (replaceRE `(<h2[ >])` (printf "%s${1}" $marker) (string $p.Content)) $marker -}}
+  {{- $part := trim . "\n" -}}
+  {{- if not $part }}{{ continue }}{{ end -}}
+  {{- with partial "guide/open-tag.html" $part -}}
+    {{- errorf "guide %s: a level-2 heading is inside <%s>; put it at the top level" $p.File.Path . -}}
+  {{- end -}}
+  {{- $id := "" -}}
+  {{- with findRESubmatch `^<h2 id="([^"]+)"` $part 1 }}{{ $id = index . 0 1 }}{{ end -}}
+  {{- $n := 0 -}}
+  {{- with $id }}{{ $n = (partial "guide/stop.html" (dict "page" $p "id" .)).n }}{{ end -}}
+  {{- if $n -}}
+    {{- /* asides come first in the alternation, so a figure inside one is matched as part of the aside and kept */ -}}
+    {{- $text := replaceRE (printf `(?s)(<aside.*?</aside>)|%s` $picRE) "$1" $part -}}
+    {{- $rest := replaceRE `(?s)<aside.*?</aside>` "" $part -}}
+    {{- $pics := findRE (printf `(?s)%s` $picRE) $rest -}}
+    {{- /* the text before each moved figure or gallery must close every element it opens, or the move splits that element */ -}}
+    {{- $pic := "<!--guide-pic-->" -}}
+    {{- $seen := "" -}}
+    {{- range $i, $piece := split (replaceRE (printf `(?s)%s` $picRE) $pic $rest) $pic -}}
+      {{- if eq $i (len $pics) }}{{ break }}{{ end -}}
+      {{- $seen = printf "%s%s" $seen $piece -}}
+      {{- with partial "guide/open-tag.html" $seen -}}
+        {{- errorf "guide %s: stop %q: an image inside <%s> would be moved out of it; put it on its own line, in a gallery or in an aside" $p.File.Path $id . -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $sections = $sections | append (dict "kind" "stop" "id" $id "text" $text "pics" $pics) -}}
+  {{- else -}}
+    {{- $sections = $sections | append (dict "kind" "extra" "id" $id "text" $part "pics" slice) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $sections -}}

@@ -14,11 +14,15 @@ No narrative paragraph needed a factual correction, so there are no `corrected` 
 
 Stop coordinates in the front matter come from OpenStreetMap objects (Nominatim and Overpass), rounded to 4 decimals. `route.distance_km` and `route.duration` are omitted: the manuscript gives neither. The distance is computed from `map.json`.
 
-Segments between stops (front matter `next`), checked on 5 December 2026. Walk meters and paths come from `map.json` (`task map`, FOSSGIS foot router on OSM data); walk minutes use the flat pace of 4.5 km/h, no stop has a walk override.
+Segments between stops (front matter `next`), checked on 5 December 2026. Walk meters and paths come from `map.json` (`task map`, FOSSGIS foot router on OSM data); walk minutes add the climb per Naismith's rule (`ceil(m/75 + up/10)`), no stop has a walk minutes override; climb overrides are listed below.
+
+- `mcdonalds` -> `chain-bridge` - `map.json` shows 30 m of climb and 40 m of descent on a flat walk through Pest. It is noise of the surface model (buildings along the street), not a real climb. `next.up: 0` and `next.down: 0` override it, so the leg takes the flat pace of 30 min and adds nothing to the route climb.
+- `palace-empires` -> `history-museum` (12 m up) and `history-museum` -> `eugene-of-savoy` (17 m down) - **unverified**: the legs are about 110 m long on the palace terraces, and the values follow a 15 m step between two cells of the surface model, not a measured height.
 
 - `chain-bridge` -> `disz-ter` - bus 16, 10 min. The text says to look at the lions and portals "при проезде в Буду", so the bridge is crossed by bus; bus 16 crosses the Chain Bridge and stops at Dísz tér. In the published BKK timetable Dísz tér -> Széchenyi István tér (the Pest end of the bridge) takes 10 minutes (Saturday 5 December 2026: 18:48 -> 18:58) - [Transit: BKK bus 16](https://transitapp.com/en/region/budapest/bkk/bus-16). Only the downhill direction is listed there; the uphill trip is taken as the same. Waiting time is not included.
 - `palace-medieval` -> `palace-empires`, `matthias-church` -> `sisi` - `none`: the next stop is told at the same building.
 - `batthyany-ter` -> `parliament` - `none`: the Parliament is told from Batthyány tér across the river.
+- `chain-bridge` -> `disz-ter` fare: `price: 500`, the BKK single ticket (vonaljegy) at 500 Ft - [BKK: jegy- és bérletárak](https://bkk.hu/jegyek-es-berletek/arak/), checked 7 December 2026.
 - The Buda Castle Funicular was considered for the climb and not used: its upper station is at Szent György tér, past Sándor Palace and the Turul, so the stops would be walked out of order - [BKV: Buda Castle Funicular](https://www.bkv.hu/en/content/buda_castle_funicular).
 
 ## nyugati
@@ -238,6 +242,39 @@ None in the manuscript.
 - `images/palace-1945.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=30891), 1945, Military Museum of Southern New England, CC BY-SA 3.0
 - `images/palace-throne-room.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=82445), after 1890, Klösz György, CC BY-SA 3.0
 
+## history-museum
+
+Исторический музей Будапешта
+
+Added stop, not in the manuscript: the museum was visited on the walk. Checked 7 December 2026.
+
+### Claims
+
+- **confirmed** Музей в южном крыле дворца, корпус «E» (Szent György tér 2, Budavári palota E épület); главный вход со Львиного двора (Oroszlános udvar) - [BTM Vármúzeum](https://varmuzeum.hu/latogatas/)
+- **confirmed** Музей основан в 1907 году как столичный (Fővárosi Múzeum); в 1967 году отдел Вармузеум и дирекция переехали в восстановленный дворец, где открылась постоянная выставка остатков средневекового дворца - [Wikipedia HU](https://hu.wikipedia.org/wiki/Budapesti_Történeti_Múzeum)
+- **confirmed** После войны под слоем земли нашли уцелевшие части дворца Сигизмунда и Матьяша; готический зал и капелла построены при Сигизмунде в начале XV века; находки в Историческом музее, корпус «E» - [Wikipedia: Medieval Royal Palace](https://en.wikipedia.org/wiki/Medieval_Royal_Palace_(Buda_Castle)), [Wikipedia: Buda Castle](https://en.wikipedia.org/wiki/Buda_Castle)
+- **confirmed** В подвальных этажах - королевская капелла и три готических зала XV века с нервюрными сводами - [History Hit](https://www.historyhit.com/locations/budapest-history-museum/)
+- **confirmed** Статуи найдены неожиданно в феврале 1974 года - [museum.hu](https://museum.hu/exhibition/11432/Gothic_sculptures_from_the_royal_palace_of_Buda); статуи придворных, оруженосцев и святых, на первом этаже - [History Hit](https://www.historyhit.com/locations/budapest-history-museum/)
+- **confirmed** Раскопками 1967-1979 годов руководил Ласло Золнаи, они дали позднеготические статуи Будайского замка - [Wikipedia: Buda Castle](https://en.wikipedia.org/wiki/Buda_Castle); связь статуй с эпохой Сигизмунда - по описаниям снимков 1974 года в Fortepan ([139025](https://fortepan.hu/en/photos/?id=139025), [139027](https://fortepan.hu/en/photos/?id=139027)). museum.hu says only "the Royal Court of the Middle Ages", so the text says the statues "связывают" with Sigismund rather than dating them.
+- **confirmed** Постоянная выставка «Будапешт — свет и тень»: тысяча лет истории города, от Аквинкума до объединения и XX века - [museum.hu](https://www.museum.hu/exhibition/13614/Budapest_-_Light_and_Shadow_-_1000_Years_in_the__History_of_Budapest)
+- **confirmed** `price: 3800` - полный входной билет «Teljesárú belépőjegy: 3.800 Ft», действует на все постоянные и временные выставки - [BTM Vármúzeum: jegyinformációk](https://varmuzeum.hu/jegyinformaciok/)
+- **unverified** `visit: 90` - an estimate for the basement halls, the statues and one floor of the permanent exhibition; the museum gives no visit length.
+
+### Source links
+
+- BTM Vármúzeum (látogatás) - resolves; supports the building, the address and the entrance; also gives hours 10:00-18:00.
+- museum.hu (Gothic sculptures) - resolves; supports February 1974 and the find in a cellar between the town and the palace; gives no king.
+- Wikipedia (Medieval Royal Palace) - resolves; supports the surviving palace parts, the Gothic hall and the chapel.
+
+### Image candidates
+
+- None in the manuscript. Fortepan search for "Budapesti Történeti Múzeum" and the 1974 excavation; used 198389 and 139025. 139027 (Zolnay showing the fragments indoors) was not used: two images are enough for the section.
+
+### Images
+
+- `images/history-museum-1967.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=198389), 1967, Szalay Zoltán, CC BY-SA 3.0
+- `images/history-museum-1974.jpg` - [Fortepan](https://fortepan.hu/en/photos/?id=139025), 1974, Szalay Zoltán, CC BY-SA 3.0
+
 ## eugene-of-savoy
 
 Евгений Савойский
@@ -370,6 +407,8 @@ None in the manuscript.
 - **confirmed** Реконструкция Шулека (1874-1896), черепица Жолнаи (пирогранит) - [Wikipedia HU](https://hu.wikipedia.org/wiki/Mátyás-templom), [Официальный аудиогид](https://audioguide.matyas-templom.hu/audioguide-enmatyasen/)
 - **confirmed** 30 декабря 1916 года коронация Карла IV и Циты - [Wikipedia HU](https://hu.wikipedia.org/wiki/Mátyás-templom), [HUN-REN Budavár](https://budavar.abtk.hu/en/streets-squares-buildings/holy-trinity-square/matthias-church.html)
 - **confirmed** Гробница Белы III и его жены (Анна Антиохийская, она же Агнесса; найдены в Секешфехерваре в 1848 году, перенесены в 1898 году) - [Wikipedia HU](https://hu.wikipedia.org/wiki/Mátyás-templom), [HUN-REN Budavár](https://budavar.abtk.hu/en/streets-squares-buildings/holy-trinity-square/matthias-church.html)
+- **confirmed** `price: 3400` - взрослый билет в церковь «3.400 Ft» (без аудиогида), checked 7 December 2026; the observe note invites the reader inside - [Mátyás-templom: jegyvásárlás](https://matyas-templom.hu/jegyvasarlas/)
+- **unverified** `visit: 30` - an estimate for a walk through the nave; the church gives no visit length.
 
 ### Source links
 
@@ -425,6 +464,8 @@ None in the manuscript.
 - **legend** Название от гильдии рыбаков, оборонявших участок стены; Wikipedia HU считает вероятнее происхождение от квартала Halászváros. The text already calls it a common version, not a fact - [Fisherman's Bastion](https://fishermansbastion.com/history), [Wikipedia HU](https://hu.wikipedia.org/wiki/Halászbástya)
 - **confirmed** Семь башен - семь венгерских племён; связь с празднованием тысячелетия 1896 года - [Wikipedia HU](https://hu.wikipedia.org/wiki/Halászbástya), [Fisherman's Bastion](https://fishermansbastion.com/history)
 - **confirmed** Объект ЮНЕСКО «Budapest, including the Banks of the Danube, the Buda Castle Quarter and Andrássy Avenue» (1987) - [UNESCO](https://whc.unesco.org/en/list/400/)
+- **confirmed** No `price`: the upper towers and terraces cost 1700 Ft by day, but the lower terraces are free and the text asks only for the towers, arches and the view of Pest, so no ticket is needed - [Fisherman's Bastion: prices](https://fishermansbastion.com/fishermans-bastion-prices), checked 7 December 2026.
+- **unverified** `visit: 15` - an estimate for a walk along the lower terraces.
 
 ### Source links
 

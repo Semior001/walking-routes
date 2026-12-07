@@ -31,25 +31,43 @@ describe('fixture site', () => {
     assert.match(home, /Бета - тестовая прогулка/);
   });
 
-  test('manifest lists both guides with paths and formats', () => {
+  test('manifest lists both guides with paths, formats and colours', () => {
     const manifest = JSON.parse(readFileSync(join(site.dest, 'build-manifest.json'), 'utf8'));
     assert.deepEqual(manifest, {
       guides: [
-        { slug: 'alpha', title: 'Альфа - тестовая прогулка', url: 'guides/alpha/', printURL: 'guides/alpha/print.html', pdfPath: 'guides/alpha/alpha.pdf', format: 'A5' },
-        { slug: 'beta', title: 'Бета - тестовая прогулка', url: 'guides/beta/', printURL: 'guides/beta/print.html', pdfPath: 'guides/beta/beta.pdf', format: 'A4' },
+        { slug: 'alpha', title: 'Альфа - тестовая прогулка', url: 'guides/alpha/', printURL: 'guides/alpha/print.html', pdfPath: 'guides/alpha/alpha.pdf', format: 'A5', color: '#3a7ae0' },
+        { slug: 'beta', title: 'Бета - тестовая прогулка', url: 'guides/beta/', printURL: 'guides/beta/print.html', pdfPath: 'guides/beta/beta.pdf', format: 'A4', color: '#2a9d6f' },
       ],
     });
   });
 
   test('route totals of a guide without transit show the walk only', () => {
     const html = readFileSync(join(site.dest, 'guides', 'alpha', 'index.html'), 'utf8');
-    // 1200 m: ceil(1200 / 75) = 16
-    assert.deepEqual(byClass(html, 'p', 'route-totals').map(text), ['Пешком: 1,2 км, 16 мин']);
+    // 1200 m up 30 m: ceil(1200 / 75 + 30 / 10) = 19; with 2 stops of 5 min: 29, rounded to 30
+    assert.deepEqual(byClass(html, 'p', 'route-totals').map(text), ['Пешком: 1,2 км, 19 мин; подъём 30 м, спуск 10 м; всего около 30 мин; билеты и проезд: около 1400 форинтов']);
   });
 
   test('web page links to the guide PDF', () => {
     const html = readFileSync(join(site.dest, 'guides', 'alpha', 'index.html'), 'utf8');
     assert.ok(elements(html, 'a').some((a) => attrs(a).href === '../../guides/alpha/alpha.pdf'));
+  });
+
+  test('the guide colour is set as --c on the guide article and on each home card', () => {
+    const colours = { alpha: '#3a7ae0', beta: '#2a9d6f' };
+    for (const [slug, colour] of Object.entries(colours)) {
+      for (const page of ['index.html', 'print.html']) {
+        const html = readFileSync(join(site.dest, 'guides', slug, page), 'utf8');
+        assert.deepEqual(byClass(html, 'article', 'guide').map((a) => attrs(a).style), [`--c: ${colour}`], `${slug} ${page}`);
+      }
+    }
+    const home = readFileSync(join(site.dest, 'index.html'), 'utf8');
+    // the cards and their titles come in the same order
+    const titles = byClass(home, 'h2', 'card-title').map(text);
+    const cards = byClass(home, 'li', 'card').map((c, i) => [titles[i], attrs(c).style]);
+    assert.deepEqual(cards, [
+      ['Альфа - тестовая прогулка', `--c: ${colours.alpha}`],
+      ['Бета - тестовая прогулка', `--c: ${colours.beta}`],
+    ]);
   });
 
   test('factcheck, image manifest and full-size originals are not published', () => {
@@ -136,7 +154,8 @@ const buildVariant = (t, change, base = 'broken-bad-license') => {
 // items returns the li children of a list element
 const items = (list) => list.childNodes.filter((n) => n.tagName === 'li');
 
-// the legs guide: s1 walk 600 m, s2 walk 900 m with a 15 min override, s3 none, s4 tram 2 for 10 min, s5 none
+// the legs guide: s1 walk 600 m up 30 m, s2 (visit 60 min, ticket 1400) walk 900 m up 4 m down 12 m with a 15 min
+// override, s3 none, s4 tram 2 for 10 min with a 450 fare, s5 none; the other stops take the default 5 min visit
 describe('legs fixture', () => {
   let site;
   const page = (name) => readFileSync(join(site.dest, 'guides', 'g', name), 'utf8');
@@ -148,12 +167,37 @@ describe('legs fixture', () => {
 
   test('route list shows the leg to the next stop', () => {
     const legs = items(byClass(page('index.html'), 'ol', 'route-list')[0]).map((li) => li.childNodes.filter((n) => n.tagName === 'span' && attrs(n).class === 'route-leg').map(text).join(''));
-    assert.deepEqual(legs, ['8 мин пешком', '15 мин пешком', '', '10 мин, трамвай 2', '', '']);
+    // s1: ceil(600 / 75 + 30 / 10) = 11
+    assert.deepEqual(legs, ['11 мин пешком, подъём 30 м', '15 мин пешком', '', '10 мин, трамвай 2', '', '']);
     assert.equal(byClass(page('index.html'), 'svg', 'route-arrow').length, 3);
   });
 
-  test('route totals sum walk meters and minutes, transit apart', () => {
-    assert.deepEqual(byClass(page('index.html'), 'p', 'route-totals').map(text), ['Пешком: 1,5 км, 23 мин; на транспорте: 10 мин']);
+  // total: 26 walk + 10 transit + 85 visits = 121, rounded to 120
+  const totals = 'Пешком: 1,5 км, 26 мин; на транспорте: 10 мин; подъём 34 м, спуск 12 м; всего около 2 ч; билеты и проезд: около 1850 форинтов';
+
+  test('route totals sum walk meters and minutes, transit apart, climb, total time and price', () => {
+    for (const name of ['index.html', 'print.html']) {
+      assert.deepEqual(byClass(page(name), 'p', 'route-totals').map(text), [totals], name);
+    }
+  });
+
+  test('stop meta shows the visit time and the ticket price of a stop that sets them', () => {
+    for (const name of ['index.html', 'print.html']) {
+      const visits = byClass(page(name), 'p', 'stop-meta');
+      assert.deepEqual(visits.map(text), ['около 1 ч, билет 1400 форинтов'], name);
+      // after the leg line of the s2 heading
+      const siblings = visits[0].parentNode.childNodes.filter((n) => n.tagName);
+      const i = siblings.indexOf(visits[0]);
+      assert.equal(attrs(siblings[i - 1]).class, 'stop-leg', name);
+      assert.equal(attrs(siblings[i - 3]).id, 's2', name);
+    }
+    // on the web, in the text column, not with the photos
+    assert.equal(attrs(byClass(page('index.html'), 'p', 'stop-meta')[0].parentNode).class, 'stop-text');
+  });
+
+  test('home card facts show the distance and the total time only', () => {
+    const html = readFileSync(join(site.dest, 'index.html'), 'utf8');
+    assert.deepEqual(items(byClass(html, 'ul', 'card-facts')[0]).map(text), ['Город', '1,5 км', 'около 2 ч']);
   });
 
   test('stop headings show the leg from the previous stop, except the first and after none', () => {
@@ -167,7 +211,7 @@ describe('legs fixture', () => {
       });
       assert.deepEqual(legs, [
         '',
-        'от предыдущей точки: 8 мин пешком',
+        'от предыдущей точки: 11 мин пешком, подъём 30 м',
         'от предыдущей точки: 15 мин пешком',
         '',
         'от предыдущей точки: 10 мин, трамвай 2',
@@ -176,10 +220,10 @@ describe('legs fixture', () => {
     }
   });
 
-  test('cover shows the distance computed from map.json', () => {
+  test('cover shows the distance, climb, total time and price computed from map.json and front matter', () => {
     for (const name of ['index.html', 'print.html']) {
       const facts = items(byClass(page(name), 'ul', 'cover-facts')[0]).map(text);
-      assert.deepEqual(facts, ['1,5 км', '6 остановок'], name);
+      assert.deepEqual(facts, ['1,5 км', 'подъём 34 м, спуск 12 м', 'около 2 ч', 'около 1850 форинтов', '6 остановок'], name);
     }
   });
 
@@ -198,8 +242,10 @@ describe('legs fixture', () => {
       assert.deepEqual(byClass(html, 'line', 'map-transit').map((l) => attrs(l)), [{ class: 'map-transit', x1: '419.4', y1: '593.6', x2: '384.8', y2: '388.5' }], name);
       assert.deepEqual(byClass(html, 'g', 'map-marker').map(text), ['1', '2', '3-4', '5-6'], name);
       const attribution = byClass(html, 'figcaption', 'map-attribution');
-      assert.equal(text(attribution[0]), '© участники OpenStreetMap', name);
-      assert.equal(attrs(attribution[0].childNodes.find((n) => n.tagName === 'a')).href, 'https://www.openstreetmap.org/copyright', name);
+      assert.equal(text(attribution[0]), '© участники OpenStreetMap, высоты: Open-Meteo, produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved', name);
+      const links = attribution[0].childNodes.filter((n) => n.tagName === 'a').map((a) => attrs(a).href);
+      // Open-Meteo asks for a credit to the Copernicus programme, whose DEM it serves
+      assert.deepEqual(links, ['https://www.openstreetmap.org/copyright', 'https://open-meteo.com/', 'https://doi.org/10.5270/ESA-c5d3d65'], name);
     }
   });
 
@@ -226,9 +272,150 @@ test('total walk time is the sum of the leg minutes shown', (t) => {
   }, 'legs');
   assert.equal(res.status, 0, res.stderr);
   const html = readFileSync(join(res.dest, 'guides', 'g', 'index.html'), 'utf8');
-  // legs: ceil(610 / 75) = 9 and ceil(910 / 75) = 13; total: 22, while ceil(1520 / 75) would give 21
-  assert.deepEqual(byClass(html, 'span', 'route-leg').map(text), ['9 мин пешком', '13 мин пешком', '10 мин, трамвай 2']);
-  assert.deepEqual(byClass(html, 'p', 'route-totals').map(text), ['Пешком: 1,5 км, 22 мин; на транспорте: 10 мин']);
+  // legs: ceil(610 / 75 + 30 / 10) = 12 and ceil(910 / 75 + 4 / 10) = 13; total: 25, while one leg of 1520 m up 34 m
+  // would give ceil(1520 / 75 + 34 / 10) = 24
+  assert.deepEqual(byClass(html, 'span', 'route-leg').map(text), ['12 мин пешком, подъём 30 м', '13 мин пешком', '10 мин, трамвай 2']);
+  assert.deepEqual(byClass(html, 'p', 'route-totals').map(text)[0].split('; ').slice(0, 2), ['Пешком: 1,5 км, 25 мин', 'на транспорте: 10 мин']);
+});
+
+describe('walk leg time adds 1 min per 10 m of climb, the text names a climb from 10 m', () => {
+  // each case rewrites the climb of s1 (600 m) and s2 (900 m, 15 min override)
+  const cases = [
+    ['climb of 10 m is named', '"up": 30', '"up": 10', 0, '9 мин пешком, подъём 10 м'],
+    ['climb of 9 m is not named', '"up": 30', '"up": 9', 0, '9 мин пешком'],
+    ['no climb gives the flat pace', '"up": 30', '"up": 0', 0, '8 мин пешком'],
+    ['minutes override wins over the climb', '"up": 4', '"up": 12', 1, '15 мин пешком, подъём 12 м'],
+  ];
+  for (const [name, from, to, i, want] of cases) {
+    test(name, (t) => {
+      const res = buildVariant(t, (g) => rewrite(g, 'map.json', from, to), 'legs');
+      assert.equal(res.status, 0, res.stderr);
+      const html = readFileSync(join(res.dest, 'guides', 'g', 'index.html'), 'utf8');
+      assert.equal(byClass(html, 'span', 'route-leg').map(text)[i], want);
+    });
+  }
+});
+
+test('next.up and next.down replace the map.json climb in the leg text, the leg time and the totals', (t) => {
+  const res = buildVariant(t, (g) => rewrite(g, 'index.md', '    next: { mode: walk, minutes: 15 }', '    next: { mode: walk, up: 20, down: 0 }'), 'legs');
+  assert.equal(res.status, 0, res.stderr);
+  const html = readFileSync(join(res.dest, 'guides', 'g', 'index.html'), 'utf8');
+  // s2: ceil(900 / 75 + 20 / 10) = 14, map.json has up 4 and down 12
+  assert.deepEqual(byClass(html, 'span', 'route-leg').map(text), ['11 мин пешком, подъём 30 м', '14 мин пешком, подъём 20 м', '10 мин, трамвай 2']);
+  assert.deepEqual(byClass(html, 'p', 'route-totals').map(text)[0].split('; ').slice(0, 3), ['Пешком: 1,5 км, 25 мин', 'на транспорте: 10 мин', 'подъём 50 м']);
+  assert.equal(items(byClass(html, 'ul', 'cover-facts')[0]).map(text)[1], 'подъём 50 м');
+});
+
+describe('invalid next.up or next.down fails the build', () => {
+  // each case replaces one line of the legs guide front matter
+  const cases = [
+    ['up with none', '    next: { mode: none }', '    next: { mode: none, up: 0 }',
+      /stop "s3": next\.up and next\.down are allowed only with mode walk/],
+    ['down with tram', 'minutes: 10, price: 450 }', 'minutes: 10, price: 450, down: 0 }',
+      /stop "s4": next\.up and next\.down are allowed only with mode walk/],
+    ['negative up', '    next: { mode: walk, minutes: 15 }', '    next: { mode: walk, up: -5 }',
+      /stop "s2": next\.up -5 is not a non-negative integer/],
+    ['fractional down', '    next: { mode: walk, minutes: 15 }', '    next: { mode: walk, down: 2.5 }',
+      /stop "s2": next\.down 2\.5 is not a non-negative integer/],
+    ['string up', '    next: { mode: walk, minutes: 15 }', '    next: { mode: walk, up: "5" }',
+      /stop "s2": next\.up 5 is not a non-negative integer/],
+  ];
+  for (const [name, from, to, message] of cases) {
+    test(name, (t) => {
+      const res = buildVariant(t, (g) => rewrite(g, 'index.md', from, to), 'legs');
+      assert.notEqual(res.status, 0, 'build must fail');
+      assert.match(res.stderr, message);
+    });
+  }
+
+  test('without map.json', (t) => {
+    const res = buildVariant(t, (g) => {
+      rmSync(join(g, 'map.json'));
+      rewrite(g, 'index.md', '    next: { mode: walk, minutes: 15 }', '    next: { mode: walk, up: 0 }');
+    }, 'legs');
+    assert.notEqual(res.status, 0, 'build must fail');
+    assert.match(res.stderr, /stop "s2": next\.up and next\.down correct map\.json and are not allowed without it/);
+  });
+});
+
+describe('total time adds visits to the walk and transit minutes and rounds to the nearest 15 min', () => {
+  // the legs guide: 26 walk + 10 transit + 25 default visits + the s2 visit
+  const visit = (n) => (g) => rewrite(g, 'index.md', '    visit: 60', `    visit: ${n}`);
+  const cases = [
+    ['whole hours', visit(60), 'около 2 ч'], // 121 -> 120
+    ['hours and minutes, rounded up', visit(70), 'около 2 ч 15 мин'], // 131 -> 135
+    ['hours and minutes, rounded down', visit(80), 'около 2 ч 15 мин'], // 141 -> 135
+    ['7 min over rounds down', visit(66), 'около 2 ч'], // 127 -> 120
+    ['8 min over rounds up', visit(67), 'около 2 ч 15 мин'], // 128 -> 135
+    ['an explicit visit of 0', visit(0), 'около 1 ч'], // 61 -> 60
+    ['minutes only, at least 15', (g) => {
+      // 0 walk + 1 transit + 0 visits
+      rewrite(g, 'index.md', '    visit: 60\n', '');
+      rewrite(g, 'index.md', '    next: { mode: walk, minutes: 15 }\n', '');
+      rewrite(g, 'index.md', 'minutes: 10, price', 'minutes: 1, price');
+      const md = join(g, 'index.md');
+      writeFileSync(md, readFileSync(md, 'utf8').replaceAll('    coords:', '    visit: 0\n    coords:'));
+      rewrite(g, 'map.json', '"meters": 600', '"meters": 0');
+      rewrite(g, 'map.json', '"meters": 900', '"meters": 0');
+    }, 'около 15 мин'],
+  ];
+  for (const [name, change, want] of cases) {
+    test(name, (t) => {
+      const res = buildVariant(t, change, 'legs');
+      assert.equal(res.status, 0, res.stderr);
+      const html = readFileSync(join(res.dest, 'guides', 'g', 'index.html'), 'utf8');
+      // the facts end with the time, the price and the stop count
+      assert.equal(items(byClass(html, 'ul', 'cover-facts')[0]).map(text).at(-3), want);
+    });
+  }
+});
+
+test('a climb of 0 and a price of 0 are hidden', (t) => {
+  const res = buildVariant(t, (g) => {
+    rewrite(g, 'map.json', '"up": 30', '"up": 0');
+    rewrite(g, 'map.json', '"up": 4', '"up": 0');
+    rewrite(g, 'map.json', '"down": 12', '"down": 0');
+    rewrite(g, 'index.md', '    price: 1400', '    price: 0');
+    rewrite(g, 'index.md', 'price: 450', 'price: 0');
+  }, 'legs');
+  assert.equal(res.status, 0, res.stderr);
+  for (const name of ['index.html', 'print.html']) {
+    const html = readFileSync(join(res.dest, 'guides', 'g', name), 'utf8');
+    // total: 23 + 10 + 85 = 118, rounded to 120
+    assert.deepEqual(items(byClass(html, 'ul', 'cover-facts')[0]).map(text), ['1,5 км', 'около 2 ч', '6 остановок'], name);
+    assert.deepEqual(byClass(html, 'p', 'route-totals').map(text), ['Пешком: 1,5 км, 23 мин; на транспорте: 10 мин; всего около 2 ч'], name);
+    assert.deepEqual(byClass(html, 'p', 'stop-meta').map(text), ['около 1 ч'], name);
+  }
+});
+
+test('a climb of 0 with a descent shows the descent alone', (t) => {
+  const res = buildVariant(t, (g) => {
+    rewrite(g, 'map.json', '"up": 30', '"up": 0');
+    rewrite(g, 'map.json', '"up": 4', '"up": 0');
+  }, 'legs');
+  assert.equal(res.status, 0, res.stderr);
+  for (const name of ['index.html', 'print.html']) {
+    const html = readFileSync(join(res.dest, 'guides', 'g', name), 'utf8');
+    assert.equal(items(byClass(html, 'ul', 'cover-facts')[0]).map(text)[1], 'спуск 12 м', name);
+    assert.equal(byClass(html, 'p', 'route-totals').map(text)[0].split('; ')[2], 'спуск 12 м', name);
+  }
+});
+
+describe('stop meta writes the visit time like the total time', () => {
+  // each case rewrites the visit of s2, which has a ticket of 1400
+  const cases = [
+    ['minutes', '    visit: 60', '    visit: 45', 'около 45 мин, билет 1400 форинтов'],
+    ['hours and minutes', '    visit: 60', '    visit: 90', 'около 1 ч 30 мин, билет 1400 форинтов'],
+    ['a ticket without visit shows no default time', '    visit: 60\n', '', 'билет 1400 форинтов'],
+  ];
+  for (const [name, from, to, want] of cases) {
+    test(name, (t) => {
+      const res = buildVariant(t, (g) => rewrite(g, 'index.md', from, to), 'legs');
+      assert.equal(res.status, 0, res.stderr);
+      const html = readFileSync(join(res.dest, 'guides', 'g', 'index.html'), 'utf8');
+      assert.deepEqual(byClass(html, 'p', 'stop-meta').map(text), [want]);
+    });
+  }
 });
 
 describe('transit leg text names the mode and the line', () => {
@@ -240,7 +427,7 @@ describe('transit leg text names the mode and the line', () => {
   for (const [name, mode, next, want] of cases) {
     test(name, (t) => {
       const res = buildVariant(t, (g) => {
-        rewrite(g, 'index.md', '{ mode: tram, line: "2", minutes: 10 }', next);
+        rewrite(g, 'index.md', '{ mode: tram, line: "2", minutes: 10, price: 450 }', next);
         rewrite(g, 'map.json', '"mode": "tram"', `"mode": "${mode}"`);
       }, 'legs');
       assert.equal(res.status, 0, res.stderr);
@@ -251,11 +438,15 @@ describe('transit leg text names the mode and the line', () => {
 });
 
 test('a walk of 0 meters shows no time and adds nothing to the total', (t) => {
-  const res = buildVariant(t, (g) => rewrite(g, 'map.json', '"meters": 600', '"meters": 0'), 'legs');
+  const res = buildVariant(t, (g) => {
+    rewrite(g, 'map.json', '"meters": 600', '"meters": 0');
+    rewrite(g, 'map.json', '"up": 30', '"up": 0');
+  }, 'legs');
   assert.equal(res.status, 0, res.stderr);
   const html = readFileSync(join(res.dest, 'guides', 'g', 'index.html'), 'utf8');
   assert.deepEqual(byClass(html, 'span', 'route-leg').map(text), ['пешком', '15 мин пешком', '10 мин, трамвай 2']);
-  assert.deepEqual(byClass(html, 'p', 'route-totals').map(text), ['Пешком: 0,9 км, 15 мин; на транспорте: 10 мин']);
+  // total: 15 + 10 + 85 = 110, rounded to 105
+  assert.deepEqual(byClass(html, 'p', 'route-totals').map(text), ['Пешком: 0,9 км, 15 мин; на транспорте: 10 мин; подъём 4 м, спуск 12 м; всего около 1 ч 45 мин; билеты и проезд: около 1850 форинтов']);
 });
 
 test('a map.json without walk meters shows no distance on the cover and no walk total', (t) => {
@@ -267,27 +458,33 @@ test('a map.json without walk meters shows no distance on the cover and no walk 
   assert.equal(res.status, 0, res.stderr);
   for (const name of ['index.html', 'print.html']) {
     const html = readFileSync(join(res.dest, 'guides', 'g', name), 'utf8');
-    assert.deepEqual(items(byClass(html, 'ul', 'cover-facts')[0]).map(text), ['6 остановок'], name);
-    assert.deepEqual(byClass(html, 'p', 'route-totals').map(text), ['на транспорте: 10 мин'], name);
+    // total: 0 + 10 + 85 = 95, rounded to 90
+    assert.deepEqual(items(byClass(html, 'ul', 'cover-facts')[0]).map(text), ['подъём 34 м, спуск 12 м', 'около 1 ч 30 мин', 'около 1850 форинтов', '6 остановок'], name);
+    assert.deepEqual(byClass(html, 'p', 'route-totals').map(text), ['на транспорте: 10 мин; подъём 34 м, спуск 12 м; всего около 1 ч 30 мин; билеты и проезд: около 1850 форинтов'], name);
   }
 });
 
-test('a guide without map.json shows walk legs without time, no totals and no map', (t) => {
-  const res = buildVariant(t, (g) => rmSync(join(g, 'map.json')), 'legs');
+test('a guide without map.json shows walk legs without time, route.duration and price, no computed totals and no map', (t) => {
+  const res = buildVariant(t, (g) => {
+    rmSync(join(g, 'map.json'));
+    rewrite(g, 'index.md', 'country: Страна\n', 'country: Страна\nroute:\n  duration: "1-2 часа"\n');
+  }, 'legs');
   assert.equal(res.status, 0, res.stderr);
   const html = readFileSync(join(res.dest, 'guides', 'g', 'index.html'), 'utf8');
   assert.deepEqual(byClass(html, 'span', 'route-leg').map(text), ['пешком', '15 мин пешком', '10 мин, трамвай 2']);
   assert.deepEqual(byClass(html, 'p', 'stop-leg').map(text), ['от предыдущей точки: пешком', 'от предыдущей точки: 15 мин пешком', 'от предыдущей точки: 10 мин, трамвай 2']);
-  assert.deepEqual(byClass(html, 'p', 'route-totals'), []);
-  assert.deepEqual(items(byClass(html, 'ul', 'cover-facts')[0]).map(text), ['6 остановок']);
+  assert.deepEqual(byClass(html, 'p', 'route-totals').map(text), ['билеты и проезд: около 1850 форинтов']);
+  assert.deepEqual(items(byClass(html, 'ul', 'cover-facts')[0]).map(text), ['1-2 часа', 'около 1850 форинтов', '6 остановок']);
+  const home = readFileSync(join(res.dest, 'index.html'), 'utf8');
+  assert.deepEqual(items(byClass(home, 'ul', 'card-facts')[0]).map(text), ['Город', '1-2 часа']);
   for (const name of ['index.html', 'print.html']) {
     const out = readFileSync(join(res.dest, 'guides', 'g', name), 'utf8');
     assert.deepEqual(byClass(out, 'svg', 'route-map-svg'), [], name);
     assert.deepEqual(byClass(out, 'figure', 'route-map'), [], name);
   }
-  // the print route page stays, with the route list alone
+  // the print route page stays, with the route list and the price alone
   const print = readFileSync(join(res.dest, 'guides', 'g', 'print.html'), 'utf8');
-  assert.deepEqual(byClass(print, 'section', 'print-route')[0].childNodes.filter((n) => n.tagName).map((n) => attrs(n).class), ['route-title', 'route-list']);
+  assert.deepEqual(byClass(print, 'section', 'print-route')[0].childNodes.filter((n) => n.tagName).map((n) => attrs(n).class), ['route-title', 'route-list', 'route-totals']);
 });
 
 describe('stale map.json fails the build', () => {
@@ -315,6 +512,45 @@ describe('stale map.json fails the build', () => {
   }
 });
 
+describe('a walk leg in map.json without a climb or descent fails the build', () => {
+  const cases = [
+    ['no climb', '"up": 30,', /map\.json is stale: walk leg from "s1" has no climb or descent, run task map/],
+    ['no descent', ',\n      "down": 12', /map\.json is stale: walk leg from "s2" has no climb or descent, run task map/],
+  ];
+  for (const [name, from, message] of cases) {
+    test(name, (t) => {
+      const res = buildVariant(t, (g) => rewrite(g, 'map.json', from, ''), 'legs');
+      assert.notEqual(res.status, 0, 'build must fail');
+      assert.match(res.stderr, message);
+    });
+  }
+});
+
+describe('invalid visit or price fails the build', () => {
+  // each case replaces one line of stop s2 in the legs guide front matter
+  const cases = [
+    ['negative price', '    price: 1400', '    price: -10', /stop "s2": price -10 is not a non-negative integer/],
+    ['fractional price', '    price: 1400', '    price: 14.5', /stop "s2": price 14\.5 is not a non-negative integer/],
+    ['string price', '    price: 1400', '    price: "1400"', /stop "s2": price 1400 is not a non-negative integer/],
+    ['price not divisible by 10', '    price: 1400', '    price: 1401', /stop "s2": price 1401 is not divisible by 10/],
+    ['negative visit', '    visit: 60', '    visit: -5', /stop "s2": visit -5 is not a non-negative integer/],
+    ['fractional visit', '    visit: 60', '    visit: 7.5', /stop "s2": visit 7\.5 is not a non-negative integer/],
+  ];
+  for (const [name, from, to, message] of cases) {
+    test(name, (t) => {
+      const res = buildVariant(t, (g) => rewrite(g, 'index.md', from, to), 'legs');
+      assert.notEqual(res.status, 0, 'build must fail');
+      assert.match(res.stderr, message);
+    });
+  }
+});
+
+test('route.duration with map.json fails the build', (t) => {
+  const res = buildVariant(t, (g) => rewrite(g, 'index.md', 'country: Страна\n', 'country: Страна\nroute:\n  duration: "1-2 часа"\n'), 'legs');
+  assert.notEqual(res.status, 0, 'build must fail');
+  assert.match(res.stderr, /route\.duration is not allowed with map\.json/);
+});
+
 test('route.distance_km with map.json fails the build', (t) => {
   const res = buildVariant(t, (g) => rewrite(g, 'index.md', 'country: Страна\n', 'country: Страна\nroute:\n  distance_km: 2.5\n'), 'legs');
   assert.notEqual(res.status, 0, 'build must fail');
@@ -336,9 +572,9 @@ describe('invalid next fails the build', () => {
       /stop "s2": next\.mode "" is unknown/],
     ['false next', '    next: { mode: walk, minutes: 15 }', '    next: false',
       /stop "s2": next must be a map with mode/],
-    ['transit without minutes', '    next: { mode: tram, line: "2", minutes: 10 }', '    next: { mode: tram, line: "2" }',
+    ['transit without minutes', '    next: { mode: tram, line: "2", minutes: 10, price: 450 }', '    next: { mode: tram, line: "2" }',
       /stop "s4": next\.minutes is required with mode tram/],
-    ['zero minutes', '    next: { mode: tram, line: "2", minutes: 10 }', '    next: { mode: tram, line: "2", minutes: 0 }',
+    ['zero minutes', '    next: { mode: tram, line: "2", minutes: 10, price: 450 }', '    next: { mode: tram, line: "2", minutes: 0 }',
       /stop "s4": next\.minutes 0 is not a positive integer/],
     ['negative minutes', '    next: { mode: walk, minutes: 15 }', '    next: { mode: walk, minutes: -5 }',
       /stop "s2": next\.minutes -5 is not a positive integer/],
@@ -352,6 +588,18 @@ describe('invalid next fails the build', () => {
       /stop "s3": next\.minutes and next\.line are not allowed with mode none/],
     ['line with walk', '    next: { mode: walk, minutes: 15 }', '    next: { mode: walk, line: "2" }',
       /stop "s2": next\.line is not allowed with mode walk/],
+    ['price with walk', '    next: { mode: walk, minutes: 15 }', '    next: { mode: walk, minutes: 15, price: 100 }',
+      /stop "s2": next\.price is allowed only with a transit mode/],
+    ['price with none', '    next: { mode: none }', '    next: { mode: none, price: 100 }',
+      /stop "s3": next\.price is allowed only with a transit mode/],
+    ['negative fare', 'minutes: 10, price: 450 }', 'minutes: 10, price: -450 }',
+      /stop "s4": next\.price -450 is not a non-negative integer/],
+    ['fractional fare', 'minutes: 10, price: 450 }', 'minutes: 10, price: 4.5 }',
+      /stop "s4": next\.price 4\.5 is not a non-negative integer/],
+    ['string fare', 'minutes: 10, price: 450 }', 'minutes: 10, price: "450" }',
+      /stop "s4": next\.price 450 is not a non-negative integer/],
+    ['fare not divisible by 10', 'minutes: 10, price: 450 }', 'minutes: 10, price: 455 }',
+      /stop "s4": next\.price 455 is not divisible by 10/],
   ];
   for (const [name, from, to, message] of cases) {
     test(name, (t) => {
@@ -389,6 +637,76 @@ describe('image license allowlist', () => {
       assert.match(res.stderr, new RegExp(`license "${license}" is not allowed`));
     });
   }
+});
+
+describe('guide colour', () => {
+  const cases = [
+    ['missing', '', /guide guides\/g\/index\.md: missing required front matter field "color"/],
+    ['without #', 'color: "e0703a"\n', /guide guides\/g\/index\.md: color "e0703a" must be #rrggbb/],
+    ['short', 'color: "#e07"\n', /color "#e07" must be #rrggbb/],
+    ['a CSS expression', 'color: "#e0703a; background: red"\n', /color "#e0703a; background: red" must be #rrggbb/],
+  ];
+  for (const [name, to, message] of cases) {
+    test(`${name} fails the build`, (t) => {
+      const res = buildVariant(t, (g) => {
+        rewrite(g, 'index.md', 'color: "#3a7ae0"\n', to);
+        rewrite(g, 'images.yaml', 'All rights reserved', 'CC0');
+      });
+      assert.notEqual(res.status, 0, 'build must fail');
+      assert.match(res.stderr, message);
+    });
+  }
+
+  test('#rrggbb in either case builds', (t) => {
+    const res = buildVariant(t, (g) => {
+      rewrite(g, 'index.md', 'color: "#3a7ae0"', 'color: "#3A7AE0"');
+      rewrite(g, 'images.yaml', 'All rights reserved', 'CC0');
+    });
+    assert.equal(res.status, 0, res.stderr);
+  });
+});
+
+// the web page moves the top-level figures of a stop beside its text, splitting the body by regex
+describe('stop sections', () => {
+  const variant = (t, body) => buildVariant(t, (g) => {
+    rewrite(g, 'index.md', '![](images/a.jpg)', body);
+    rewrite(g, 'images.yaml', 'All rights reserved', 'CC0');
+  });
+
+  const cases = [
+    ['in a paragraph', 'Текст ![](images/a.jpg) дальше.', 'p'],
+    ['in a list item', '- пункт\n\n  ![](images/a.jpg)\n\n- ещё пункт', 'li'],
+    ['in a quote', '> ![](images/a.jpg)', 'blockquote'],
+    ['in a timeline', '{{< timeline >}}\n![](images/a.jpg)\n{{< /timeline >}}', 'div'],
+  ];
+  for (const [name, body, tag] of cases) {
+    test(`an image ${name} fails the build`, (t) => {
+      const res = variant(t, body);
+      assert.notEqual(res.status, 0, 'build must fail');
+      assert.match(res.stderr, new RegExp(`guide guides/g/index\\.md: stop "stop": an image inside <${tag}> would be moved out of it`));
+    });
+  }
+
+  test('a level-2 heading inside an aside fails the build', (t) => {
+    const res = variant(t, '![](images/a.jpg)\n\n{{< aside type="context" >}}\n## Внутри\n\nТекст.\n{{< /aside >}}');
+    assert.notEqual(res.status, 0, 'build must fail');
+    assert.match(res.stderr, /guide guides\/g\/index\.md: a level-2 heading is inside <aside>/);
+  });
+});
+
+test('the home page has no lead without params.description', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'hugo-config-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const config = join(dir, 'hugo.toml');
+  const src = readFileSync(join(root, 'hugo.toml'), 'utf8');
+  assert.match(src, /^description = .*\n/m);
+  writeFileSync(config, src.replace(/^description = .*\n/m, ''));
+  const res = build('site', '--config', config);
+  t.after(() => rmSync(res.dest, { recursive: true, force: true }));
+  assert.equal(res.status, 0, res.stderr);
+  const html = readFileSync(join(res.dest, 'index.html'), 'utf8');
+  assert.equal(byClass(html, 'h1', 'home-title').length, 1);
+  assert.deepEqual(byClass(html, 'p', 'home-lead'), []);
 });
 
 test('a guide without images builds without image_exempt', (t) => {

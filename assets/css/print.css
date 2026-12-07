@@ -1,30 +1,31 @@
-/* Print layout for the PDF. Page size and the running title come from an inline @page rule in page.print.html. */
+/* Print layout for the PDF. Page size, the running title and the cover height come from an inline style in page.print.html. */
+
 @page {
   margin: 16mm 14mm 18mm;
-  /* the html background paints only the page area, so the paper color is set on the page box to fill the margins */
-  background-color: var(--paper);
   @top-center {
-    font-family: var(--font-body);
+    font-family: var(--font-display);
+    font-weight: 600;
     font-size: 8pt;
-    font-style: italic;
-    color: var(--muted);
+    color: var(--soft);
   }
   @bottom-center {
     content: counter(page) " / " counter(pages);
     font-family: var(--font-body);
     font-size: 8pt;
-    color: var(--muted);
+    color: var(--soft);
   }
 }
 
-/* the cover page has no header or footer */
+/* the cover page has no margins, header or footer: its colour runs to the paper edge */
 @page :first {
+  margin: 0;
   @top-center { content: none; }
   @bottom-center { content: none; }
 }
 
 html {
-  font-size: 10.5pt;
+  font-size: 10pt;
+  line-height: 1.5;
   print-color-adjust: exact;
   -webkit-print-color-adjust: exact;
 }
@@ -35,51 +36,89 @@ body { orphans: 2; widows: 2; }
 
 p { margin: 0 0 0.7em; }
 
-h1, h2, h3, h4, .stop-subtitle, .stop-leg { break-after: avoid; }
+/* below 1.2 Chromium writes a heading at the top of a page twice into its PDF outline title */
+h1, h2, h3, h4 { line-height: 1.2; margin: 0; }
+h2 { font-size: 20pt; font-weight: 800; margin: 0 0 0.3em; }
+h3 { font-size: 13pt; font-weight: 600; margin: 1.2em 0 0.3em; }
+
+h1, h2, h3, h4, .stop-subtitle, .stop-leg, .stop-meta { break-after: avoid; }
 /* Chromium drops the space at a line wrap from the PDF outline title unless that space is painted at the line end */
 h1, h2, h3, h4 { white-space: break-spaces; }
 h2, h3 { break-inside: avoid; }
 
-/* each stop and each timeline section starts on a new page */
-.guide-body h2 { margin-top: 0; break-before: page; }
+/* cover: the whole first page in the guide colour, text at the top, photo at the bottom */
+.cover {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: var(--h);
+  overflow: hidden;
+  padding: 14mm 12mm 10mm;
+  background: var(--c);
+  break-after: page;
+}
+/* the photo is at most 45% of the paper high, so a portrait photo leaves room for the text and its own caption */
+.cover .figure { order: 1; margin: auto auto 0; max-width: min(100%, calc(var(--h) * 0.45 * var(--ar, 1))); }
+.cover .figure img { border-radius: 3mm; }
+.cover .figure figcaption { color: var(--ink); opacity: 0.85; }
+.cover-place { margin: 0 0 3mm; font-weight: 600; }
+.cover-title { font-size: 32pt; font-weight: 800; }
+.cover-subtitle { margin: 3mm 0; font-size: 13pt; }
+.cover-facts { display: flex; flex-wrap: wrap; gap: 1mm 4mm; list-style: none; margin: 0 0 6mm; padding: 0; font-weight: 600; }
+.cover-facts li { white-space: nowrap; }
 
-/* cover: a page of its own */
-.cover { break-after: page; padding-top: 10mm; text-align: center; }
-.cover .figure { margin: 0 auto 8mm; }
-.cover-place { margin: 0 0 0.5em; color: var(--accent); font-size: 0.85em; letter-spacing: 0.08em; text-transform: uppercase; }
-.cover-title { font-size: 2.4em; }
-.cover-subtitle { margin: 0 0 1em; font-size: 1.2em; color: var(--muted); font-style: italic; }
-.cover-facts { list-style: none; margin: 0; padding: 0; color: var(--muted); }
-.cover-facts li { display: inline; }
-.cover-facts li + li::before { content: " · "; }
+/* number discs in the TOC, the route list and the stop headings */
+.stop-number {
+  width: 10mm;
+  height: 10mm;
+  margin-right: 2.5mm;
+  font-size: 15pt;
+  vertical-align: 0.5mm;
+}
 
 /* table of contents: clickable, no page numbers */
 .print-toc { break-after: page; }
-.toc-title { margin-top: 0; }
-.toc-list { list-style: none; margin: 0; padding: 0; }
-.toc-list li { margin: 0.35em 0; }
+.toc-title, .route-title { font-size: 20pt; }
+.toc-list { list-style: none; margin: 4mm 0 0; padding: 0; }
+/* tight enough that the 19 stops of castle-hill and the extra sections fit one A5 page */
+.toc-list li { margin: 0 0 1.2mm; }
 .toc-list a { color: var(--ink); text-decoration: none; }
-.toc-extra { margin-top: 0.8em; font-style: italic; }
+.toc-list .stop-number { width: 6mm; height: 6mm; margin-right: 2mm; vertical-align: middle; font: 800 9pt var(--font-display); }
+.toc-extra { margin-top: 3mm; font-style: italic; }
 
-/* route page: map and segment list after the TOC, which ends its page; the map is not split */
-.print-route .route-title { margin-top: 0; }
-.route-map { break-inside: avoid; }
-.route-list li { break-inside: avoid; }
+/* route page: map and the route as a line of discs after the TOC, which ends its page; the map is not split */
+.route-map { margin: 4mm 0; break-inside: avoid; }
+.route-map-svg { border-radius: 2mm; }
+.map-attribution { font-size: 7pt; }
+/* the bar's left is about (disc width - bar width) / 2, so it runs through the disc centres */
+.route-list::before { left: 2.6mm; top: 3mm; bottom: 3mm; width: 1.4mm; }
+.route-list li { padding: 0.6mm 0 2mm 9mm; break-inside: avoid; }
+.route-list li::before { top: 0; width: 6.5mm; height: 6.5mm; box-shadow: 0 0 0 1mm var(--bg); font: 800 9pt var(--font-display); }
+.route-local, .route-leg { font-size: 8.5pt; }
+.route-totals { font-weight: 600; }
+
+/* each stop and each timeline section starts a page with a colour bar */
+.guide-body h2 { break-before: page; padding-top: 3mm; border-top: 2.5mm solid var(--c); }
+.stop-subtitle, .stop-leg, .stop-meta { font-size: 9pt; }
+.stop-subtitle { margin: 0 0 0.4em; }
 
 /* figures, asides and timeline items stay whole; the width cap from --ar keeps an image below the page height */
 .figure, .aside, .timeline li { break-inside: avoid; }
-.figure { max-width: calc(55vh * var(--ar, 1)); }
-.gallery { display: flex; align-items: flex-start; justify-content: center; }
+/* figures are centered, so one capped by height keeps its caption under the image */
+.figure { margin: 4mm auto; max-width: calc(55vh * var(--ar, 1)); }
+.figure img { border-radius: 1.5mm; }
+.figure figcaption { margin-top: 1.5mm; font-size: 8pt; line-height: 1.35; }
+.credit { font-size: 7.5pt; }
+.gallery { display: flex; align-items: flex-start; justify-content: center; gap: 3mm; margin: 4mm 0; }
 .gallery .figure { max-width: calc(40vh * var(--ar, 1)); }
 
-/* links stay clickable and print in the accent color */
-.guide-body a, .credits a { color: var(--accent); }
+.aside { margin: 4mm 0; padding: 3mm 4mm; }
+
 /* the label and its links stay together; a short URL moves to the next line before it breaks inside */
-.sources { break-inside: avoid; }
+.sources { font-size: 8.5pt; break-inside: avoid; }
 .sources a, .source-url { overflow-wrap: anywhere; }
 
 /* image credits */
-.credits { break-before: page; font-size: 0.85em; }
-.credits h2 { margin-top: 0; }
+.credits { break-before: page; font-size: 8pt; }
 .credits-list { padding-left: 2.2em; }
 .credits-list li { margin: 0.3em 0; break-inside: avoid; }

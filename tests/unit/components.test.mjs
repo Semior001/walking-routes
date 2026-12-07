@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { build } from '../lib/hugo.mjs';
-import { attrs, elements } from '../lib/html.mjs';
+import { parse } from 'parse5';
+import { attrs, byClass, elements, text } from '../lib/html.mjs';
 
 describe('components in the fixture site', () => {
   let site, web, print;
@@ -20,7 +21,7 @@ describe('components in the fixture site', () => {
 
   test('web images have srcset, size attributes and lazy loading', () => {
     const all = imgs(web);
-    assert.equal(all.length, 6);
+    assert.equal(all.length, 7);
     for (const img of all) {
       assert.ok(img.srcset, 'srcset');
       assert.match(img.width, /^\d+$/);
@@ -36,7 +37,7 @@ describe('components in the fixture site', () => {
 
   test('print images have a single src capped at 1600px', () => {
     const all = imgs(print);
-    assert.equal(all.length, 6);
+    assert.equal(all.length, 7);
     for (const img of all) {
       assert.equal(img.srcset, undefined);
       assert.equal(img.loading, undefined);
@@ -69,11 +70,85 @@ describe('components in the fixture site', () => {
 
   test('stop headings get a number and a subtitle outside the heading', () => {
     for (const html of [web, print]) {
-      assert.match(html, /<h2 id="first"><span class="stop-number">1\.<\/span> Первая остановка<\/h2>\s*<p class="stop-subtitle">Első megálló · 1900<\/p>/);
-      assert.match(html, /<h2 id="second"><span class="stop-number">2\.<\/span> Вторая остановка<\/h2>/);
+      assert.match(html, /<h2 id="first"><span class="stop-number">1<span class="visually-hidden">\.<\/span><\/span> Первая остановка<\/h2>\s*<p class="stop-subtitle">Első megálló · 1900<\/p>/);
+      assert.match(html, /<h2 id="second"><span class="stop-number">2<span class="visually-hidden">\.<\/span><\/span> Вторая остановка<\/h2>/);
       assert.match(html, /<h2 id="timeline">Хронология<\/h2>/, 'non-stop heading keeps id, no number');
       assert.match(html, /<h3 id="details">Подробности<\/h3>/);
     }
+  });
+
+  // sections returns the sections of the web guide body as class, aria-labelledby, the .stop-text element and the
+  // classes of the .stop-pics children
+  const sections = () => byClass(parse(web), 'div', 'guide-body')[0].childNodes.filter((n) => n.tagName).map((s) => {
+    const inner = s.childNodes.find((n) => n.tagName);
+    const part = (name) => inner.childNodes.find((n) => n.tagName && attrs(n).class === name);
+    const pics = part('stop-pics');
+    return {
+      tag: s.tagName,
+      el: s,
+      cls: attrs(s).class,
+      labelledBy: attrs(s)['aria-labelledby'],
+      textEl: part('stop-text'),
+      pics: pics && pics.childNodes.filter((n) => n.tagName).map((n) => attrs(n).class),
+    };
+  });
+
+  test('web body is split into stop and extra sections', () => {
+    assert.deepEqual(sections().map(({ tag, cls, labelledBy }) => [tag, cls, labelledBy]), [
+      ['section', 'extra no-pics', undefined],
+      ['section', 'stop', 'first'],
+      ['section', 'stop no-pics', 'second'],
+      ['section', 'extra no-pics', 'timeline'],
+    ]);
+  });
+
+  test('stop sections hold the heading in the text and top-level figures and galleries in the pics, in order', () => {
+    const [, first, second] = sections();
+    for (const [s, id] of [[first, 'first'], [second, 'second']]) {
+      assert.equal(attrs(s.textEl.childNodes.find((n) => n.tagName === 'h2')).id, id);
+    }
+    assert.deepEqual(first.pics, ['figure', 'figure', 'gallery', 'gallery gallery-compare']);
+    assert.equal(second.pics, undefined, 'a stop without images has no pics column');
+  });
+
+  test('intro and non-stop sections keep their content whole and have no pics', () => {
+    const [intro, , , timeline] = sections();
+    assert.equal(intro.pics, undefined);
+    assert.equal(text(intro.textEl), 'Вступление перед первой остановкой.');
+    assert.equal(timeline.pics, undefined);
+    assert.equal(attrs(timeline.textEl.childNodes.find((n) => n.tagName === 'h2')).id, 'timeline');
+    assert.equal(byClass(timeline.textEl, 'div', 'timeline').length, 1);
+    assert.equal(byClass(timeline.textEl, 'div', 'sources').length, 1);
+  });
+
+  test('a figure inside an aside stays in the stop text', () => {
+    const [, first] = sections();
+    const aside = byClass(first.el, 'aside', 'aside-context')[0];
+    assert.equal(elements(aside, 'figure').length, 1);
+    assert.ok(first.textEl.childNodes.includes(aside), 'context aside is a direct child of the stop text');
+  });
+
+  test('web body has as many figures per image as the print body', () => {
+    const counts = (html) => {
+      const body = byClass(html, 'div', 'guide-body')[0];
+      const n = {};
+      for (const img of elements(body, 'img')) n[attrs(img).alt] = (n[attrs(img).alt] ?? 0) + 1;
+      return n;
+    };
+    const want = counts(print);
+    assert.equal(Object.values(want).reduce((a, b) => a + b, 0), 7);
+    assert.deepEqual(counts(web), want);
+  });
+
+  test('cover text is wrapped and holds the download link only on the web', () => {
+    for (const [html, links] of [[web, 1], [print, 0]]) {
+      const cover = elements(html, 'header').find((h) => attrs(h).class === 'cover');
+      const wrap = byClass(cover, 'div', 'cover-text');
+      assert.equal(wrap.length, 1);
+      assert.deepEqual([['p', 'cover-place'], ['h1', 'cover-title'], ['ul', 'cover-facts']].map(([t, c]) => byClass(wrap[0], t, c).length), [1, 1, 1]);
+      assert.equal(byClass(wrap[0], 'a', 'download-link').length, links);
+    }
+    assert.equal(byClass(web, 'a', 'download-link').length, 1, 'one download link on the page');
   });
 
   test('links: external get rel=noopener, internal stay plain', () => {

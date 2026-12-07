@@ -21,6 +21,18 @@ export function guideBundle(slug) {
   return { fm: parse(fm), body, headings, factcheck, sections, images: parse(read('images.yaml')) };
 }
 
+// assertStopAfter checks that stop id follows stop prev with the given visit and price, and that its section
+// has a sources list
+export function assertStopAfter(g, prev, { id, visit, price }) {
+  const ids = g.fm.stops.map((s) => s.id);
+  assert.equal(ids[ids.indexOf(prev) + 1], id);
+  const stop = g.fm.stops.find((s) => s.id === id);
+  assert.equal(stop.visit, visit);
+  assert.equal(stop.price, price);
+  const section = g.body.split(/^## /m).find((s) => s.includes(`{#${id}}`));
+  assert.match(section, /\{\{< sources >\}\}\n\*\*Источники текста:\*\*\n\n- \[/);
+}
+
 // registers the checks every guide bundle passes; call it inside the guide's describe
 export function sharedGuideChecks(g) {
   test('every stop has a heading, in front matter order', () => {
@@ -53,6 +65,11 @@ export function sharedGuideChecks(g) {
       const [lat, lon] = s.coords;
       assert.ok(lat > 47.35 && lat < 47.62 && lon > 18.92 && lon < 19.34, `coords of ${s.id} outside Budapest: ${s.coords}`);
     }
+  });
+
+  // a ticket price lives only in front matter, so the stop meta and the totals are the one place to update it
+  test('no section body states a ticket price in forints', () => {
+    assert.doesNotMatch(g.body, /\d\s*(форинт|Ft\b|HUF)/);
   });
 
   test('cover is set and every manifest image is embedded in the text', () => {
