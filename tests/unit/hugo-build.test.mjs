@@ -541,6 +541,7 @@ describe('transit leg text names the mode and the line', () => {
     ['bus with a line', 'bus', '{ mode: bus, line: "16", minutes: 10 }', '10 мин, автобус 16'],
     ['metro without a line', 'metro', '{ mode: metro, minutes: 4 }', '4 мин, метро'],
     ['funicular without a line', 'funicular', '{ mode: funicular, minutes: 3 }', '3 мин, фуникулёр'],
+    ['taxi', 'taxi', '{ mode: taxi, minutes: 10 }', '10 мин, такси'],
   ];
   for (const [name, mode, next, want] of cases) {
     test(name, (t) => {
@@ -553,6 +554,33 @@ describe('transit leg text names the mode and the line', () => {
       assert.equal(byClass(html, 'span', 'route-leg').map(text)[2], want);
     });
   }
+});
+
+describe('taxi leg', () => {
+  const taxi = (minutes) => (g) => {
+    rewrite(g, 'index.md', '{ mode: tram, line: "2", minutes: 10, price: 450 }', `{ mode: taxi, minutes: ${minutes} }`);
+    rewrite(g, 'map.json', '"mode": "tram"', '"mode": "taxi"');
+  };
+
+  test('adds its minutes to the transit and total time', (t) => {
+    const res = buildVariant(t, taxi(20), 'legs');
+    assert.equal(res.status, 0, res.stderr);
+    const html = readFileSync(join(res.dest, 'ru', 'guides', 'g', 'index.html'), 'utf8');
+    // total: 26 walk + 20 taxi + 85 visits = 131, rounded to 135
+    assert.deepEqual(byClass(html, 'p', 'route-totals').map(text), ['Пешком: 1,5 км, 26 мин; на транспорте: 20 мин; подъём 34 м, спуск 12 м; всего около 2 ч 15 мин; билеты и проезд: около 1400 форинтов']);
+    assert.equal(byClass(html, 'p', 'stop-leg').map(text).at(-1), 'от предыдущей точки: 20 мин, такси');
+  });
+
+  test('the English page names the mode', (t) => {
+    const res = buildVariant(t, (g) => {
+      const alpha = join(g, '..', 'alpha');
+      rmSync(join(alpha, 'map.json'));
+      rewrite(alpha, 'index.md', '    price: 1400\n', '    price: 1400\n    next: { mode: taxi, minutes: 10 }\n');
+    }, 'site');
+    assert.equal(res.status, 0, res.stderr);
+    const en = readFileSync(join(res.dest, 'en', 'guides', 'alpha', 'index.html'), 'utf8');
+    assert.deepEqual(byClass(en, 'span', 'route-leg').map(text), ['10 min, taxi']);
+  });
 });
 
 test('a walk of 0 meters shows no time and adds nothing to the total', (t) => {
@@ -800,8 +828,8 @@ describe('invalid next fails the build', () => {
       /stop "s6": next on the last stop/],
     ['next is not a map', '    next: { mode: none }', '    next: none',
       /stop "s3": next must be a map with mode/],
-    ['unknown mode', '    next: { mode: walk, minutes: 15 }', '    next: { mode: taxi, minutes: 15 }',
-      /stop "s2": next\.mode "taxi" is unknown, want walk, none, tram, metro, bus, funicular$/m],
+    ['unknown mode', '    next: { mode: walk, minutes: 15 }', '    next: { mode: boat, minutes: 15 }',
+      /stop "s2": next\.mode "boat" is unknown, want walk, none, tram, metro, bus, funicular, taxi$/m],
     ['missing mode', '    next: { mode: walk, minutes: 15 }', '    next: { minutes: 15 }',
       /stop "s2": next\.mode "" is unknown/],
     ['empty next', '    next: { mode: walk, minutes: 15 }', '    next: {}',
@@ -810,6 +838,10 @@ describe('invalid next fails the build', () => {
       /stop "s2": next must be a map with mode/],
     ['transit without minutes', '    next: { mode: tram, line: "2", minutes: 10, price: 450 }', '    next: { mode: tram, line: "2" }',
       /stop "s4": next\.minutes is required with mode tram/],
+    ['taxi without minutes', '    next: { mode: tram, line: "2", minutes: 10, price: 450 }', '    next: { mode: taxi }',
+      /stop "s4": next\.minutes is required with mode taxi/],
+    ['line with taxi', '    next: { mode: tram, line: "2", minutes: 10, price: 450 }', '    next: { mode: taxi, line: "2", minutes: 10 }',
+      /stop "s4": next\.line is not allowed with mode taxi/],
     ['zero minutes', '    next: { mode: tram, line: "2", minutes: 10, price: 450 }', '    next: { mode: tram, line: "2", minutes: 0 }',
       /stop "s4": next\.minutes 0 is not a positive integer/],
     ['negative minutes', '    next: { mode: walk, minutes: 15 }', '    next: { mode: walk, minutes: -5 }',

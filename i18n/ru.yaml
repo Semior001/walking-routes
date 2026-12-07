@@ -35,6 +35,7 @@ mode_tram: трамвай
 mode_metro: метро
 mode_bus: автобус
 mode_funicular: фуникулёр
+mode_taxi: такси
 mapLabel: Карта маршрута
 mapAttribution: © участники OpenStreetMap
 elevationAttribution: "высоты: Open-Meteo"

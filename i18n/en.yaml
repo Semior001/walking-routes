@@ -33,6 +33,7 @@ mode_tram: tram
 mode_metro: metro
 mode_bus: bus
 mode_funicular: funicular
+mode_taxi: taxi
 mapLabel: Route map
 mapAttribution: © OpenStreetMap contributors
 elevationAttribution: "elevation: Open-Meteo"

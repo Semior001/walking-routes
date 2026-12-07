@@ -98,7 +98,7 @@
         {{- $minutes := isset $next "minutes" -}}
         {{- $line := isset $next "line" -}}
         {{- /* each transit mode needs a mode_<name> key in i18n */ -}}
-        {{- $modes := slice "tram" "metro" "bus" "funicular" -}}
+        {{- $modes := slice "tram" "metro" "bus" "funicular" "taxi" -}}
         {{- $transit := in $modes $mode -}}
         {{- if not (or $transit (in (slice "walk" "none") $mode)) -}}
           {{- errorf "guide %s: stop %q: next.mode %q is unknown, want walk, none, %s" $src $s.id $mode (delimit $modes ", ") -}}
@@ -110,8 +110,8 @@
           {{- errorf "guide %s: stop %q: next.price is allowed only with a transit mode" $src $s.id -}}
         {{- else if and (eq $mode "none") (or $minutes $line) -}}
           {{- errorf "guide %s: stop %q: next.minutes and next.line are not allowed with mode none" $src $s.id -}}
-        {{- else if and (eq $mode "walk") $line -}}
-          {{- errorf "guide %s: stop %q: next.line is not allowed with mode walk" $src $s.id -}}
+        {{- else if and (in (slice "walk" "taxi") $mode) $line -}}
+          {{- errorf "guide %s: stop %q: next.line is not allowed with mode %s" $src $s.id $mode -}}
         {{- else if and $transit (not $minutes) -}}
           {{- errorf "guide %s: stop %q: next.minutes is required with mode %s" $src $s.id $mode -}}
         {{- else if $minutes -}}

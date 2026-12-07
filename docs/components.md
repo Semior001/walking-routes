@@ -76,9 +76,9 @@ next: { mode: tram, line: "2", minutes: 10 }
 next: { mode: bus, line: "16", minutes: 8, price: 450 }  # price: the fare in the guide currency
 ```
 
-- `mode`: `walk`, `none`, `tram`, `metro`, `bus` or `funicular`.
+- `mode`: `walk`, `none`, `tram`, `metro`, `bus`, `funicular` or `taxi`. `taxi` is transit without a `line`; set no `price` on it, because a taxi fare is an estimate, not a ticket.
 - `minutes`: a positive integer. Required for transit, optional for `walk`, not allowed for `none`.
-- `line`: optional, transit only.
+- `line`: optional, transit only, not allowed for `taxi`.
 - `price`: optional, transit only; the fare in the guide currency, with the same rule as a stop `price`.
 - `up`, `down`: optional, walk only, with `map.json`; the climb and descent in meters, a non-negative integer. Each replaces its `map.json` value in the leg text, the leg time and the route totals. The elevation data is a surface model, so buildings and bridges can show as a climb on a flat leg.
 
