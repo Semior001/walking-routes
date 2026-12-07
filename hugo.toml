@@ -45,7 +45,7 @@ label = "Русский"
 title = "Исторические прогулки"
 weight = 1
 [languages.ru.params]
-description = "Карманные путеводители по Будапешту на русском: маршрут, остановки, старые фотографии и PDF в дорогу."
+description = "Карманные путеводители по Будапешту и Братиславе на русском: маршрут, остановки, старые фотографии и PDF в дорогу."
 # The manifest and the language picker are written at the site root, so only one language has them. A language with its own
 # outputs replaces the top-level map, so this one repeats every kind.
 [languages.ru.outputs]
@@ -66,7 +66,7 @@ label = "English"
 title = "Historical walks"
 weight = 2
 [languages.en.params]
-description = "Pocket guides to Budapest: the route, the stops, old photographs and a PDF to take along."
+description = "Pocket guides to Budapest and Bratislava: the route, the stops, old photographs and a PDF to take along."
 
 [params.pdf]
 format = "A5"
