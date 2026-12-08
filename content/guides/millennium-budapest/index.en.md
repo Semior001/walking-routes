@@ -4,7 +4,6 @@ subtitle: "From Deák tér to the Széchenyi Bath"
 description: "An English pocket guide: the M1 line, Andrássy út, Heroes’ Square and City Park."
 city: Budapest
 country: Hungary
-draft: true
 stops:
   - id: deak-ter
     dates: "1896 / 1975"

@@ -5,7 +5,6 @@ description: "Русскоязычный карманный путеводите
 city: Будапешт
 country: Венгрия
 color: "#d0788a"
-draft: true
 # the old URL before /ru/; a relative alias starts at ru/guides/, so ../../ is the site root
 aliases: ["../../guides/palace-quarter/"]
 cover: images/festetics-palace-c1897.jpg

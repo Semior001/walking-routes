@@ -29,8 +29,8 @@ describe('palace-quarter guide', () => {
     assert.equal(g.fm.country, 'Венгрия');
   });
 
-  test('the guide is a draft with the old URL as an alias', () => {
-    assert.equal(g.fm.draft, true);
+  test('the guide is published with the old URL as an alias', () => {
+    assert.equal(g.fm.draft, undefined);
     assert.deepEqual(g.fm.aliases, ['../../guides/palace-quarter/']);
   });
 
@@ -451,11 +451,11 @@ describe('palace-quarter guide in English', () => {
   sharedGuideChecks(g, { bbox: budapest });
   translationChecks(g, ru);
 
-  test('front matter has the English guide title, city and country and stays a draft', () => {
+  test('front matter has the English guide title, city and country and is published', () => {
     assert.equal(g.own.title, 'The Palace Quarter of Pest: Aristocracy, Culture and the Old Parliament');
     assert.equal(g.own.city, 'Budapest');
     assert.equal(g.own.country, 'Hungary');
-    assert.equal(g.own.draft, true);
+    assert.equal(g.own.draft, undefined);
   });
 
   test('tells the Franz Joseph deadline motive only as one magazine\'s claim', () => {

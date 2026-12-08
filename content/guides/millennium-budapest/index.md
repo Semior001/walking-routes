@@ -6,7 +6,6 @@ city: Будапешт
 country: Венгрия
 color: "#c8961e"
 cover: images/vajdahunyad-1896.jpg
-draft: true
 # the old URL before /ru/; a relative alias starts at ru/guides/, so ../../ is the site root
 aliases: ["../../guides/millennium-budapest/"]
 stops:

@@ -4,7 +4,6 @@ subtitle: "From the New York Palace to Corvin-negyed"
 description: "An English pocket guide: an evening walk through the Palace Quarter of Pest, from the New York Café past the National Museum and the aristocratic palaces to the Corvin Cinema."
 city: Budapest
 country: Hungary
-draft: true
 stops:
   - id: new-york-palace
     dates: "1894 / 2006"

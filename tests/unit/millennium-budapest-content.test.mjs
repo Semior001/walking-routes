@@ -28,8 +28,8 @@ describe('millennium-budapest guide', () => {
     assert.equal(g.fm.country, 'Венгрия');
   });
 
-  test('the guide is a draft with the old URL as an alias', () => {
-    assert.equal(g.fm.draft, true);
+  test('the guide is published with the old URL as an alias', () => {
+    assert.equal(g.fm.draft, undefined);
     assert.deepEqual(g.fm.aliases, ['../../guides/millennium-budapest/']);
   });
 
@@ -509,11 +509,11 @@ describe('millennium-budapest guide in English', () => {
   sharedGuideChecks(g, { bbox: budapest });
   translationChecks(g, ru);
 
-  test('front matter has the English guide title and stays a draft', () => {
+  test('front matter has the English guide title and is published', () => {
     assert.equal(g.own.title, 'Budapest 1896: The Birth of a European Capital');
     assert.equal(g.own.city, 'Budapest');
     assert.equal(g.own.country, 'Hungary');
-    assert.equal(g.own.draft, true);
+    assert.equal(g.own.draft, undefined);
   });
 
   test('timeline, aside and gallery blocks match the Russian ones', () => {
