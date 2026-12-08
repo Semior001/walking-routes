@@ -87,7 +87,8 @@ describe('Taskfile drafts', () => {
   test('build and dev pass --buildDrafts to hugo only when DRAFTS is set', () => {
     const hugo = (...args) => {
       // DRAFTS exported in the developer's shell would reach Task and add --buildDrafts to the call without it
-      const res = spawnSync('task', ['--dry', ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, DRAFTS: '' } });
+      // CI forces colour, and the ANSI codes around each line would break the match below
+      const res = spawnSync('task', ['--dry', '--color=false', ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, DRAFTS: '' } });
       assert.equal(res.status, 0, res.stderr);
       return `${res.stdout}${res.stderr}`.split('\n').find((l) => /^task: \[\w+\] hugo\b/.test(l));
     };
