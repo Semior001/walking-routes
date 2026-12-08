@@ -7,6 +7,68 @@ import { root } from './hugo.mjs';
 
 const statuses = 'confirmed|corrected|legend|disputed|unverified';
 
+// a factcheck claim line starts with its status in bold
+export const claimRE = new RegExp(`^- \\*\\*(${statuses})\\*\\* `);
+
+// prose returns the prose of a body section: shortcode tags, the sources list and the timeline are not the stop's
+// text, and link URLs hold years
+export function prose(section) {
+  return section
+    .replace(/\{\{< (sources|timeline) >\}\}[\s\S]*?\{\{< \/\1 >\}\}/g, '')
+    .replace(/\{\{<[^>]*>\}\}/g, '')
+    .replace(/\]\([^)]*\)/g, ']');
+}
+
+// sentences splits text after each sentence end
+export function sentences(text) {
+  return text.split(/(?<=[.!?])\s+/);
+}
+
+// walkTotal returns the walked meters, the minutes before rounding and the rounded total minutes of stops, a run of
+// front matter stops, as guide/leg.html and guide/totals.html compute them from map.json; change them together. A walk
+// leg of 0 m without a minutes override takes no time, a none leg adds nothing, a transit leg adds its minutes; an
+// unknown mode or a walk leg missing from map.json throws, because the templates would render it without a time
+export function walkTotal(stops, map) {
+  const legs = Object.fromEntries(map.walk.map((w) => [w.from, w]));
+  let meters = 0;
+  let minutes = 0;
+  for (const [i, s] of stops.entries()) {
+    minutes += s.visit ?? 5;
+    if (i === stops.length - 1) continue;
+    const mode = s.next?.mode ?? 'walk';
+    switch (mode) {
+      case 'none':
+        continue;
+      case 'tram': case 'metro': case 'bus': case 'funicular': case 'taxi':
+        minutes += s.next.minutes ?? 0;
+        continue;
+      case 'walk':
+        break;
+      default:
+        throw new Error(`walkTotal: unsupported mode ${mode} after ${s.id}`);
+    }
+    const leg = legs[s.id];
+    if (!leg) throw new Error(`walkTotal: no map.json walk leg from ${s.id}`);
+    meters += leg.meters;
+    if (s.next?.minutes > 0) {
+      minutes += s.next.minutes;
+      continue;
+    }
+    if (leg.meters === 0) continue;
+    // Naismith's rule: 75 m per minute plus a minute per 10 m of climb
+    minutes += Math.max(1, Math.ceil(leg.meters / 75 + (s.next?.up ?? leg.up) / 10));
+  }
+  return { meters, minutes, total: Math.max(15, 15 * Math.round(minutes / 15)) };
+}
+
+// walkFigure returns the route figure a Russian practical paragraph states for a walkTotal result: the km with a
+// decimal comma and the total as hours and minutes
+export function walkFigure({ meters, total }) {
+  const [h, m] = [Math.floor(total / 60), total % 60];
+  const time = m === 0 ? `около ${h} ч` : `около ${h} ч ${m} мин`;
+  return `Пешком ${(meters / 1000).toFixed(1).replace('.', ',')} км, ${time}`;
+}
+
 // the bold line that opens each sources block, per language
 const sourcesHeading = { ru: 'Источники текста', en: 'Text sources' };
 
@@ -100,13 +162,13 @@ export function sharedGuideChecks(g, { bbox }) {
 
   test('every factcheck section has at least one classified claim', () => {
     for (const s of g.sections) {
-      assert.match(s.text, new RegExp(`^- \\*\\*(${statuses})\\*\\* \\S`, 'm'), `claim in factcheck ${s.id}`);
+      assert.match(s.text, new RegExp(`${claimRE.source}\\S`, 'm'), `claim in factcheck ${s.id}`);
     }
   });
 
   test('every claim except an unverified one cites a source URL', () => {
     for (const s of g.sections) {
-      for (const [line, status] of s.text.matchAll(new RegExp(`^- \\*\\*(${statuses})\\*\\* .*$`, 'gm'))) {
+      for (const [line, status] of s.text.matchAll(new RegExp(`${claimRE.source}.*$`, 'gm'))) {
         if (status !== 'unverified') assert.match(line, /https?:\/\//, `source in factcheck ${s.id}: ${line.slice(0, 80)}`);
       }
     }

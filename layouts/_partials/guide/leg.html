@@ -3,8 +3,8 @@ legs from map.json, or next.up and next.down when set, 0 without map.json), the 
 the display text, empty for none. A walk leg without map.json and without a minutes override has no time: the text
 names the mode only. So does a walk of 0 meters between stops at one spot.
 Walk time follows Naismith's rule, 75 m per minute plus a minute per 10 m of climb; a climb under 10 m is DEM noise
-for the reader, so the text names only larger ones. The {#parts} test of millennium-budapest repeats the formula; change both
-together. */ -}}
+for the reader, so the text names only larger ones. walkTotal in tests/lib/guide-content.mjs repeats the formula;
+change both together. */ -}}
 {{- $s := index (partialCached "guide/data.html" .page .page.RelPermalink).stops .i -}}
 {{- $next := $s.next | default dict -}}
 {{- $mode := $next.mode | default "walk" -}}

@@ -3,16 +3,14 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import {
-  assertCoordsInside, assertNoPriceInProse, assertStopAfter, bodySections, budapest, guideBundle, sharedGuideChecks,
-  translationChecks,
+  assertCoordsInside, assertNoPriceInProse, assertStopAfter, bodySections, budapest, claimRE, guideBundle, prose, sentences,
+  sharedGuideChecks, translationChecks, walkFigure, walkTotal,
 } from '../lib/guide-content.mjs';
 import { attrs, byClass, elements, text } from '../lib/html.mjs';
 import { root } from '../lib/hugo.mjs';
 
 const bundle = join(root, 'content', 'guides', 'millennium-budapest');
 const map = JSON.parse(readFileSync(join(bundle, 'map.json'), 'utf8'));
-// a factcheck claim line starts with its status in bold
-const claimRE = /^- \*\*(confirmed|corrected|legend|disputed|unverified)\*\* /;
 // the numbered key list of the monument: number -> Hungarian name, after a bold name or a quoted allegory
 const keyList = (md) => new Map([...md.matchAll(/^(\d+)\. (?:\*\*.+?\*\*|[«“].+?[»”]) \((.+?)\)/gm)]
   .map(([, n, hu]) => [Number(n), hu]));
@@ -21,13 +19,8 @@ describe('millennium-budapest guide', () => {
   const g = guideBundle('millennium-budapest');
   const body = bodySections(g.body);
   const section = (id) => g.sections.find((s) => s.id === id).text;
-  const claims = (id) => section(id).split('\n').filter((l) => claimRE.test(l));
-  // prose only: shortcode tags, the sources list and the timeline are not the stop's text, and link URLs hold years
-  const prose = (id) => body[id]
-    .replace(/\{\{< (sources|timeline) >\}\}[\s\S]*?\{\{< \/\1 >\}\}/g, '')
-    .replace(/\{\{<[^>]*>\}\}/g, '')
-    .replace(/\]\([^)]*\)/g, ']');
-  const words = (id) => prose(id).split(/\s+/).filter(Boolean).length;
+  const claimLines = (text) => text.split('\n').filter((l) => claimRE.test(l));
+  const words = (id) => prose(body[id]).split(/\s+/).filter(Boolean).length;
 
   test('front matter has the guide title', () => {
     assert.equal(g.fm.title, 'Будапешт 1896: рождение европейской столицы');
@@ -100,7 +93,7 @@ describe('millennium-budapest guide', () => {
     const intro = g.factcheck.split(/^## /m)[0];
     const context = intro.split(/^### Context$/m)[1];
     assert.ok(context, 'context block in the factcheck preamble');
-    const contextClaims = context.split('\n').filter((l) => claimRE.test(l));
+    const contextClaims = claimLines(context);
     assert.ok(contextClaims.length >= 10, `context claims: ${contextClaims.length}`);
     for (const line of contextClaims) {
       const [, status] = line.match(claimRE);
@@ -126,7 +119,7 @@ describe('millennium-budapest guide', () => {
     const right = ['Hunyadi János', 'Hunyadi Mátyás', 'Bocskai István', 'Bethlen Gábor', 'Thököly Imre', 'II. Rákóczi Ferenc', 'Kossuth Lajos'];
 
     test('the colonnade positions claim lists both colonnades left to right as seen from the square', () => {
-      const line = claims('heroes-square').find((l) => l.includes('Позиции фигур колоннад'));
+      const line = claimLines(section('heroes-square')).find((l) => l.includes('Позиции фигур колоннад'));
       assert.ok(line, 'colonnade positions claim');
       assert.match(line, /^- \*\*confirmed\*\* /);
       const numbered = (names, from) => names.map((name, i) => `${from + i} ${name}`).join(', ');
@@ -135,7 +128,7 @@ describe('millennium-budapest guide', () => {
     });
 
     test('every colonnade figure 1-14 has its own claim naming the sculptor or relief source', () => {
-      const lines = claims('heroes-square');
+      const lines = claimLines(section('heroes-square'));
       [...left, ...right].forEach((name, i) => {
         const line = lines.find((l) => l.match(/^- \*\*\w+\*\* (\d+) /)?.[1] === String(i + 1));
         assert.ok(line, `claim for figure ${i + 1}`);
@@ -145,7 +138,7 @@ describe('millennium-budapest guide', () => {
     });
 
     test('the chieftains claim places all seven, and their order inside each group stays unverified', () => {
-      const lines = claims('heroes-square');
+      const lines = claimLines(section('heroes-square'));
       const groups = lines.find((l) => l.includes('Kond, Ond и Tétény'));
       assert.ok(groups, 'chieftain groups claim');
       for (const name of ['Арпада', 'Kond', 'Ond', 'Tétény', 'Előd', 'Huba', 'Tas']) assert.ok(groups.includes(name), name);
@@ -153,7 +146,7 @@ describe('millennium-budapest guide', () => {
     });
 
     test('each Habsburg statue is paired with the figure that replaced it', () => {
-      const line = claims('heroes-square').find((l) => l.includes('Замены (бывший - нынешний)'));
+      const line = claimLines(section('heroes-square')).find((l) => l.includes('Замены (бывший - нынешний)'));
       assert.ok(line, 'replacement claim');
       for (const pair of ['Фердинанд I - Бочкаи', 'Карл III - Бетлен', 'Мария Терезия - Тёкёли', 'Леопольд II - Ракоци', 'Франц Иосиф - Кошут']) {
         assert.ok(line.includes(pair), pair);
@@ -161,13 +154,13 @@ describe('millennium-budapest guide', () => {
     });
 
     test('Gabriel\'s status is re-checked on the check date and the text is told not to state it', () => {
-      const line = claims('heroes-square').find((l) => l.startsWith('- **confirmed** Gabriel\'s status re-checked on 8 December 2026'));
+      const line = claimLines(section('heroes-square')).find((l) => l.startsWith('- **confirmed** Gabriel\'s status re-checked on 8 December 2026'));
       assert.ok(line, 'Gabriel re-check claim');
       assert.match(line, /does not say whether the statue stands on the column/);
     });
 
     test('the Liget Budapest Project claim is disputed and cites the project and its critics', () => {
-      const line = claims('ethnography-music').find((l) => l.includes('(Liget Budapest)'));
+      const line = claimLines(section('ethnography-music')).find((l) => l.includes('(Liget Budapest)'));
       assert.ok(line, 'Liget claim');
       assert.match(line, /^- \*\*disputed\*\* /);
       assert.match(line, /\]\(https:\/\/ligetbudapest\.hu\//);
@@ -176,7 +169,7 @@ describe('millennium-budapest guide', () => {
 
     test('every sourced claim of the Heroes\' Square and Városliget stops names a link or a defined short source', () => {
       for (const id of ['heroes-square', 'fine-arts-kunsthalle', 'ethnography-music', 'ice-rink-lake', 'vajdahunyad', 'szechenyi-bath']) {
-        for (const line of claims(id).filter((l) => !l.startsWith('- **unverified**'))) {
+        for (const line of claimLines(section(id)).filter((l) => !l.startsWith('- **unverified**'))) {
           assert.match(line, /\]\(https:\/\/|\b(Papp|Wágner|WLB 201[35]|Köztérkép|OSM)\b/, `${id}: ${line.slice(0, 80)}`);
         }
       }
@@ -205,7 +198,7 @@ describe('millennium-budapest guide', () => {
 
     test('every legend claim of a Part A stop is told in a legend aside, attributed to its press source', () => {
       for (const id of partA) {
-        const legends = claims(id).filter((l) => l.startsWith('- **legend** ')).length;
+        const legends = claimLines(section(id)).filter((l) => l.startsWith('- **legend** ')).length;
         const asides = body[id].match(/\{\{< aside type="legend" >\}\}/g)?.length ?? 0;
         assert.equal(asides, legends, id);
       }
@@ -218,8 +211,8 @@ describe('millennium-budapest guide', () => {
       for (const id of partA) {
         assertNoPriceInProse(body[id]);
         assert.doesNotMatch(body[id], /форинт/i, id);
-        assert.doesNotMatch(prose(id), /\b20[2-9]\d\b/, id);
-        assert.doesNotMatch(prose(id), /в этот раз|в этом году|рождеств|ярмарк/i, id);
+        assert.doesNotMatch(prose(body[id]), /\b20[2-9]\d\b/, id);
+        assert.doesNotMatch(prose(body[id]), /в этот раз|в этом году|рождеств|ярмарк/i, id);
       }
     });
 
@@ -242,7 +235,7 @@ describe('millennium-budapest guide', () => {
     test('the House of Terror names ÁVO, ÁVH and Hűség Háza only with confirmed museum sources', () => {
       assert.match(body['house-of-terror'], /ÁVO[\s\S]*ÁVH/);
       assert.match(body['house-of-terror'], /Hűség Háza/);
-      const lines = claims('house-of-terror').filter((l) => /ÁVH|Hűség Háza/.test(l));
+      const lines = claimLines(section('house-of-terror')).filter((l) => /ÁVH|Hűség Háza/.test(l));
       assert.ok(lines.length >= 2);
       for (const l of lines) {
         assert.match(l, /^- \*\*confirmed\*\* /);
@@ -373,9 +366,9 @@ describe('millennium-budapest guide', () => {
     });
 
     test('the text never says whether Gabriel stands on the column now', () => {
-      const sentences = g.body.split(/(?<=[.!?])\s+/).filter((t) => /Гаври/.test(t));
-      assert.ok(sentences.length > 0);
-      for (const t of sentences) {
+      const list = sentences(g.body).filter((t) => /Гаври/.test(t));
+      assert.ok(list.length > 0);
+      for (const t of list) {
         assert.doesNotMatch(t, /(снова|сейчас|уже|ныне|сегодня) (стоит|на месте|на колонне)|вернули на колонну|вернулась на колонну|нет на колонне/i, t);
       }
       assert.match(heroes, /Вернулся ли Гавриил на место, посмотрите сами/);
@@ -385,7 +378,7 @@ describe('millennium-budapest guide', () => {
       for (const id of [...partB, 'parts', 'practical']) {
         assertNoPriceInProse(body[id]);
         assert.doesNotMatch(body[id], /форинт/i, id);
-        assert.doesNotMatch(prose(id), /в этот раз|в этом году|рождеств|ярмарк|Gerbeaud/i, id);
+        assert.doesNotMatch(prose(body[id]), /в этот раз|в этом году|рождеств|ярмарк|Gerbeaud/i, id);
       }
     });
 
@@ -408,27 +401,10 @@ describe('millennium-budapest guide', () => {
     });
 
     test('{#parts} gives the distance and time of the whole route and each part, as the route data compute them', () => {
-      const legs = Object.fromEntries(map.walk.map((w) => [w.from, w]));
       const stops = g.fm.stops;
       const figures = (from, to) => {
         const part = stops.slice(stops.findIndex((s) => s.id === from), stops.findIndex((s) => s.id === to) + 1);
-        let meters = 0;
-        let minutes = 0;
-        for (const [i, s] of part.entries()) {
-          minutes += s.visit;
-          if (i === part.length - 1) continue;
-          if (s.next?.mode && s.next.mode !== 'walk') {
-            minutes += s.next.minutes;
-            continue;
-          }
-          meters += legs[s.id].meters;
-          // the walk time formula of layouts/_partials/guide/leg.html; change both together
-          minutes += Math.max(1, Math.ceil(legs[s.id].meters / 75 + legs[s.id].up / 10));
-        }
-        const total = Math.max(15, 15 * Math.round(minutes / 15));
-        const [h, m] = [Math.floor(total / 60), total % 60];
-        const time = m === 0 ? `около ${h} ч` : `около ${h} ч ${m} мин`;
-        return `Пешком ${(meters / 1000).toFixed(1).replace('.', ',')} км, ${time}`;
+        return walkFigure(walkTotal(part, map));
       };
       const parts = body.parts;
       const paragraph = (label) => parts.split('\n').find((l) => l.startsWith(`**${label}`));
@@ -439,7 +415,7 @@ describe('millennium-budapest guide', () => {
       assert.match(paragraph('Часть B'), /Начало — станция M1 Hősök tere, конец — станция M1 Széchenyi fürdő/);
       assert.match(paragraph('Часть A'), /Остановки 1–7/);
       assert.match(paragraph('Часть B'), /Остановки 8–13/);
-      const link = Math.ceil(legs.villas.meters / 75);
+      const link = Math.ceil(map.walk.find((w) => w.from === 'villas').meters / 75);
       assert.ok(paragraph('Весь маршрут.').includes(`около ${link} минут`), `link ${link} min`);
     });
 
@@ -454,9 +430,9 @@ describe('millennium-budapest guide', () => {
 
     test('seasonal activities appear only in {#practical}', () => {
       const seasonal = /покатат|кататься на коньках|взять лодку|искупат|поплават/i;
-      assert.match(prose('practical'), seasonal);
+      assert.match(prose(body.practical), seasonal);
       for (const id of Object.keys(body).filter((id) => id !== 'practical')) {
-        assert.doesNotMatch(prose(id), seasonal, id);
+        assert.doesNotMatch(prose(body[id]), seasonal, id);
       }
     });
 
@@ -604,9 +580,9 @@ describe('millennium-budapest guide in English', () => {
   });
 
   test('the English text never says whether Gabriel stands on the column now', () => {
-    const sentences = g.body.split(/(?<=[.!?])\s+/).filter((t) => /Gabriel|the statue/.test(t));
-    assert.ok(sentences.length > 0);
-    for (const t of sentences.map((t) => t.replace('Whether Gabriel is back in his place, see for yourself', ''))) {
+    const list = sentences(g.body).filter((t) => /Gabriel|the statue/.test(t));
+    assert.ok(list.length > 0);
+    for (const t of list.map((t) => t.replace('Whether Gabriel is back in his place, see for yourself', ''))) {
       assert.doesNotMatch(t, /(is|are) (now |again |already )?back (on|in)|(stands|is standing) on the column (now|again|today)|(is|was) (now |already )?returned to the column|(is|was) put back|(is not|isn't|is no longer) on the column/i, t);
     }
   });
