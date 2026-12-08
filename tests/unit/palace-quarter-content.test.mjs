@@ -271,7 +271,11 @@ describe('palace-quarter guide', () => {
         const [x2, y2] = ring.at(i - 1);
         return (y1 > y) !== (y2 > y) && x < ((x2 - x1) * (y - y1)) / (y2 - y1) + x1 ? !c : c;
       }, false);
-      assert.ok(/сад не нужен/.test(body.practical), 'the practical note says the garden is not needed');
+      const claims = [
+        /сад не нужен/.test(body.practical),
+        /do not need the garden/.test(bodySections(guideBundle('palace-quarter', 'en').body).practical),
+      ];
+      assert.ok(claims[0] && claims[1], 'both practical notes say the garden is not needed');
       for (const w of map.walk) {
         const nums = w.path.match(/-?\d+(?:\.\d+)?/g).map(Number);
         const points = nums.filter((_, i) => i % 2 === 0).map((x, i) => [x, nums[2 * i + 1]]);
@@ -435,5 +439,120 @@ describe('palace-quarter guide', () => {
       assert.ok(lines.length > 0);
       for (const l of lines) assert.match(l, / - (used as `images\/|not used|dropped)/, l);
     });
+  });
+});
+
+describe('palace-quarter guide in English', () => {
+  const ru = guideBundle('palace-quarter');
+  const g = guideBundle('palace-quarter', 'en');
+  const body = bodySections(g.body);
+  const ruBody = bodySections(ru.body);
+
+  sharedGuideChecks(g, { bbox: budapest });
+  translationChecks(g, ru);
+
+  test('front matter has the English guide title, city and country and stays a draft', () => {
+    assert.equal(g.own.title, 'The Palace Quarter of Pest: Aristocracy, Culture and the Old Parliament');
+    assert.equal(g.own.city, 'Budapest');
+    assert.equal(g.own.country, 'Hungary');
+    assert.equal(g.own.draft, true);
+  });
+
+  test('tells the Franz Joseph deadline motive only as one magazine\'s claim', () => {
+    const list = sentences(prose(body['brody-sandor-utca']));
+    const at = list.flatMap((t, i) => (/Franz Joseph/.test(t) ? [i] : []));
+    assert.equal(at.length, 1);
+    assert.match(list[at[0]], /^The magazine We Love Budapest writes that /);
+    assert.equal(list[at[0] + 1], 'There is no other confirmation of this.');
+  });
+
+  // the English mirrors of the Russian guards against unverified claims
+  test('the Nemzeti dal on the museum steps is told only in the legend aside', () => {
+    const text = body['national-museum'];
+    assert.match(text, /\{\{< aside type="legend" >\}\}\n[^{]*National Song/);
+    const outside = text.replace(/\{\{< aside type="legend" >\}\}[\s\S]*?\{\{< \/aside >\}\}/, '');
+    for (const t of sentences(outside)) assert.ok(!(/National Song|Nemzeti dal/.test(t) && /steps/.test(t)), t);
+  });
+
+  test('names no shooter at the Radio and keeps the Nyugat office out', () => {
+    assert.doesNotMatch(body['brody-sandor-utca'], /opened fire|fired first|first shot was fired by|began shooting/i);
+    assert.doesNotMatch(body['new-york-palace'], /Nyugat/);
+  });
+
+  test('gives no cause for the aristocracy leaving after 1902', () => {
+    assert.match(prose(body['pollack-mihaly-ter']), /The sources do not link/);
+    for (const t of around(sentences(prose(g.body)), /1902/)) {
+      assert.doesNotMatch(t, /because|therefore|as a result|due to|so the (nobility|aristocracy)|following the move/i, t);
+    }
+  });
+
+  test('does not move the upper house to the Danube or to the end of 1902', () => {
+    assert.match(prose(body['pollack-mihaly-ter']), /In 1902 the House of Representatives moved from Ybl’s building on Bródy Sándor utca to the Parliament on the Danube, and later that year the upper house left the museum\./);
+    assert.doesNotMatch(g.body, /both houses (sat|move|moved)[^.]*Danube|end of 1902/i);
+    assert.match(prose(body['national-museum']), /from 1867 to 1902/);
+    assert.match(body['corvin-negyed'], /\*\*1902 · The move\*\* — The House of Representatives moves from Ybl’s building into the new Parliament on the Danube; later that year the upper house leaves the museum\./);
+  });
+
+  test('the 1838 timeline item does not put the plot refusal after the flood', () => {
+    assert.match(body['corvin-negyed'], /\*\*1838 · The flood\*\* — Palatine Joseph does not let the plot behind the museum be cut into ten houses; after that year’s flood he has the street behind the museum widened\./);
+  });
+
+  test('does not take the upper house out of the quarter or the lower house out of the museum', () => {
+    assert.doesNotMatch(g.body, /(both houses|upper house|parliament)[^.]*left the quarter|parliament (left|leaving) (the quarter|it)\b/i);
+    assert.doesNotMatch(g.body, /House of Representatives[^,;.]*left the museum|upper house, too, left|left the museum, later than/i);
+    assert.match(prose(body['corvin-negyed']), /In 1902 the House of Representatives moved from Ybl’s building to the Parliament on the Danube, and later that year the upper house left the museum\./);
+  });
+
+  test('does not tie the Festetics purchase to the years between the wars', () => {
+    assert.doesNotMatch(prose(body['wenckheim-palace']), /Festetics[^.]*(too|1933)/);
+  });
+
+  test('tells the Pázmány campus plan with no outcome', () => {
+    assert.doesNotMatch(prose(body['pollack-mihaly-ter']), /were demolished|was demolished|will be demolished|campus (was|will be) built/i);
+  });
+
+  test('keeps the Mikszáth statue year, the Lőrinc pap name origin and the Corvin start day out', () => {
+    assert.doesNotMatch(prose(body['mikszath-kalman-ter']), /19[56]\d/);
+    assert.doesNotMatch(prose(body['lorinc-pap-ter']), /1514|peasant/i);
+    const corvin = body['corvin-negyed'].replace(/\]\([^)]*\)/g, ']');
+    assert.doesNotMatch(corvin, /\b2[34](rd|th)?\s+October|October\s+2[34]\b|night of (the )?2[34]/);
+    assert.doesNotMatch(corvin, /evicted|succe(ss|eded)|fail(ed|ure)/i);
+  });
+
+  test('sets no aliases, color or cover', () => {
+    for (const key of ['aliases', 'color', 'cover']) assert.equal(g.own[key], undefined, key);
+  });
+
+  test('timeline, aside and gallery blocks match the Russian ones', () => {
+    const count = (text, re) => (text.match(re) ?? []).length;
+    for (const re of [/\{\{< timeline >\}\}/g, /^- \*\*[^\n]+ · /gm, /type="legend"/g, /type="observe"/g,
+      /type="practical"/g, /type="context"/g, /\{\{< gallery/g, /!\[\]\(/g]) {
+      assert.equal(count(g.body, re), count(ru.body, re), String(re));
+    }
+  });
+
+  test('the {#practical} total gives the same figures as the Russian one', () => {
+    const numbers = (text, label) => text.split('\n').find((l) => l.startsWith(`**${label}**`))
+      .match(/\d+(?:[.,]\d+)?/g).map((n) => n.replace(',', '.'));
+    assert.deepEqual(numbers(body.practical, 'The whole route.'), numbers(ruBody.practical, 'Весь маршрут.'));
+    assert.match(body.practical, /\*\*What to check before you set out\*\* \(as of 8 December 2026\)/);
+  });
+
+  test('states no forint and no recent year except the check date, in the intro too', () => {
+    assert.doesNotMatch(g.body, /forint/i);
+    assert.doesNotMatch(g.body.split(/^## /m)[0], /\b20[2-9]\d\b/);
+    for (const [id, text] of Object.entries(body)) {
+      assert.doesNotMatch(prose(text).replaceAll('8 December 2026', ''), /\b20[2-9]\d\b/, id);
+    }
+  });
+
+  // hours change, so they stand only in the dated list of {#practical}
+  test('opening hours appear only in the dated recheck list', () => {
+    const dated = body.practical.split('**What to check before you set out**')[1].split(/\n\n\*\*/)[0];
+    assert.match(dated, /National Museum[^\n]*10:00/);
+    assert.doesNotMatch(body.practical.replace(dated, ''), /\d{1,2}:\d{2}/);
+    for (const id of Object.keys(body).filter((id) => id !== 'practical')) {
+      assert.doesNotMatch(prose(body[id]), /\d{1,2}:\d{2}/, id);
+    }
   });
 });
