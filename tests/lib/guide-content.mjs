@@ -68,6 +68,16 @@ export function assertCoordsInside(stops, bbox) {
   }
 }
 
+// assertImagesEmbedded checks that body embeds every images.yaml entry, as a Markdown image or as a diagram
+export function assertImagesEmbedded(body, images, lang) {
+  for (const e of images) {
+    assert.ok(
+      body.includes(`![](${e.file})`) || body.includes(`{{< diagram "${e.file}" >}}`),
+      `${e.file} is embedded in the ${lang} text`,
+    );
+  }
+}
+
 // assertNoPriceInProse checks that body states no amount in forints or euros, in Russian or English
 export function assertNoPriceInProse(body) {
   assert.doesNotMatch(
@@ -120,9 +130,7 @@ export function sharedGuideChecks(g, { bbox }) {
   test('cover is set and every manifest image is embedded in the text', () => {
     assert.ok(g.fm.cover, 'cover is set');
     assert.ok(g.images.some((e) => e.file === g.fm.cover), `cover ${g.fm.cover} is listed in images.yaml`);
-    for (const e of g.images) {
-      assert.ok(g.body.includes(`![](${e.file})`), `${e.file} is embedded in the ${g.lang} text`);
-    }
+    assertImagesEmbedded(g.body, g.images, g.lang);
   });
 }
 

@@ -1,11 +1,12 @@
 {{- /* Splits the page content into sections, one per level-2 heading, plus an intro before the first one.
-A stop section moves its top-level figures and galleries to .pics, in order, so the web page can show them beside the text.
+A stop section moves its top-level figures (class figure) and galleries to .pics, in order, so the web page can show them beside the text.
 Figures and galleries inside an aside stay in the text. Other sections are "extra" and keep their content whole.
 The split is by regex, so a level-2 heading inside another element, or a moved figure inside one other than an aside, fails the build.
 Returns a list of dicts: kind ("stop" or "extra"), id (empty for the intro), text, pics (a list of HTML). */ -}}
 {{- $p := . -}}
 {{- $marker := "<!--guide-section-->" -}}
-{{- $picRE := `<div class="gallery[^"]*">.*?</div>|<figure.*?</figure>` -}}
+{{- /* only class "figure" moves: a diagram (class "diagram") stays in the text at full width */ -}}
+{{- $picRE := `<div class="gallery[^"]*">.*?</div>|<figure class="figure".*?</figure>` -}}
 {{- $sections := slice -}}
 {{- range split (replaceRE `(<h2[ >])` (printf "%s${1}" $marker) (string $p.Content)) $marker -}}
   {{- $part := trim . "\n" -}}

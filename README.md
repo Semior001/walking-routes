@@ -92,6 +92,7 @@ The build validates every guide and fails with the file and the problem, for exa
 - a stop has no image and is not in `image_exempt` (only when the guide has images), or `image_exempt` names an unknown stop;
 - `index.en.md` sets a field that only `index.md` may set, its stop ids differ from `index.md`, an image has no `en:` caption or alt, or the bundle has no `index.md`;
 - an `aside` type is unknown, or a `compare` gallery does not have exactly 2 images;
+- a `diagram` file is missing, not listed in `images.yaml`, not an SVG, or has a `<script>`, a `<style>`, a `<foreignObject>`, an `on*` handler, an `href` other than a `#fragment` link or a `url()` other than `url(#fragment)`;
 - a stop's `next` is invalid: on the last stop, empty, an unknown mode, transit without `minutes`, `minutes` or `line` where the mode forbids them, `price` on a mode that is not transit, or `up` or `down` on a mode that is not walk or without `map.json` (see docs/components.md);
 - a stop's `visit`, a `next.up` or `next.down` is not a non-negative integer, `currency` is not `HUF` or `EUR`, or a `price` or `next.price` breaks the currency rule: HUF is a non-negative integer divisible by 10, EUR is a non-negative number with at most 2 decimals (see docs/components.md);
 - `map.json` is stale (also when a walk leg has no `up` or `down`), or `route.distance_km` or `route.duration` is set together with `map.json`.

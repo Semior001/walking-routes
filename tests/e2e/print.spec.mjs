@@ -1,7 +1,7 @@
 import { test, expect, expectCoverFits, expectImagesLoaded, expectMapFits, expectPageRule, expectRouteAfterTOC, expectTargets, expectVisitLineLikeLeg, fixtureColors, hexRGB, pageBox, pageRules, paper, rgb } from './fixtures.mjs';
 
 const guides = [
-  { slug: 'alpha', title: 'Альфа - тестовая прогулка', format: 'A5', credits: 2, color: fixtureColors.alpha },
+  { slug: 'alpha', title: 'Альфа - тестовая прогулка', format: 'A5', credits: 3, color: fixtureColors.alpha },
   { slug: 'beta', title: 'Бета - тестовая прогулка', format: 'A4', credits: 1, color: fixtureColors.beta },
 ];
 
@@ -177,6 +177,24 @@ test.describe('route page', () => {
     await expect(page.locator('.route-map .map-marker')).toHaveText(['1', '2']);
     await expect(page.locator('.map-attribution')).toHaveText('© участники OpenStreetMap, высоты: Open-Meteo, produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved');
   });
+});
+
+test('diagram fits within the page content box and keeps its caption on the same page', async ({ page }) => {
+  // alpha is A5
+  const box = pageBox('A5');
+  await page.setViewportSize({ width: Math.floor(box.width), height: Math.floor(box.height) });
+  await page.goto('ru/guides/alpha/print.html');
+  const svg = await page.locator('.diagram svg').boundingBox();
+  expect(svg.width).toBeGreaterThan(0);
+  expect(svg.x).toBeGreaterThanOrEqual(0);
+  expect(svg.x + svg.width).toBeLessThanOrEqual(box.width);
+  expect(svg.height).toBeLessThanOrEqual(box.height);
+  // break-inside keeps the figure whole, so the figure with its caption must fit one page
+  await expect(page.locator('.diagram')).toHaveCSS('break-inside', 'avoid');
+  const figure = await page.locator('.diagram').boundingBox();
+  const caption = await page.locator('.diagram figcaption').boundingBox();
+  expect(caption.y + caption.height).toBeLessThanOrEqual(figure.y + figure.height);
+  expect(figure.height).toBeLessThanOrEqual(box.height);
 });
 
 test.describe('layout regressions found in the visual review', () => {

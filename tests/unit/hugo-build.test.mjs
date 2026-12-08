@@ -127,7 +127,7 @@ describe('fixture site', () => {
       assert.equal(attrs(elements(figure, 'img')[0]).alt, 'A red rectangle');
       assert.equal(text(elements(figure, 'figcaption')[0]), 'A test square Fortepan / Test, CC BY-SA 3.0');
       const credits = byClass(page('en', 'print.html'), 'ol', 'credits-list').flatMap((l) => elements(l, 'li')).map(text);
-      assert.deepEqual(credits, ['A test square. Fortepan / Test, CC BY-SA 3.0', 'A wide image. Wikimedia Commons, CC0']);
+      assert.deepEqual(credits, ['A test square. Fortepan / Test, CC BY-SA 3.0', 'A wide image. Wikimedia Commons, CC0', 'A plan of the square. Test project, CC BY 4.0']);
     });
   });
 

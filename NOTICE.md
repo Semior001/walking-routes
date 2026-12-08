@@ -9,10 +9,14 @@ Every image in `content/guides/*/images/` is listed in the `images.yaml` of its 
 | License | Terms |
 |---|---|
 | CC BY-SA 3.0 | <https://creativecommons.org/licenses/by-sa/3.0/> |
+| CC BY-SA 4.0 | <https://creativecommons.org/licenses/by-sa/4.0/> |
+| CC BY 3.0 | <https://creativecommons.org/licenses/by/3.0/> |
 | CC BY 4.0 | <https://creativecommons.org/licenses/by/4.0/> |
 | Public domain | no restrictions; the source page gives the reason |
 
-Most photos come from [Fortepan](https://fortepan.hu/) (CC BY-SA 3.0). The others come from [Wikimedia Commons](https://commons.wikimedia.org/). The published site holds resized copies only.
+Most photos come from [Fortepan](https://fortepan.hu/), under CC BY-SA 3.0 or in the public domain as stated on their source page. The others come from [Wikimedia Commons](https://commons.wikimedia.org/). The published site holds resized copies only.
+
+The diagrams drawn for this project (SVG files in `images/`) are licensed under CC BY 4.0.
 
 ## Fonts
 

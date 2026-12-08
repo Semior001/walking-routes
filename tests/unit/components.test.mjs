@@ -128,6 +128,33 @@ describe('components in the fixture site', () => {
     assert.ok(first.textEl.childNodes.includes(aside), 'context aside is a direct child of the stop text');
   });
 
+  test('a diagram inlines its SVG in a figure with caption, alt and attribution', () => {
+    const en = readFileSync(join(site.dest, 'en', 'guides', 'alpha', 'index.html'), 'utf8');
+    for (const [html, caption, alt] of [
+      [web, 'План площади', 'Два круга с номерами $1 и $2 в прямоугольнике'],
+      [print, 'План площади', 'Два круга с номерами $1 и $2 в прямоугольнике'],
+      [en, 'A plan of the square', 'Two circles numbered $1 and $2 in a rectangle'],
+    ]) {
+      assert.doesNotMatch(html, /<\?xml/, 'the XML declaration is dropped');
+      const [figure, ...rest] = byClass(html, 'figure', 'diagram');
+      assert.equal(rest.length, 0, 'one diagram');
+      assert.equal(attrs(figure).class, 'diagram', 'never class figure, so it is not moved to the pics');
+      const [svg] = figure.childNodes.filter((n) => n.tagName);
+      assert.equal(svg.tagName, 'svg');
+      assert.deepEqual([attrs(svg).role, attrs(svg)['aria-label']], ['img', alt]);
+      assert.equal(elements(svg, 'text').length, 4, 'text with url( and href= in it stays');
+      const [cap] = elements(figure, 'figcaption');
+      assert.equal(text(cap), `${caption} Test project, CC BY 4.0`);
+      assert.equal(attrs(elements(cap, 'a')[0]).href, 'https://example.org/alpha/plan.svg');
+    }
+  });
+
+  test('a diagram stays in the stop text, not in the pics', () => {
+    const [, , second] = sections();
+    assert.equal(byClass(second.textEl, 'figure', 'diagram').length, 1);
+    assert.equal(second.pics, undefined);
+  });
+
   test('web body has as many figures per image as the print body', () => {
     const counts = (html) => {
       const body = byClass(html, 'div', 'guide-body')[0];
@@ -156,6 +183,17 @@ describe('components in the fixture site', () => {
       assert.match(html, /<a href="https:\/\/www\.example\.org\/wiki\/Alpha\/" rel="noopener">Энциклопедия<\/a>/);
       assert.match(html, /<a href="#first">первую<\/a>/);
     }
+  });
+
+  test('a link to another guide is a link on the web and plain text in print', () => {
+    const hrefs = (html) => elements(html, 'a').map((a) => attrs(a).href);
+    assert.ok(hrefs(web).includes('../beta/'), 'web link');
+    assert.match(web, /<a href="\.\.\/beta\/">бета<\/a>/);
+    assert.ok(!hrefs(print).includes('../beta/'), 'no print link');
+    assert.match(print, /<p>Продолжение в путеводителе бета\.<\/p>/);
+    // external and fragment links stay links in print
+    assert.ok(hrefs(print).includes('https://www.example.org/wiki/Alpha/'));
+    assert.ok(hrefs(print).includes('#first'));
   });
 
   test('aside renders Markdown inside with a typed label', () => {
@@ -197,6 +235,16 @@ describe('broken components fail the build', () => {
   const cases = [
     ['broken-aside-type', /aside: unknown type "warning"/],
     ['broken-compare-count', /gallery class="compare" needs exactly 2 images, got 1/],
+    ['broken-diagram-missing', /diagram "images\/none\.svg" not found in the page bundle/],
+    ['broken-diagram-unlisted', /diagram "d\.svg" is not listed in images\.yaml/],
+    ['broken-diagram-not-svg', /diagram "images\/d\.jpg" is image\/jpeg, want image\/svg\+xml/],
+    ['broken-diagram-script', /diagram "images\/d\.svg" has a <script>/],
+    ['broken-diagram-handler', /diagram "images\/d\.svg" has an on\* event handler attribute/],
+    ['broken-diagram-href', /diagram "images\/d\.svg" has an external href/],
+    ['broken-diagram-href-space', /diagram "images\/d\.svg" has an external href/],
+    ['broken-diagram-style', /diagram "images\/d\.svg" has a <style>/],
+    ['broken-diagram-url', /diagram "images\/d\.svg" has an external url\(\)/],
+    ['broken-diagram-foreign-object', /diagram "images\/d\.svg" has a <foreignObject>/],
   ];
   for (const [fixture, message] of cases) {
     test(fixture, (t) => {

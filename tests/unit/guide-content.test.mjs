@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { assertCoordsInside, assertNoPriceInProse } from '../lib/guide-content.mjs';
+import { assertCoordsInside, assertImagesEmbedded, assertNoPriceInProse } from '../lib/guide-content.mjs';
 
 describe('assertCoordsInside', () => {
   const bbox = { south: 48.0, west: 17.0, north: 48.3, east: 17.3 };
@@ -48,5 +48,21 @@ describe('assertNoPriceInProse', () => {
   test('accepts prose that names the currency without an amount', () => {
     assert.doesNotThrow(() => assertNoPriceInProse('Since 2009 Slovakia pays in euros; the euro replaced the koruna.'));
     assert.doesNotThrow(() => assertNoPriceInProse('С 2009 года в Словакии платят в евро.'));
+  });
+});
+
+describe('assertImagesEmbedded', () => {
+  const images = [{ file: 'images/a.jpg' }];
+
+  test('accepts a Markdown image', () => {
+    assert.doesNotThrow(() => assertImagesEmbedded('Text.\n\n![](images/a.jpg)\n', images, 'ru'));
+  });
+
+  test('accepts a diagram', () => {
+    assert.doesNotThrow(() => assertImagesEmbedded('Text.\n\n{{< diagram "images/a.jpg" >}}\n', images, 'ru'));
+  });
+
+  test('rejects an entry embedded neither way', () => {
+    assert.throws(() => assertImagesEmbedded('Text about images/a.jpg.', images, 'en'), /images\/a\.jpg is embedded in the en text/);
   });
 });

@@ -1,0 +1,49 @@
+{{- /* Inlines an SVG of the page bundle as a figure, so its text uses the page fonts; an SVG in <img> cannot.
+The class is "diagram", never "figure": guide/sections.html moves only .figure to the photo column, so a diagram stays
+in the text at full width. The SVG is inlined as is, so it may not run code or load anything. */ -}}
+{{- $p := .Page -}}
+{{- $file := .Get 0 -}}
+{{- $res := $p.Resources.Get $file -}}
+{{- if not $res -}}
+  {{- errorf "%s: diagram %q not found in the page bundle" .Position $file -}}
+{{- end -}}
+{{- $e := partial "guide/entry.html" (dict "page" $p "file" $file) -}}
+{{- if not $e -}}
+  {{- errorf "%s: diagram %q is not listed in images.yaml" .Position $file -}}
+{{- end -}}
+{{- if and $res $e -}}
+  {{- if ne $res.MediaType.Type "image/svg+xml" -}}
+    {{- errorf "%s: diagram %q is %s, want image/svg+xml" .Position $file $res.MediaType.Type -}}
+  {{- end -}}
+  {{- $svg := $res.Content -}}
+  {{- if findRE `(?i)<script` $svg -}}
+    {{- errorf "%s: diagram %q has a <script>" .Position $file -}}
+  {{- end -}}
+  {{- /* the attribute checks look inside a start tag only, so comments and text such as " one = " or "url(x)" pass;
+  a quoted ">" does not end the tag */ -}}
+  {{- if findRE `(?i)<[a-z](?:[^>"']|"[^"]*"|'[^']*')*\son[a-z]+\s*=` $svg -}}
+    {{- errorf "%s: diagram %q has an on* event handler attribute" .Position $file -}}
+  {{- end -}}
+  {{- /* only a fragment link to an element of the same SVG passes */ -}}
+  {{- if findRE `(?i)<[a-z](?:[^>"']|"[^"]*"|'[^']*')*\bhref\s*=\s*["']?\s*[^"'#\s]` $svg -}}
+    {{- errorf "%s: diagram %q has an external href; only #fragment links are allowed" .Position $file -}}
+  {{- end -}}
+  {{- /* a <style> element styles the whole page, not only the SVG, and can @import */ -}}
+  {{- if findRE `(?i)<style` $svg -}}
+    {{- errorf "%s: diagram %q has a <style>; use the diagram-* classes or presentation attributes" .Position $file -}}
+  {{- end -}}
+  {{- /* url() sits inside an attribute value, so the match may end inside an open quote */ -}}
+  {{- if findRE `(?i)<[a-z](?:[^>"']|"[^"]*"|'[^']*')*(?:"[^"]*|'[^']*)?\burl\(\s*["']?\s*[^"'#)\s]` $svg -}}
+    {{- errorf "%s: diagram %q has an external url(); only url(#fragment) is allowed" .Position $file -}}
+  {{- end -}}
+  {{- if findRE `(?i)<foreignObject` $svg -}}
+    {{- errorf "%s: diagram %q has a <foreignObject>" .Position $file -}}
+  {{- end -}}
+  {{- $svg = replaceRE `^\s*<\?xml[^>]*\?>\s*` "" $svg -}}
+  {{- /* $ in the replacement expands a group, so the alt doubles it */ -}}
+  {{- $svg = replaceRE `<svg\b` (printf `<svg role="img" aria-label="%s"` (replace (htmlEscape $e.alt) "$" "$$")) $svg 1 -}}
+<figure class="diagram">
+{{ $svg | safeHTML }}
+{{ partial "caption.html" $e }}
+</figure>
+{{- end -}}

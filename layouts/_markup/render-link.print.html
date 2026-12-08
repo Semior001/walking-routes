@@ -1,0 +1,8 @@
+{{- /* A relative link to another page would point to the local render server in the PDF, so it prints as plain text.
+Any scheme or #fragment stays a link; link.html adds rel="noopener" for http(s) only, a different question. */ -}}
+{{- if findRE `^([a-zA-Z][a-zA-Z0-9+.-]*:|#)` .Destination -}}
+  {{- partial "link.html" . -}}
+{{- else -}}
+  {{- .Text -}}
+{{- end -}}
+{{- /**/ -}}

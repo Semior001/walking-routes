@@ -111,6 +111,10 @@ h2, h3 { break-inside: avoid; }
 .credit { font-size: 7.5pt; }
 .gallery { display: flex; align-items: flex-start; justify-content: center; gap: 3mm; margin: 4mm 0; }
 .gallery .figure { max-width: calc(40vh * var(--ar, 1)); }
+/* a diagram is as wide as the text and stays on one page with its caption */
+.diagram { margin: 4mm 0; break-inside: avoid; }
+.diagram svg { max-height: 75vh; }
+.diagram figcaption { margin-top: 1.5mm; font-size: 8pt; line-height: 1.35; }
 
 .aside { margin: 4mm 0; padding: 3mm 4mm; }
 

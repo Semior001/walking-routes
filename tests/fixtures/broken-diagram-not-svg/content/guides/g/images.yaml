@@ -1,0 +1,8 @@
+- file: images/d.jpg
+  section: stop
+  archive: Test project
+  source_url: https://example.org/d
+  license: CC BY 4.0
+  attribution: "Test project"
+  caption: "Подпись"
+  alt: "Описание"

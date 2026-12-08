@@ -23,3 +23,14 @@
   en:
     caption: "A wide image"
     alt: "A blue rectangle"
+- file: images/plan.svg
+  section: second
+  archive: Test project
+  source_url: https://example.org/alpha/plan.svg
+  license: CC BY 4.0
+  attribution: "Test project"
+  caption: "План площади"
+  alt: "Два круга с номерами $1 и $2 в прямоугольнике"
+  en:
+    caption: "A plan of the square"
+    alt: "Two circles numbered $1 and $2 in a rectangle"

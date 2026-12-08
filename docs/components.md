@@ -144,9 +144,21 @@ On the web page the images of a stop move to a column beside its text. In a stop
 
 Caption, alt text and attribution come from `images.yaml`. The Markdown alt text is ignored. The build fails when the file is missing or not listed. The web page gets a `srcset` up to 1600px wide with lazy loading. The print page gets one image of at most 1600px, never upscaled.
 
+## diagram
+
+An SVG of the bundle, inlined in the page, so its text uses the page fonts. An SVG in an `<img>` cannot use them and falls back to a system font in the PDF. Use it for a hand-drawn plan or scheme, not for a photo.
+
+```markdown
+{{< diagram "images/heroes-square.svg" >}}
+```
+
+The SVG is a figure with class `diagram`, never `figure`, so it stays in the stop text at full width instead of moving to the photo column. Caption, alt text (`role="img"` and `aria-label` on the `svg`) and attribution come from `images.yaml`, like an image. Text in the SVG takes the page fonts through the classes `diagram-label` (body font) and `diagram-number` (display font, bold); every character must be in the bundled font subsets. Do not carry meaning by colour alone.
+
+The build fails when the file is missing, is not listed in `images.yaml`, is not an SVG, or has a `<script>`, a `<style>`, a `<foreignObject>`, an `on*` event handler attribute, an `href` other than a `#fragment` link, or a `url()` other than `url(#fragment)`. Style the SVG with the `diagram-*` classes and presentation attributes such as `fill`: a `<style>` element would style the whole page.
+
 ## Links
 
-Plain Markdown links. External links get `rel="noopener"`. Links stay clickable in the PDF.
+Plain Markdown links. External links get `rel="noopener"`. External and `#fragment` links stay clickable in the PDF. A relative link to another page, such as another guide (`[Castle Hill](../castle-hill/)`), prints as plain text, because in the PDF it would point to the local render server.
 
 ## aside
 
@@ -221,7 +233,7 @@ One entry per file under `images/`. Unlisted files fail the build.
     alt: "..."
 ```
 
-Required: `file`, `section`, `archive`, `source_url`, `license`, `attribution`, `caption`, `alt`, and `en.caption` and `en.alt` when the bundle has `index.en.md`. English pages read the caption and alt from `en:`; the other fields are shared. `section` must be a heading id, and every entry except the cover must be used in the text. Allowed licenses: Public domain, CC0, CC BY, CC BY-SA, with an optional version (1.0 to 4.0, 2.5) and port (`CC BY-SA 3.0 DE`). When a guide has images, every stop needs at least one image or an `image_exempt` entry.
+Required: `file`, `section`, `archive`, `source_url`, `license`, `attribution`, `caption`, `alt`, and `en.caption` and `en.alt` when the bundle has `index.en.md`. English pages read the caption and alt from `en:`; the other fields are shared. `section` must be a heading id, and every entry except the cover must be used in the text: an image as `![](<file>)`, an SVG diagram as `{{< diagram "<file>" >}}`. An SVG drawn for the project has no `download_url` (`task images` skips a file that exists), uses `license: CC BY 4.0`, and names the project as `archive` and `attribution`. Allowed licenses: Public domain, CC0, CC BY, CC BY-SA, with an optional version (1.0 to 4.0, 2.5) and port (`CC BY-SA 3.0 DE`). When a guide has images, every stop needs at least one image or an `image_exempt` entry.
 
 ## factcheck.md
 

@@ -56,6 +56,8 @@ This is how the square looked before.
 
 The text of the second stop, see [the first](#first).
 
+{{< diagram "images/plan.svg" >}}
+
 ### Details {#details}
 
 A subsection.

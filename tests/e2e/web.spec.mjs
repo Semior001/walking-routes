@@ -20,6 +20,14 @@ test.describe('iPhone 13', () => {
     expect(pics.y).toBeGreaterThanOrEqual(text.y + text.height);
   });
 
+  test('diagram is no wider than the viewport', async ({ page }) => {
+    await page.goto('ru/guides/alpha/');
+    const svg = await page.locator('.diagram svg').boundingBox();
+    expect(svg.width).toBeGreaterThan(0);
+    expect(svg.x).toBeGreaterThanOrEqual(0);
+    expect(svg.x + svg.width).toBeLessThanOrEqual(page.viewportSize().width);
+  });
+
   test('route map comes above the route list', async ({ page }) => {
     await page.goto('ru/guides/alpha/');
     const map = await page.locator('.route .route-map').boundingBox();

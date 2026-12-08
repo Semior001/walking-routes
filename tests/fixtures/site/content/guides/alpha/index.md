@@ -26,6 +26,8 @@ image_exempt: [second]
 
 Текст "первой" остановки.
 
+Продолжение в путеводителе [бета](../beta/).
+
 ![](images/alpha.jpg)
 
 ![](images/wide.jpg)
@@ -64,6 +66,8 @@ image_exempt: [second]
 ## Вторая остановка {#second}
 
 Текст второй остановки, см. [первую](#first).
+
+{{< diagram "images/plan.svg" >}}
 
 ### Подробности {#details}
 

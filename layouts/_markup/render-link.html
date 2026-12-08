@@ -1,3 +1,2 @@
-{{- $external := findRE `^https?://` .Destination -}}
-<a href="{{ .Destination | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $external }} rel="noopener"{{ end }}>{{ .Text }}</a>
+{{- partial "link.html" . -}}
 {{- /**/ -}}

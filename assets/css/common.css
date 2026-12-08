@@ -74,7 +74,11 @@ No clip: Chromium leaves clipped text out of the PDF outline; the transparent co
 .stop-number, .route-list li::before { display: inline-grid; place-items: center; border-radius: 50%; background: var(--c); color: var(--ink); }
 
 .figure img { display: block; width: 100%; background: var(--line); }
-.figure figcaption { line-height: 1.4; }
+.figure figcaption, .diagram figcaption { line-height: 1.4; }
+/* an inline SVG diagram fills the text column; its text takes the page fonts through these classes */
+.diagram svg { display: block; width: 100%; height: auto; }
+.diagram .diagram-label { font-family: var(--font-body); font-weight: 400; fill: var(--ink); }
+.diagram .diagram-number { font-family: var(--font-display); font-weight: 800; fill: var(--ink); }
 .credit { display: block; color: var(--soft); font-size: 0.9em; }
 .credit a { color: inherit; }
 .license { white-space: nowrap; }
