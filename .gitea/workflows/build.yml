@@ -10,6 +10,8 @@ jobs:
     # The go image (homelab/runner-images) has Hugo, Task and Playwright's Chromium baked in.
     # Its HUGO_VERSION and PLAYWRIGHT_VERSION must match Taskfile.yml and package-lock.json.
     runs-on: go
+    # A stalled download otherwise holds the single runner for hours (run 421: 2.5 h).
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
