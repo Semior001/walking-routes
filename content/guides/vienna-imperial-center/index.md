@@ -7,7 +7,6 @@ country: Австрия
 color: "#d9625a"
 cover: images/michaelertrakt-1890s.jpg
 currency: EUR
-draft: true
 # the old URL before /ru/; a relative alias starts at ru/guides/, so ../../ is the site root
 aliases: ["../../guides/vienna-imperial-center/"]
 stops:
