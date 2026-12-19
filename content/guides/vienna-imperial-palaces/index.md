@@ -7,7 +7,6 @@ country: Австрия
 color: "#6a9f58"
 cover: images/belvedere-bellotto-1758.jpg
 currency: EUR
-draft: true
 # the old URL before /ru/; a relative alias starts at ru/guides/, so ../../ is the site root
 aliases: ["../../guides/vienna-imperial-palaces/"]
 stops:
