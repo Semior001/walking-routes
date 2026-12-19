@@ -37,8 +37,8 @@ describe('vienna-imperial-center guide', () => {
     assert.equal(g.fm.country, 'Австрия');
   });
 
-  test('the guide is a EUR draft with the old URL as an alias', () => {
-    assert.equal(g.fm.draft, true);
+  test('the guide is a published EUR with the old URL as an alias', () => {
+    assert.equal(g.fm.draft, undefined);
     assert.equal(g.fm.currency, 'EUR');
     assert.deepEqual(g.fm.aliases, ['../../guides/vienna-imperial-center/']);
   });
