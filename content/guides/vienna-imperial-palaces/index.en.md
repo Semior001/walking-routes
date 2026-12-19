@@ -4,7 +4,6 @@ subtitle: "From Schönbrunn to the Upper Belvedere"
 description: "An English pocket guide: the palace and park of Schönbrunn, Otto Wagner’s Court Pavilion, a U4 ride to Karlsplatz and the climb through the Belvedere garden to the Upper Belvedere."
 city: Vienna
 country: Austria
-draft: true
 stops:
   - id: schoenbrunn-palace
     dates: "1696 / 1743–1763 / 1918"
