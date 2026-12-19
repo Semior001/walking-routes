@@ -408,6 +408,35 @@ describe('fetch-map', () => {
     assert.ok(!existsSync(join(dir, 'g', 'map.json')));
   });
 
+  // streets queries the Overpass street classes for a route between two stops
+  const streets = async (t, a, b) => {
+    const dir = guide(t, [stop('a', a), stop('b', b)]);
+    const res = await run(dir, env());
+    assert.equal(res.status, 0, res.stderr);
+    const query = new URLSearchParams(requests.find((r) => r.url === '/api/interpreter').body).get('data');
+    return query.match(/way\["highway"~"\^\(residential\|([^)]*)\)\$"\]/)[1].split('|');
+  };
+
+  test('a map box of the existing guides\' size keeps the foot-only ways', async (t) => {
+    // about 2.9 x 3.3 km with the margin, the size of millennium-budapest, the largest box below the limit
+    assert.deepEqual(await streets(t, [47.4970, 19.0480], [47.5200, 19.0750]),
+      ['unclassified', 'living_street', 'pedestrian', 'footway', 'path', 'steps']);
+  });
+
+  // the box is the stops' span plus a 15% margin on each side, so a 0.0342 degree span of latitude is about
+  // 4.94 km tall and a 0.0350 degree span about 5.06 km
+  for (const [name, a, b, want] of [
+    ['just under 5 km tall keeps', [47.4700, 19.0500], [47.5042, 19.0520], ['footway', 'path', 'steps']],
+    ['just over 5 km tall leaves out', [47.4700, 19.0500], [47.5050, 19.0520], []],
+    // Schönbrunn to the Belvedere: about 7.2 km wide with the margin
+    ['wider than 5 km leaves out', [48.1850, 16.3060], [48.1920, 16.3810], []],
+    ['taller than 5 km leaves out', [47.4700, 19.0500], [47.5150, 19.0520], []],
+  ]) {
+    test(`a map box ${name} the foot-only ways`, async (t) => {
+      assert.deepEqual(await streets(t, a, b), ['unclassified', 'living_street', 'pedestrian', ...want]);
+    });
+  }
+
   test('a way with nodes outside the bbox is split, not joined across the gap', async (t) => {
     const p = (lat, lon) => ({ lat, lon });
     state.overpass = [{ type: 'way', id: 1, tags: { highway: 'residential' }, geometry: [p(47.4850, 19.0480), p(47.4855, 19.0490), null, p(47.4865, 19.0540), p(47.4870, 19.0550)] }];

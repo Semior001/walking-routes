@@ -1,6 +1,6 @@
 # Illustrated historical walks
 
-A static site and PDF pipeline for illustrated historical walking guides. Guides are written in Russian and translated into English. The site is built with Hugo, and each guide also gets a PDF per language rendered by Chromium through Playwright. The guides so far are walks through Budapest.
+A static site and PDF pipeline for illustrated historical walking guides. Guides are written in Russian and translated into English. The site is built with Hugo, and each guide also gets a PDF per language rendered by Chromium through Playwright. The guides so far are walks through Budapest, Bratislava and Vienna.
 
 ## Requirements
 
@@ -102,6 +102,7 @@ The build validates every guide and fails with the file and the problem, for exa
 Use only images that are free to republish in print and online:
 
 - Allowed licenses: Public domain, CC0, CC BY, CC BY-SA, with an optional version (`CC BY-SA 3.0`, `CC BY 2.5`) and port (`CC BY-SA 3.0 DE`). The build rejects any other value.
+- Each license value used in an `images.yaml` needs a row with the same label in `NOTICE.md`. A new version or port, such as `CC BY-SA 3.0 AT`, gets its own row; a unit test checks this.
 - Prefer authentic archive photographs and period artworks. Fortepan and Wikimedia Commons are the main sources for the Budapest guides.
 - Record the archive page in `source_url` and the credit line the archive asks for in `attribution`. Use an empty `creator` or `date` when it is not known. Never guess.
 - A caption describes only what the image shows. Do not claim that an old photo shows a place as it is today.
@@ -135,6 +136,8 @@ Endpoints are set with environment variables:
 | `MAP_ELEVATION_URL` | `https://api.open-meteo.com/v1/elevation`, an Open-Meteo-compatible elevation API |
 
 The basemap layers are limited to 150 KB per guide; the script fails above it.
+
+When the map box is wider or taller than 5 km, the street layer leaves out foot-only ways (`footway`, `path`, `steps`), so a wide map shows no park or garden paths.
 
 ## PDF generation
 

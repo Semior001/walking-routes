@@ -100,6 +100,9 @@ export function guideBundle(slug, lang = 'ru') {
 // the Budapest city box, as assertCoordsInside takes it
 export const budapest = { south: 47.35, west: 18.92, north: 47.62, east: 19.34 };
 
+// the Vienna city box, as assertCoordsInside takes it
+export const vienna = { south: 48.15, west: 16.25, north: 48.25, east: 16.45 };
+
 // bodySections splits a guide body at each level-2 heading into sections keyed by heading id
 export function bodySections(body) {
   return Object.fromEntries(body.split(/^## /m).slice(1).map((s) => [s.match(/\{#([a-z0-9-]+)\}/)[1], s]));

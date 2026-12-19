@@ -36,6 +36,9 @@ const smooth = 3;
 const hysteresis = 10;
 // the road classes drawn as the major layer; the Overpass query fetches the same set
 const major = /^(motorway|trunk|primary|secondary|tertiary)(_link)?$/;
+// a map box wider or taller than this many metres leaves the foot-only ways out of the street layer: over
+// the 7 km of a dense city they break the layers budget, and at that scale they are too close to read
+const wide = 5000;
 // mode is how a stop reaches the next one: no next means walk, on the last stop too
 const mode = (s) => s.next?.mode ?? 'walk';
 
@@ -278,11 +281,12 @@ function bbox(points) {
 
 function overpassQuery([s, w, n, e]) {
   const box = [s, w, n, e].map((v) => v.toFixed(5)).join(',');
+  const foot = Math.max(haversine([s, w], [s, e]), haversine([s, w], [n, w])) > wide ? '' : '|footway|path|steps';
   return `[out:json][timeout:90][bbox:${box}];
 (
   way["waterway"="river"];
   way["highway"~"${major.source}"];
-  way["highway"~"^(residential|unclassified|living_street|pedestrian|footway|path|steps)$"]["footway"!~"^(sidewalk|crossing)$"];
+  way["highway"~"^(residential|unclassified|living_street|pedestrian${foot})$"]["footway"!~"^(sidewalk|crossing)$"];
   way["leisure"="park"];
 );
 out geom;`;
