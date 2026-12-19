@@ -37,8 +37,8 @@ describe('vienna-imperial-center guide', () => {
     assert.equal(g.fm.country, 'Австрия');
   });
 
-  test('the guide is a EUR draft with the old URL as an alias', () => {
-    assert.equal(g.fm.draft, true);
+  test('the guide is a published EUR guide with the old URL as an alias', () => {
+    assert.equal(g.fm.draft, undefined);
     assert.equal(g.fm.currency, 'EUR');
     assert.deepEqual(g.fm.aliases, ['../../guides/vienna-imperial-center/']);
   });
@@ -401,11 +401,11 @@ describe('vienna-imperial-center guide in English', () => {
   sharedGuideChecks(g, { bbox: vienna });
   translationChecks(g, ru);
 
-  test('front matter has the English guide title, city and country and stays a draft', () => {
+  test('front matter has the English guide title, city and country and is published', () => {
     assert.equal(g.own.title, 'Vienna: From the Medieval City to the Imperial Capital');
     assert.equal(g.own.city, 'Vienna');
     assert.equal(g.own.country, 'Austria');
-    assert.equal(g.own.draft, true);
+    assert.equal(g.own.draft, undefined);
   });
 
   // the alias, the colour and the cover live in the Russian front matter only

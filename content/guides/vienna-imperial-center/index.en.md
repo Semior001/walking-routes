@@ -4,7 +4,6 @@ subtitle: "From St. Stephen’s Cathedral to the Rathaus and the Burgtheater"
 description: "An English pocket guide: a walk through the centre of Vienna, from St. Stephen’s Cathedral through the Hofburg to the Ringstraße, the Parliament, the Rathaus and the Burgtheater."
 city: Vienna
 country: Austria
-draft: true
 stops:
   - id: stephansplatz
     dates: "1147 / 1945"
